@@ -1,11 +1,15 @@
+import { useEffect, useState } from "react";
 import {
   Flame, CheckCircle, FileText, Star, Target, Atom, FlaskConical, Compass,
   Timer, Zap, Lock, ArrowRight, Trophy, Layers, CalendarDays, BarChart2,
-  BookOpen, Sparkles, ArrowUpRight
+  BookOpen, Sparkles, ArrowUpRight, Bell, X, CheckCheck, AlertTriangle
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { PAPER_SETS } from "../data/index.js";
 import { getTodayStr } from "../lib/utils.js";
+import {
+  fetchNotifications, activeNotifications, getReadIds, setReadIds,
+} from "../lib/notificationsStore.js";
 
 const C = {
   page: "#0f0f0f",
@@ -38,7 +42,7 @@ function StatCard({ icon, value, label, note }) {
         }}>{icon}</div>
         <span style={{ fontSize: 10, color: C.faint, fontWeight: 600 }}>{note}</span>
       </div>
-      <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 26, fontWeight: 700, color: C.text, lineHeight: 1 }}>{value}</div>
+      <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 26, fontWeight: 700, color: C.text, lineHeight: 1 }}>{value}</div>
       <div style={{ fontSize: 11.5, color: C.muted, marginTop: 6, fontWeight: 500 }}>{label}</div>
     </div>
   );
@@ -87,7 +91,7 @@ function StreakCalendar({ sessions, streak }) {
         </h3>
         <div style={{ display: "flex", alignItems: "center", gap: 5, background: "#232323", borderRadius: 20, padding: "4px 10px" }}>
           <Flame size={11} color={C.lime} fill={C.lime} />
-          <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 11, fontWeight: 700, color: C.lime }}>{streak}</span>
+          <span style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 11, fontWeight: 700, color: C.lime }}>{streak}</span>
         </div>
       </div>
       <p style={{ margin: "0 0 16px", fontSize: 11.5, color: C.muted }}>
@@ -116,12 +120,11 @@ function StreakCalendar({ sessions, streak }) {
               ...base,
               color: "#0b0b0b",
               background: "transparent",
-              fontSize: 13.5,
+              fontSize: 12.5,
               fontWeight: 800,
-              filter: "drop-shadow(0 0 7px rgba(200,247,81,0.45))",
             };
           } else if (cell.active) {
-            style = { ...base, color: "#0b0b0b", background: C.lime, fontWeight: 800 };
+            style = { ...base, color: "transparent", background: "transparent" };
           }
           const flame = "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z";
           return (
@@ -130,19 +133,34 @@ function StreakCalendar({ sessions, streak }) {
               style={style}
               title={cell.today ? (cell.active ? "Today — practised" : "Today") : cell.active ? "Practised" : ""}
             >
-              {cell.today && (
-                                  <svg
-                    viewBox="4 1.5 16 21"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}
-                  >
-                    <path d={flame} fill={C.lime} />
-                  </svg>
+              {(cell.today || cell.active) && (
+                <svg
+                  viewBox="0 0 24 24"
+                  preserveAspectRatio="xMidYMid meet"
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute", left: "50%", top: "50%",
+                    transform: "translate(-50%, -50%)",
+                    width: "82%", height: "82%", zIndex: 0,
+                    opacity: cell.today ? 1 : 0.82,
+                    filter: cell.today ? "drop-shadow(0 3px 8px rgba(200,247,81,0.45))" : "none",
+                  }}
+                >
+                  <defs>
+                    <linearGradient id={`flameGrad-${i}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#e8ff9c" />
+                      <stop offset="52%" stopColor={C.lime} />
+                      <stop offset="100%" stopColor="#9ad42c" />
+                    </linearGradient>
+                  </defs>
+                  <path d={flame} fill={`url(#flameGrad-${i})`} />
+                </svg>
               )}
-              <span style={{ position: "relative", zIndex: 2, lineHeight: 1, transform: "translateY(8%)" }}>
-                {cell.d}
-              </span>
+              {!cell.today && !cell.active && (
+                <span style={{ position: "relative", zIndex: 2, lineHeight: 1 }}>
+                  {cell.d}
+                </span>
+              )}
               {cell.today && cell.active && (
                 <span
                   aria-hidden="true"
@@ -207,28 +225,39 @@ function SubjectProgress({ sessions }) {
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div className="mastery-chart">
+        <div className="mastery-axis-row">
+          <span />
+          <div className="mastery-axis">
+            {[0, 25, 50, 75, 100].map(t => <span key={t}>{t}%</span>)}
+          </div>
+          <span />
+        </div>
+
         {subjects.map(({ name, color, icon }) => {
           const data = subjectScores[name];
-          const pct = data ? Math.round((data.correct / data.total) * 100) : 0;
-          const hasData = !!data;
+          const pct = data && data.total ? Math.round((data.correct / data.total) * 100) : 0;
+          const hasData = !!data && data.total > 0;
           return (
-            <div key={name}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 7 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 7, color }}>
-                  {icon}
-                  <span style={{ color: C.text, fontSize: 12, fontWeight: 600 }}>{name}</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  {hasData && <span style={{ color: C.faint, fontSize: 9.5 }}>{data.correct}/{data.total}</span>}
-                  <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 12, fontWeight: 700, color: hasData ? color : C.faint, minWidth: 34, textAlign: "right" }}>
-                    {hasData ? `${pct}%` : "—"}
-                  </span>
-                </div>
+            <div key={name} className="mastery-bar-row">
+              <div className="mastery-label">
+                <span className="mastery-ico" style={{ background: `${color}1f`, color }}>{icon}</span>
+                <span className="mastery-name">{name}</span>
               </div>
-              <div style={{ height: 6, background: "#262626", borderRadius: 4, overflow: "hidden" }}>
-                <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 4, transition: "width 0.9s cubic-bezier(0.4,0,0.2,1)" }} />
+              <div className="mastery-track" title={hasData ? `${data.correct}/${data.total} correct` : "No attempts yet"}>
+                <div className="mastery-grid" />
+                <div
+                  className="mastery-bar"
+                  style={{
+                    width: `${hasData ? Math.max(pct, 3) : 0}%`,
+                    background: `linear-gradient(90deg, ${color}aa, ${color})`,
+                    boxShadow: `0 4px 16px ${color}55`,
+                  }}
+                />
               </div>
+              <span className="mastery-val" style={{ color: hasData ? color : C.faint }}>
+                {hasData ? `${pct}%` : "—"}
+              </span>
             </div>
           );
         })}
@@ -238,6 +267,128 @@ function SubjectProgress({ sessions }) {
         <p style={{ color: C.faint, fontSize: 11, margin: "16px 0 0", textAlign: "center" }}>
           Complete papers to see subject breakdown
         </p>
+      )}
+    </div>
+  );
+}
+
+// ─── Notifications ──────────────────────────────────────────────────────────────
+function timeAgo(ts) {
+  const diff = Date.now() - (Number(ts) || Date.now());
+  const s = Math.max(0, Math.floor(diff / 1000));
+  if (s < 60) return "just now";
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d}d ago`;
+  return new Date(Number(ts)).toLocaleDateString();
+}
+
+function notifIcon(type) {
+  if (type === "success") return <CheckCircle size={15} />;
+  if (type === "warning") return <AlertTriangle size={15} />;
+  if (type === "promo") return <Sparkles size={15} />;
+  return <Bell size={15} />;
+}
+
+function Notifications({ user, plan }) {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [all, setAll] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [readIds, setReadIdsState] = useState(() => getReadIds(user?.uid));
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    fetchNotifications()
+      .then(list => { if (alive) setAll(Array.isArray(list) ? list : []); })
+      .catch(() => {})
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [user?.uid]);
+
+  const items = activeNotifications(all, plan).map(n => ({
+    id: n.id,
+    icon: notifIcon(n.type),
+    title: n.title,
+    body: n.body,
+    time: timeAgo(n.sentAt || n.createdAt),
+    link: n.link,
+    read: readIds.includes(n.id),
+  }));
+
+  const unread = items.filter(i => !i.read).length;
+
+  const markAllRead = () => {
+    const unique = Array.from(new Set([...readIds, ...items.map(i => i.id)]));
+    setReadIdsState(unique);
+    setReadIds(user?.uid, unique);
+  };
+
+  return (
+    <div className="notif-wrap">
+      <button
+        className={`notif-btn ${open ? "open" : ""}`}
+        onClick={() => setOpen(v => !v)}
+        aria-label="Notifications"
+        aria-expanded={open}
+      >
+        <Bell size={17} />
+        {unread > 0 && <span className="notif-dot">{unread}</span>}
+      </button>
+
+      {open && (
+        <>
+          <div className="notif-backdrop" onClick={() => setOpen(false)} />
+          <div className="notif-panel" role="dialog" aria-label="Notifications">
+            <div className="notif-head">
+              <div>
+                <div className="notif-title">Notifications</div>
+                <div className="notif-sub">{unread > 0 ? `${unread} unread` : "You're all caught up"}</div>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                {unread > 0 && (
+                  <button className="notif-action" onClick={markAllRead}>
+                    <CheckCheck size={13} /> Mark read
+                  </button>
+                )}
+                <button className="notif-close" onClick={() => setOpen(false)} aria-label="Close">
+                  <X size={15} />
+                </button>
+              </div>
+            </div>
+            <div className="notif-list">
+              {loading && !items.length && (
+                <div className="notif-empty"><span>Loading notifications…</span></div>
+              )}
+              {!loading && !items.length && (
+                <div className="notif-empty">
+                  <Bell size={20} />
+                  <b>No notifications yet</b>
+                  <span>Updates from EAMCET Pro will appear here.</span>
+                </div>
+              )}
+              {items.map(it => (
+                <button
+                  key={it.id}
+                  className={`notif-item ${it.read ? "read" : ""}`}
+                  onClick={() => { if (it.link) { navigate(it.link); setOpen(false); } }}
+                >
+                  <div className="notif-ico">{it.icon}</div>
+                  <div className="notif-body">
+                    <div className="notif-item-title">{it.title}</div>
+                    <div className="notif-item-text">{it.body}</div>
+                    <div className="notif-time">{it.time}</div>
+                  </div>
+                  {!it.read && <span className="notif-unread" />}
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
       )}
     </div>
   );
@@ -320,8 +471,110 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
         }
         .activity-row:hover { border-color: #333; background: #181818; }
 
+        .mastery-chart { display: flex; flex-direction: column; gap: 12px; }
+        .mastery-axis-row { display: grid; grid-template-columns: 92px 1fr 44px; gap: 10px; align-items: center; }
+        .mastery-axis { display: flex; justify-content: space-between; }
+        .mastery-axis span { font-size: 9px; color: #5f5f5f; font-weight: 600; font-family: 'Space Grotesk',sans-serif; }
+        .mastery-bar-row { display: grid; grid-template-columns: 92px 1fr 44px; gap: 10px; align-items: center; }
+        .mastery-label { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .mastery-ico {
+          width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+          display: flex; align-items: center; justify-content: center;
+        }
+        .mastery-name { font-size: 11.5px; font-weight: 600; color: #e8e8e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mastery-track {
+          position: relative; height: 30px; background: #1b1b1b;
+          border: 1px solid #272727; border-radius: 9px; overflow: hidden;
+        }
+        .mastery-grid {
+          position: absolute; inset: 0; pointer-events: none;
+          background-image: repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), rgba(255,255,255,0.06) calc(25% - 1px), rgba(255,255,255,0.06) 25%);
+        }
+        .mastery-bar { position: relative; height: 100%; border-radius: 9px; transition: width 0.9s cubic-bezier(0.4,0,0.2,1); }
+        .mastery-val { text-align: right; font-family: 'Space Grotesk',sans-serif; font-size: 13px; font-weight: 700; }
+        @media (max-width: 520px) {
+          .mastery-axis-row, .mastery-bar-row { grid-template-columns: 72px 1fr 38px; gap: 8px; }
+          .mastery-name { font-size: 10.5px; }
+        }
+
         @keyframes dashFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .dash-fade { animation: dashFadeUp 0.34s ease both; }
+        .dash-top { animation: dashFadeIn 0.34s ease both; position: relative; z-index: 70; }
+        @keyframes dashFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Notifications */
+        .notif-wrap { position: relative; display: inline-flex; z-index: 71; }
+        .notif-btn {
+          position: relative; width: 34px; height: 34px; border-radius: 11px;
+          background: #191919; border: 1px solid #272727; color: #cfcfcf;
+          display: flex; align-items: center; justify-content: center; cursor: pointer;
+          transition: background .2s, border-color .2s, color .2s; flex-shrink: 0;
+        }
+        .notif-btn:hover, .notif-btn.open { border-color: #3a3a3a; background: #1f1f1f; color: #fff; }
+        .notif-dot {
+          position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px;
+          padding: 0 4px; border-radius: 99px; background: #c8f751; color: #0b0b0b;
+          font-size: 9.5px; font-weight: 800; line-height: 1;
+          display: flex; align-items: center; justify-content: center; border: 2px solid #0f0f0f;
+        }
+        .notif-backdrop { position: fixed; inset: 0; z-index: 40; background: transparent; }
+        .notif-panel {
+          position: absolute; top: calc(100% + 10px); right: 0; width: 336px;
+          max-height: 400px; overflow-y: auto; background: #141414;
+          border: 1px solid #272727; border-radius: 16px; padding: 8px;
+          box-shadow: 0 24px 60px rgba(0,0,0,0.6); z-index: 50;
+          animation: dashFadeUp .18s ease both;
+        }
+        .notif-head {
+          display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+          padding: 8px 8px 12px; border-bottom: 1px solid #232323; margin-bottom: 6px;
+        }
+        .notif-title { font-size: 14px; font-weight: 800; color: #f4f4f4; letter-spacing: -0.2px; }
+        .notif-sub { font-size: 11px; color: #8c8c8c; margin-top: 2px; }
+        .notif-action {
+          display: inline-flex; align-items: center; gap: 4px; background: transparent;
+          border: none; color: #c8f751; font-size: 10.5px; font-weight: 700; cursor: pointer;
+          padding: 4px 6px; border-radius: 7px; font-family: 'Plus Jakarta Sans',sans-serif;
+        }
+        .notif-action:hover { background: #1d1d1d; }
+        .notif-close {
+          display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+          border-radius: 7px; background: transparent; border: none; color: #8c8c8c; cursor: pointer;
+        }
+        .notif-close:hover { background: #1d1d1d; color: #fff; }
+        .notif-list { display: flex; flex-direction: column; gap: 2px; }
+        .notif-item {
+          display: flex; gap: 10px; padding: 10px; border-radius: 12px;
+          position: relative; transition: background .15s; width: 100%;
+          background: transparent; border: none; cursor: pointer;
+          text-align: left; font-family: 'Plus Jakarta Sans',sans-serif;
+        }
+        .notif-item:hover { background: #191919; }
+        .notif-empty {
+          display: flex; flex-direction: column; align-items: center; justify-content: center;
+          gap: 6px; padding: 26px 16px; text-align: center; color: #8c8c8c;
+        }
+        .notif-empty b { color: #e8e8e8; font-size: 12.5px; font-weight: 700; }
+        .notif-empty span { font-size: 11.5px; color: #6f6f6f; line-height: 1.5; }
+        .notif-ico {
+          width: 32px; height: 32px; border-radius: 9px; background: #232323; color: #c8f751;
+          display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .notif-item.read .notif-ico { color: #8c8c8c; }
+        .notif-body { min-width: 0; flex: 1; }
+        .notif-item-title { font-size: 12.5px; font-weight: 700; color: #f4f4f4; line-height: 1.3; }
+        .notif-item-text { font-size: 11.5px; color: #8c8c8c; line-height: 1.45; margin-top: 2px; }
+        .notif-time { font-size: 10px; color: #5f5f5f; margin-top: 4px; font-weight: 600; }
+        .notif-unread { position: absolute; top: 14px; right: 10px; width: 6px; height: 6px; border-radius: 50%; background: #c8f751; }
+
+        @media (max-width: 560px) {
+          .notif-panel {
+            position: fixed; left: 12px; right: auto; top: 72px;
+            width: calc(100vw - 24px); max-width: calc(100vw - 24px);
+            max-height: 68vh; z-index: 400;
+          }
+          .notif-backdrop { z-index: 390; }
+        }
 
         @media (max-width: 560px) {
           .hero-title { font-size: 23px !important; }
@@ -383,7 +636,7 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
       <div className="dash-wrap" style={{ filter: !user ? "blur(2px)" : "none", pointerEvents: !user ? "none" : "auto", userSelect: !user ? "none" : "auto" }}>
 
         {/* Top bar */}
-        <div className="dash-fade" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap", marginBottom: 2 }}>
+        <div className="dash-top" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap", marginBottom: 2 }}>
           <div>
             <h1 style={{ margin: 0, fontSize: 23, fontWeight: 800, color: C.text, letterSpacing: -0.7 }}>
               Welcome back, {firstName}
@@ -401,6 +654,7 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
             <div className="dash-chip" style={{ padding: "7px 12px" }}>
               <Target size={13} color={C.lime} /> {accuracy}% accuracy
             </div>
+            {user && <Notifications user={user} plan={plan} />}
             <div style={{
               width: 34, height: 34, borderRadius: 50, background: C.lime, color: "#0b0b0b",
               display: "flex", alignItems: "center", justifyContent: "center",
@@ -552,7 +806,7 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
                   </span>
                   <span style={{ fontSize: 11.5, fontWeight: 700, color: C.text }}>{item.label}</span>
                 </div>
-                <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 15, fontWeight: 700, color: C.lime }}>{item.value}</div>
+                <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 15, fontWeight: 700, color: C.lime }}>{item.value}</div>
                 <div style={{ fontSize: 10.5, color: C.faint }}>{item.note}</div>
               </a>
             ))}
@@ -600,7 +854,7 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
                       <div style={{ height: "100%", width: `${pct}%`, background: good ? C.lime : "#f08787", borderRadius: 3 }} />
                     </div>
                     <div style={{ textAlign: "right", minWidth: 46 }}>
-                      <p style={{ margin: 0, color: good ? C.lime : "#f08787", fontSize: 12.5, fontWeight: 700, fontFamily: "'Space Mono',monospace" }}>{s.correct}/{s.total}</p>
+                      <p style={{ margin: 0, color: good ? C.lime : "#f08787", fontSize: 12.5, fontWeight: 700, fontFamily: "'Space Grotesk',sans-serif" }}>{s.correct}/{s.total}</p>
                       <p style={{ margin: 0, color: C.faint, fontSize: 10 }}>{pct}%</p>
                     </div>
                   </div>

@@ -162,7 +162,7 @@ function PapersPage({ sessions, onStart, plan = 'free', onUpgrade }) {
                 </div>
                 {best !== null && (
                   <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                    <div style={{ fontSize: 17, fontWeight: 700, color: C.lime, fontFamily: "'Space Mono',monospace" }}>{best}%</div>
+                    <div style={{ fontSize: 17, fontWeight: 700, color: C.lime, fontFamily: "'Space Grotesk',sans-serif" }}>{best}%</div>
                     <div style={{ fontSize: 9, color: C.faint }}>Best</div>
                   </div>
                 )}

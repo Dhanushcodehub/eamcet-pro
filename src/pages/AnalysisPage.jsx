@@ -96,7 +96,7 @@ function AnalysisPage({ data, plan = 'free', onUpgrade, onBack }) {
     <div className="an-container" style={{ maxWidth: 940, margin: "0 auto", padding: "0 10px 40px", color: C.text }}>
       <style>{`
         .an-container * { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .an-container .mono { font-family: 'Space Mono', monospace !important; }
+        .an-container .mono { font-family: 'Space Grotesk', sans-serif !important; }
         
         .premium-card { background: ${C.card}; border: 1px solid ${C.border}; border-radius: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.35); }
         .stat-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }

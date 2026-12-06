@@ -37,7 +37,7 @@ function AccuracyRing({ value }) {
         position: "absolute", inset: 0, display: "flex", flexDirection: "column",
         alignItems: "center", justifyContent: "center",
       }}>
-        <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 32, fontWeight: 700, color: C.text, lineHeight: 1 }}>
+        <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 32, fontWeight: 700, color: C.text, lineHeight: 1 }}>
           {shown}%
         </div>
         <div style={{ fontSize: 10, color: C.faint, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", marginTop: 6 }}>
@@ -61,7 +61,7 @@ function MiniGauge({ pct, color }) {
           style={{ transition: "stroke-dashoffset 0.9s cubic-bezier(0.4,0,0.2,1)" }} />
       </svg>
       <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 10, fontWeight: 700, color }}>{Math.round(pct)}</span>
+        <span style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 10, fontWeight: 700, color }}>{Math.round(pct)}</span>
       </div>
     </div>
   );
@@ -284,7 +284,7 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
             </div>
 
             <div style={{ display: "flex", alignItems: "flex-end", gap: 10 }}>
-              <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 34, fontWeight: 700, color: C.text, lineHeight: 1 }}>
+              <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 34, fontWeight: 700, color: C.text, lineHeight: 1 }}>
                 {thisWeekCount}
               </div>
               <div style={{ paddingBottom: 3 }}>
@@ -333,7 +333,7 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
               <div style={{ width: 30, height: 30, borderRadius: 9, background: "#232323", color: accent, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12 }}>
                 {icon}
               </div>
-              <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 24, fontWeight: 700, color: C.text, letterSpacing: -1, lineHeight: 1 }}>{value}</div>
+              <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 24, fontWeight: 700, color: C.text, letterSpacing: -1, lineHeight: 1 }}>{value}</div>
               <div style={{ fontSize: 11.5, color: C.muted, marginTop: 5, fontWeight: 500 }}>{label}</div>
               <div style={{ fontSize: 9.5, color: accent, marginTop: 4, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>{sub}</div>
             </div>
@@ -353,7 +353,7 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
                   <div style={{ color: C.faint, fontSize: 10.5 }}>Papers solved per day</div>
                 </div>
               </div>
-              <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 11, color: C.lime, background: C.limeSoft, border: "1px solid rgba(200,247,81,0.22)", borderRadius: 99, padding: "3px 9px" }}>
+              <span style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 11, color: C.lime, background: C.limeSoft, border: "1px solid rgba(200,247,81,0.22)", borderRadius: 99, padding: "3px 9px" }}>
                 {thisWeekCount} total
               </span>
             </div>
@@ -366,7 +366,7 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
                     <div className="pg-tip">
                       {d.sessions} paper{d.sessions !== 1 ? "s" : ""}{d.accuracy > 0 ? ` · ${d.accuracy}%` : ""}
                     </div>
-                    <div style={{ fontSize: 10, color: d.sessions ? C.lime : C.faint, fontFamily: "'Space Mono',monospace", minHeight: 15, display: "flex", alignItems: "center", marginBottom: 4 }}>
+                    <div style={{ fontSize: 10, color: d.sessions ? C.lime : C.faint, fontFamily: "'Space Grotesk',sans-serif", minHeight: 15, display: "flex", alignItems: "center", marginBottom: 4 }}>
                       {d.sessions > 0 ? d.sessions : ""}
                     </div>
                     <div style={{ width: "100%", flex: 1, display: "flex", alignItems: "flex-end", background: "#1e1e1e", borderRadius: 6, overflow: "hidden" }}>
@@ -428,7 +428,7 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           {has && <span style={{ color: C.faint, fontSize: 9.5 }} className="pg-hide-sm">{data.correct}/{data.total}</span>}
-                          <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 12.5, fontWeight: 700, color: has ? color : C.faint, minWidth: 34, textAlign: "right" }}>
+                          <span style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 12.5, fontWeight: 700, color: has ? color : C.faint, minWidth: 34, textAlign: "right" }}>
                             {has ? `${pct}%` : "—"}
                           </span>
                         </div>
@@ -478,7 +478,7 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
                         <div style={{ color: C.faint, fontSize: 10, marginTop: 2 }}>{s.date}</div>
                       </div>
                       <div style={{ textAlign: "right", flexShrink: 0 }}>
-                        <div style={{ color: good ? C.lime : C.rose, fontSize: 12.5, fontWeight: 700, fontFamily: "'Space Mono',monospace" }}>{s.correct}/{s.total}</div>
+                        <div style={{ color: good ? C.lime : C.rose, fontSize: 12.5, fontWeight: 700, fontFamily: "'Space Grotesk',sans-serif" }}>{s.correct}/{s.total}</div>
                         <div style={{ color: C.faint, fontSize: 9.5 }}>{pct}%</div>
                       </div>
                     </div>

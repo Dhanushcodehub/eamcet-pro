@@ -172,7 +172,7 @@ function SyllabusPage() {
                 width: 26, height: 26, borderRadius: 8, background: tint, border: `1px solid ${color}33`,
                 display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
               }}>
-                <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 10, fontWeight: 700, color }}>{String(i + 1).padStart(2, "0")}</span>
+                <span style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 10, fontWeight: 700, color }}>{String(i + 1).padStart(2, "0")}</span>
               </div>
               <span style={{ color: C.text, fontSize: 13, fontWeight: 600, lineHeight: 1.35 }}>{unit.name}</span>
               <CheckCircle2 size={13} color="#2f2f2f" style={{ marginLeft: "auto", flexShrink: 0 }} />

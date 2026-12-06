@@ -60,7 +60,7 @@ export default function LandingPage() {
 
   // --- Styles ---
   const styles = `
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
     
     .landing-page {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -70,7 +70,7 @@ export default function LandingPage() {
     }
     
     h1, h2, h3, h4, .sora-font { font-family: 'Plus Jakarta Sans', sans-serif; }
-    .mono-font { font-family: 'Space Mono', monospace; }
+    .mono-font { font-family: 'Space Grotesk', sans-serif; }
 
     /* Navbar */
     .navbar {

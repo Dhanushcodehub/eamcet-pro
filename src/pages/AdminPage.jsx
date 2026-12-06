@@ -4,6 +4,7 @@ import {
   LayoutDashboard, Users, Target, FileText, Plus, Search, Pencil, Trash2,
   Download, RefreshCw, X, Check, ArrowLeft, Crown, Ban, Phone, Mail,
   Settings, Lock, Database, LogOut, UserPlus, TrendingUp, AlertTriangle,
+  Bell, Send,
 } from "lucide-react";
 import { PAPER_SETS } from "../data/index.js";
 import {
@@ -14,6 +15,10 @@ import {
   LEAD_STATUSES, LEAD_SOURCES, PLANS, ROLES, USER_STATUSES,
   PRO_PRICE, ANNUAL_PRICE, ADMIN_SESSION_KEY,
 } from "../lib/adminStore.js";
+import {
+  fetchNotifications, saveNotifications, newNotification,
+  NOTIF_TYPES, NOTIF_AUDIENCES, notifType, notifAudience,
+} from "../lib/notificationsStore.js";
 
 // ─── Small UI primitives ───────────────────────────────────────────────────────
 const inputStyle = {
@@ -121,6 +126,8 @@ export default function AdminPage() {
   const [userQuery, setUserQuery] = useState("");
   const [userFilter, setUserFilter] = useState("All");
   const [settingsCode, setSettingsCode] = useState("");
+  const [notifs, setNotifs] = useState([]);
+  const [notifDraft, setNotifDraft] = useState(null);
 
   const connected = isFirebaseConnected();
 
@@ -141,10 +148,11 @@ export default function AdminPage() {
     setRefreshing(true);
     setLoadError("");
     try {
-      const [u, l, o] = await Promise.all([fetchUsers(), fetchLeads(), fetchPaperOverrides()]);
+      const [u, l, o, n] = await Promise.all([fetchUsers(), fetchLeads(), fetchPaperOverrides(), fetchNotifications()]);
       setUsers(u);
       setLeads(l);
       setPaperOverrides(o || {});
+      setNotifs(Array.isArray(n) ? n : []);
     } catch (e) {
       console.error("[Admin] Failed to load data:", e);
       setLoadError(e?.message || "Could not load data");
@@ -314,6 +322,57 @@ export default function AdminPage() {
     }
   };
 
+  // ── Notifications ───────────────────────────────────────────────────────────
+  const saveNotif = async () => {
+    const d = notifDraft;
+    if (!d.title?.trim()) { setToast("Title is required"); return; }
+    const expiresAt = d.expiresAt
+      ? new Date(`${String(d.expiresAt).slice(0, 10)}T23:59:59`).getTime()
+      : null;
+    const payload = { ...d, title: d.title.trim(), expiresAt };
+    let next;
+    if (d.id) {
+      next = notifs.map((x) => (x.id === d.id ? { ...x, ...payload } : x));
+    } else {
+      next = [newNotification(payload), ...notifs];
+    }
+    try {
+      const saved = await saveNotifications(next);
+      setNotifs(saved);
+      setNotifDraft(null);
+      setToast(d.id ? "Notification updated" : "Notification saved");
+    } catch (e) {
+      console.error("[Admin] Save notification failed:", e);
+      setToast("Could not save notification");
+    }
+  };
+
+  const togglePublish = async (n) => {
+    const patch = n.published ? { published: false } : { published: true, sentAt: Date.now() };
+    const next = notifs.map((x) => (x.id === n.id ? { ...x, ...patch } : x));
+    try {
+      const saved = await saveNotifications(next);
+      setNotifs(saved);
+      setToast(patch.published ? "Notification sent to students" : "Moved back to draft");
+    } catch (e) {
+      setToast("Could not update notification");
+    }
+  };
+
+  const removeNotif = async (n) => {
+    if (!window.confirm(`Delete notification "${n.title}"?`)) return;
+    const next = notifs.filter((x) => x.id !== n.id);
+    try {
+      const saved = await saveNotifications(next);
+      setNotifs(saved);
+      setToast("Notification deleted");
+    } catch (e) {
+      setToast("Could not delete notification");
+    }
+  };
+
+  const sentCount = notifs.filter((n) => n.published).length;
+
   if (!unlocked) return <AdminGate onUnlock={() => setUnlocked(true)} />;
 
   const tabs = [
@@ -322,13 +381,14 @@ export default function AdminPage() {
     { id: "users", label: "Users", icon: <Users size={18} />, count: users.length },
     { id: "referrals", label: "Referrals", icon: <UserPlus size={18} />, count: referrals.length },
     { id: "papers", label: "Papers", icon: <FileText size={18} />, count: stats.papersLive },
+    { id: "notifications", label: "Notifications", icon: <Bell size={18} />, count: sentCount },
     { id: "settings", label: "Settings", icon: <Settings size={18} /> },
   ];
 
   return (
     <div className="adm-page">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
         @keyframes spin { to { transform: rotate(360deg); } }
         .adm-page { min-height: 100vh; background: #f8faff; font-family: 'Plus Jakarta Sans',sans-serif; display: flex; }
         * { box-sizing: border-box; }
@@ -340,7 +400,7 @@ export default function AdminPage() {
         .adm-nav { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: none; background: transparent; color: #64748b; font-family: 'Plus Jakarta Sans',sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; transition: all .15s; }
         .adm-nav:hover { background: #f1f5f9; color: #0f172a; }
         .adm-nav.active { background: #2563eb; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,.22); }
-        .adm-nav-count { margin-left: auto; font-size: 10px; background: #eef2f7; color: #64748b; border-radius: 99px; padding: 1px 7px; font-family: 'Space Mono',monospace; }
+        .adm-nav-count { margin-left: auto; font-size: 10px; background: #eef2f7; color: #64748b; border-radius: 99px; padding: 1px 7px; font-family: 'Space Grotesk',sans-serif; }
         .adm-nav.active .adm-nav-count { background: rgba(255,255,255,.22); color: #fff; }
         .adm-main { flex: 1; min-width: 0; padding: 26px 30px 60px; }
         .adm-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
@@ -350,7 +410,7 @@ export default function AdminPage() {
         .adm-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
         .adm-stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; }
         .adm-stat-icon { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
-        .adm-stat-value { font-family: 'Space Mono',monospace; font-size: 22px; font-weight: 700; line-height: 1; }
+        .adm-stat-value { font-family: 'Space Grotesk',sans-serif; font-size: 22px; font-weight: 700; line-height: 1; }
         .adm-stat-label { font-size: 11px; color: #64748b; margin-top: 6px; font-weight: 600; }
         .adm-stat-note { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-top: 4px; opacity: .8; }
         .adm-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; }
@@ -397,7 +457,7 @@ export default function AdminPage() {
         .adm-bar-label { width: 88px; flex-shrink: 0; font-weight: 600; }
         .adm-bar-track { flex: 1; height: 8px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
         .adm-bar-fill { height: 100%; border-radius: 99px; }
-        .adm-bar-count { width: 32px; text-align: right; font-family: 'Space Mono',monospace; font-weight: 700; color: #0f172a; }
+        .adm-bar-count { width: 32px; text-align: right; font-family: 'Space Grotesk',sans-serif; font-weight: 700; color: #0f172a; }
         .adm-spinner { width: 30px; height: 30px; border: 3px solid rgba(37,99,235,.15); border-top-color: #2563eb; border-radius: 50%; animation: spin .9s linear infinite; margin: 40px auto; }
         @media (max-width: 900px) {
           .adm-page { flex-direction: column; }
@@ -524,7 +584,7 @@ export default function AdminPage() {
                     </div>
                     <div style={{ borderTop: "1px solid #f1f5f9", padding: "14px 18px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <span style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>Papers live</span>
-                      <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 13, fontWeight: 700, color: "#0f172a" }}>{stats.papersLive} / {PAPER_SETS.length}</span>
+                      <span style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 13, fontWeight: 700, color: "#0f172a" }}>{stats.papersLive} / {PAPER_SETS.length}</span>
                     </div>
                   </div>
                 </div>
@@ -645,7 +705,7 @@ export default function AdminPage() {
                             <td><Badge color={planColor[u.plan] || "#64748b"}>{u.plan}</Badge></td>
                             <td className="adm-col-opt" style={{ fontSize: 11.5, color: "#64748b", textTransform: "capitalize" }}>{u.role}</td>
                             <td><Badge color={u.status === "active" ? "#10b981" : "#ef4444"}>{u.status}</Badge></td>
-                            <td className="adm-col-opt" style={{ fontFamily: "'Space Mono',monospace", fontSize: 12 }}>{u.papers}</td>
+                            <td className="adm-col-opt" style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 12 }}>{u.papers}</td>
                             <td className="adm-col-opt" style={{ fontSize: 11.5, color: "#64748b" }}>{u.joinedAt || "—"}</td>
                             <td>
                               <div style={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
@@ -683,8 +743,8 @@ export default function AdminPage() {
                       <tbody>
                         {referrals.map(([code, count]) => (
                           <tr key={code}>
-                            <td style={{ fontFamily: "'Space Mono',monospace", fontSize: 12, color: "#0f172a" }}>{code}</td>
-                            <td style={{ fontFamily: "'Space Mono',monospace", fontSize: 12 }}>{count}</td>
+                            <td style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 12, color: "#0f172a" }}>{code}</td>
+                            <td style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 12 }}>{count}</td>
                             <td><Badge color={count >= 5 ? "#10b981" : count >= 3 ? "#f59e0b" : "#2563eb"}>{count >= 5 ? "3 months" : count >= 3 ? "1 month" : "1 week"}</Badge></td>
                             <td style={{ fontSize: 11.5, color: "#64748b" }}>
                               {users.filter((u) => (u.referredBy || "").toUpperCase() === code).map((u) => u.name).join(", ")}
@@ -720,7 +780,7 @@ export default function AdminPage() {
                             <td style={{ color: "#0f172a", fontWeight: 600 }}>{p.label}</td>
                             <td>{p.year}</td>
                             <td className="adm-col-opt" style={{ color: "#64748b" }}>{p.shift}</td>
-                            <td className="adm-col-opt" style={{ fontFamily: "'Space Mono',monospace" }}>{p.questions}</td>
+                            <td className="adm-col-opt" style={{ fontFamily: "'Space Grotesk',sans-serif" }}>{p.questions}</td>
                             <td>
                               <div style={{ display: "flex", justifyContent: "flex-end" }}>
                                 <button
@@ -737,6 +797,66 @@ export default function AdminPage() {
                       })}
                     </tbody>
                   </table>
+                </div>
+              </>
+            )}
+
+            {tab === "notifications" && (
+              <>
+                <div className="adm-head">
+                  <div>
+                    <h1 className="adm-title">Notifications</h1>
+                    <p className="adm-sub">{sentCount} sent · {notifs.length} total · delivered in the student app</p>
+                  </div>
+                  <div className="adm-toolbar">
+                    <button className="adm-ghost" onClick={() => loadAll({ silent: true })} disabled={refreshing}>
+                      <RefreshCw size={14} style={refreshing ? { animation: "spin 1s linear infinite" } : undefined} /> Refresh
+                    </button>
+                    <button className="adm-primary" onClick={() => setNotifDraft({ title: "", body: "", type: "info", audience: "all", link: "", expiresAt: "", published: true })}>
+                      <Plus size={15} /> New notification
+                    </button>
+                  </div>
+                </div>
+
+                <div className="adm-card">
+                  {notifs.length === 0 ? (
+                    <div className="adm-empty">No notifications yet. Create one to send an in-app update to students.</div>
+                  ) : (
+                    <table className="adm-table">
+                      <thead>
+                        <tr><th>Notification</th><th>Type</th><th className="adm-col-opt">Audience</th><th>Status</th><th className="adm-col-opt">Sent</th><th style={{ textAlign: "right" }}>Actions</th></tr>
+                      </thead>
+                      <tbody>
+                        {notifs.map((n) => (
+                          <tr key={n.id}>
+                            <td>
+                              <div className="adm-person">
+                                <div className="adm-avatar" style={{ background: `${notifType(n.type).color}18`, color: notifType(n.type).color }}><Bell size={14} /></div>
+                                <div><b>{n.title}</b><span>{n.body ? n.body.slice(0, 54) : "—"}</span></div>
+                              </div>
+                            </td>
+                            <td><Badge color={notifType(n.type).color}>{notifType(n.type).label}</Badge></td>
+                            <td className="adm-col-opt" style={{ fontSize: 11.5, color: "#64748b" }}>{notifAudience(n.audience).label}</td>
+                            <td>
+                              {n.published && n.expiresAt && n.expiresAt <= Date.now()
+                                ? <Badge color="#f59e0b">Expired</Badge>
+                                : <Badge color={n.published ? "#10b981" : "#94a3b8"}>{n.published ? "Sent" : "Draft"}</Badge>}
+                            </td>
+                            <td className="adm-col-opt" style={{ fontSize: 11.5, color: "#64748b" }}>{n.sentAt ? new Date(n.sentAt).toLocaleDateString() : "—"}</td>
+                            <td>
+                              <div style={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
+                                <button className="adm-icon-btn" title={n.published ? "Unpublish" : "Send to students"} onClick={() => togglePublish(n)}>
+                                  {n.published ? <Ban size={15} /> : <Send size={15} />}
+                                </button>
+                                <button className="adm-icon-btn" title="Edit" onClick={() => setNotifDraft({ ...n, expiresAt: n.expiresAt ? new Date(n.expiresAt).toISOString().slice(0, 10) : "" })}><Pencil size={15} /></button>
+                                <button className="adm-icon-btn danger" title="Delete" onClick={() => removeNotif(n)}><Trash2 size={15} /></button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
                 </div>
               </>
             )}
@@ -873,6 +993,51 @@ export default function AdminPage() {
           <Field label="Referred by (code)"><input style={inputStyle} value={userDraft.referredBy || ""} onChange={(e) => setUserDraft({ ...userDraft, referredBy: e.target.value })} /></Field>
           <div className="full" style={{ fontSize: 11, color: "#94a3b8" }}>
             User ID: <code>{userDraft.id}</code>
+          </div>
+        </Modal>
+      )}
+
+      {/* Notification modal */}
+      {notifDraft && (
+        <Modal
+          title={notifDraft.id ? "Edit notification" : "New notification"}
+          onClose={() => setNotifDraft(null)}
+          footer={<>
+            <button className="adm-ghost" onClick={() => setNotifDraft(null)}>Cancel</button>
+            <button className="adm-primary" onClick={saveNotif}>{notifDraft.id ? "Save changes" : (notifDraft.published ? "Send notification" : "Save draft")}</button>
+          </>}
+        >
+          <div className="full">
+            <Field label="Title">
+              <input style={inputStyle} autoFocus value={notifDraft.title} onChange={(e) => setNotifDraft({ ...notifDraft, title: e.target.value })} placeholder="New papers are live" />
+            </Field>
+          </div>
+          <div className="full">
+            <Field label="Message">
+              <textarea style={{ ...inputStyle, minHeight: 84, resize: "vertical" }} value={notifDraft.body} onChange={(e) => setNotifDraft({ ...notifDraft, body: e.target.value })} placeholder="Tell students what's new…" />
+            </Field>
+          </div>
+          <Field label="Type">
+            <select style={inputStyle} value={notifDraft.type} onChange={(e) => setNotifDraft({ ...notifDraft, type: e.target.value })}>
+              {NOTIF_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Audience">
+            <select style={inputStyle} value={notifDraft.audience} onChange={(e) => setNotifDraft({ ...notifDraft, audience: e.target.value })}>
+              {NOTIF_AUDIENCES.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Link (optional)">
+            <input style={inputStyle} value={notifDraft.link} onChange={(e) => setNotifDraft({ ...notifDraft, link: e.target.value })} placeholder="/papers" />
+          </Field>
+          <Field label="Expires (optional)">
+            <input type="date" style={inputStyle} value={notifDraft.expiresAt || ""} onChange={(e) => setNotifDraft({ ...notifDraft, expiresAt: e.target.value })} />
+          </Field>
+          <div className="full" style={{ display: "flex", alignItems: "center", gap: 9 }}>
+            <input id="notif-published" type="checkbox" checked={!!notifDraft.published} onChange={(e) => setNotifDraft({ ...notifDraft, published: e.target.checked })} />
+            <label htmlFor="notif-published" style={{ fontSize: 12, fontWeight: 600, color: "#475569" }}>
+              Publish now (visible to students immediately)
+            </label>
           </div>
         </Modal>
       )}

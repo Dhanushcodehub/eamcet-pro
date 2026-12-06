@@ -161,7 +161,7 @@ const STYLES = `
   .pg-btn:disabled { opacity:0.35; cursor:not-allowed; }
   .pg-btn.active { background:#c8f751; border-color:#c8f751; color:#0b0b0b; }
 
-  .seat-pill { display:inline-flex; align-items:center; background:rgba(200,247,81,0.10); border:1px solid rgba(200,247,81,0.30); color:#c8f751; padding:2px 9px; border-radius:20px; font-size:9px; font-weight:700; font-family:'Space Mono',monospace; }
+  .seat-pill { display:inline-flex; align-items:center; background:rgba(200,247,81,0.10); border:1px solid rgba(200,247,81,0.30); color:#c8f751; padding:2px 9px; border-radius:20px; font-size:9px; font-weight:700; font-family:'Space Grotesk',sans-serif; }
 
   .divider-label { display:flex; align-items:center; gap:10px; margin:18px 0 10px; }
   .divider-label span { font-size:11px; font-weight:700; color:#6f6f6f; text-transform:uppercase; letter-spacing:1px; white-space:nowrap; }
@@ -709,7 +709,7 @@ function ResultsView({
           <div>
             <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: -0.4 }}>
               Results for Rank&nbsp;
-              <span style={{ fontFamily: "'Space Mono',monospace", color: "#c8f751" }}>
+              <span style={{ fontFamily: "'Space Grotesk',sans-serif", color: "#c8f751" }}>
                 {colResults.rank.toLocaleString()}
               </span>
             </div>
@@ -732,7 +732,7 @@ function ResultsView({
               padding: "10px 18px", border: "1px solid rgba(255,255,255,0.15)",
               minWidth: 90,
             }}>
-              <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 22, fontWeight: 700, color, lineHeight: 1 }}>{value}</div>
+              <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 22, fontWeight: 700, color, lineHeight: 1 }}>{value}</div>
               <div style={{ fontSize: 10, color: "rgba(255,255,255,0.6)", fontWeight: 600, textTransform: "uppercase", marginTop: 3 }}>{label}</div>
             </div>
           ))}
@@ -742,7 +742,7 @@ function ResultsView({
               <span key={sc} style={{
                 background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.2)",
                 color: "#fff", padding: "3px 10px", borderRadius: 20,
-                fontSize: 9, fontWeight: 700, fontFamily: "'Space Mono',monospace",
+                fontSize: 9, fontWeight: 700, fontFamily: "'Space Grotesk',sans-serif",
               }}>{sc}</span>
             ))}
           </div>
@@ -1045,7 +1045,7 @@ function CollegeCard({ col, rank, idx }) {
           <div style={{ fontSize: 10, color: "#6f6f6f", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 2 }}>
             Closing Rank
           </div>
-          <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 20, fontWeight: 700, color: "#f4f4f4" }}>
+          <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 20, fontWeight: 700, color: "#f4f4f4" }}>
             {col.closing.toLocaleString()}
           </div>
           <div style={{ fontSize: 10, color: cs.color, fontWeight: 700, marginTop: 3 }}>
@@ -1276,7 +1276,7 @@ function RankTab({ score, setScore, rankCat, setRankCat, rankResult, onPredict, 
                 { label: `${rankResult.category} Rank`,  value: formatRank(rankResult.catRank), color: "#d8b4fe" },
               ].map(({ label, value, color }) => (
                 <div key={label} style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 16, padding: "20px" }}>
-                  <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 28, fontWeight: 700, color, lineHeight: 1, marginBottom: 8 }}>{value}</div>
+                  <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 28, fontWeight: 700, color, lineHeight: 1, marginBottom: 8 }}>{value}</div>
                   <div style={{ fontSize: 10, color: "rgba(255,255,255,0.55)", fontWeight: 600, textTransform: "uppercase", letterSpacing: 1 }}>{label}</div>
                 </div>
               ))}
@@ -1347,7 +1347,7 @@ function RankTab({ score, setScore, rankCat, setRankCat, rankResult, onPredict, 
             { score: "< 40",    rank: "> 2.12L" },
           ].map(({ score: s, rank: r }) => (
             <div key={s} style={{ background: "#141414", border: "1px solid #262626", borderRadius: 12, padding: "12px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 12, fontWeight: 700, color: "#c8f751" }}>{s}</span>
+              <span style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 12, fontWeight: 700, color: "#c8f751" }}>{s}</span>
               <span style={{ fontSize: 11, color: "#8c8c8c", fontWeight: 600 }}>{r}</span>
             </div>
           ))}

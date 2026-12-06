@@ -107,7 +107,7 @@ function ExamPage({ paper, onSubmit, onExit }) {
         .opt-btn:hover { border-color: ${C.limeBorder}; background: #1e1e1e; transform: translateX(3px); }
         .opt-btn.selected { border-color: ${C.lime}; background: ${C.limeDim}; color: ${C.text}; }
 
-        .q-nav-btn { aspect-ratio: 1; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Space Mono', monospace; border: 1.5px solid transparent; transition: all 0.15s; }
+        .q-nav-btn { aspect-ratio: 1; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Space Grotesk', sans-serif; border: 1.5px solid transparent; transition: all 0.15s; }
         .q-nav-btn:hover { transform: scale(1.08); }
 
         .exam-progress-bar { height: 3px; background: ${C.border}; }
@@ -148,7 +148,7 @@ function ExamPage({ paper, onSubmit, onExit }) {
         <div className="exam-header-right" style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 18px", borderRadius: 12, border: `1.5px solid ${isLow ? "rgba(248,113,113,0.45)" : C.border}`, background: isLow ? "rgba(248,113,113,0.08)" : "#0f0f0f" }}>
             <Timer size={15} color={isLow ? C.danger : C.lime} />
-            <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 19, fontWeight: 700, color: isLow ? C.danger : C.lime, letterSpacing: 1 }}>
+            <span style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 19, fontWeight: 700, color: isLow ? C.danger : C.lime, letterSpacing: 1 }}>
               {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
             </span>
           </div>
@@ -234,7 +234,7 @@ function ExamPage({ paper, onSubmit, onExit }) {
               { label: "Flagged", value: flagged.size, color: C.warn },
             ].map(({ label, value, color }) => (
               <div key={label} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 10, padding: "10px 8px", textAlign: "center" }}>
-                <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 18, fontWeight: 700, color }}>{value}</div>
+                <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 18, fontWeight: 700, color }}>{value}</div>
                 <div style={{ fontSize: 10, color: C.muted, marginTop: 2 }}>{label}</div>
               </div>
             ))}

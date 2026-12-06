@@ -81,7 +81,7 @@ export default function ReferPage({ user, plan }) {
     .copy-btn:hover{background:#1d4ed8;transform:translateY(-1px);box-shadow:0 6px 16px rgba(37,99,235,0.3)}
     .copy-btn.success{background:#10b981;box-shadow:0 4px 12px rgba(16,185,129,0.2)}
     .code-box{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#eff6ff,#f8fafc);border-radius:14px;border:1.5px dashed #93c5fd;padding:16px 20px}
-    .code-text{font-size:20px;font-weight:800;color:#1e40af;letter-spacing:.1em;font-family:'Space Mono',monospace}
+    .code-text{font-size:20px;font-weight:800;color:#1e40af;letter-spacing:.1em;font-family:'Space Grotesk',sans-serif}
     .icon-btn{display:flex;align-items:center;gap:6px;background:white;border:1px solid #bfdbfe;color:#2563eb;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:8px 14px;border-radius:9px;transition:all .2s;box-shadow:0 2px 6px rgba(37,99,235,0.05)}
     .icon-btn:hover{background:#eff6ff;border-color:#93c5fd}
     .share-row{display:flex;gap:14px;margin-top:24px}

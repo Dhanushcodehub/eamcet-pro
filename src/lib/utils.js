@@ -30,11 +30,23 @@ export function isAppHost() {
   return window.location.hostname === APP_HOST;
 }
 
+// Navigate without a full reload in dev / same-host SPA context.
+function spaNavigate(target) {
+  try {
+    window.history.pushState({}, "", target);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  } catch (_) {
+    window.location.assign(target);
+  }
+}
+
 // Navigate to a path inside the app, crossing to the app subdomain in production.
 export function goToApp(path = "/dashboard") {
   const target = path.startsWith("/") ? path : `/${path}`;
-  if (IS_LOCAL_DEV || isAppHost()) {
-    window.location.assign(target);
+  if (IS_LOCAL_DEV) {
+    spaNavigate(target);
+  } else if (isAppHost()) {
+    spaNavigate(target);
   } else {
     window.location.assign(`https://${APP_HOST}${target}`);
   }
@@ -56,7 +68,7 @@ export function marketingUrl(path = "/") {
 export function goToMarketing(path = "/") {
   const target = path.startsWith("/") ? path : `/${path}`;
   if (IS_LOCAL_DEV) {
-    window.location.assign(target);
+    spaNavigate(target);
   } else {
     window.location.assign(`https://${MARKETING_HOST}${target}`);
   }

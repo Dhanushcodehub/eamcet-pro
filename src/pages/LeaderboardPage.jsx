@@ -120,7 +120,7 @@ function LeaderboardPage({ user, streak, accuracy, sessions }) {
         .rank-badge-default { background: #232323; color: ${C.muted}; border: 1px solid #2e2e2e; }
 
         .stats-col { text-align: center; min-width: 58px; }
-        .stats-val { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .stats-val { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 4px; }
         .stats-lbl { font-size: 9px; font-weight: 700; color: ${C.faint}; letter-spacing: 0.6px; margin-top: 2px; }
 
         .lb-divider { width: 1px; height: 22px; background: #2c2c2c; }
@@ -192,7 +192,7 @@ function LeaderboardPage({ user, streak, accuracy, sessions }) {
           <div style={{ position: "relative", display: "flex", flexWrap: "wrap", gap: 10 }}>
             <div style={{ flex: "1 1 140px", background: "rgba(200,247,81,0.08)", border: "1px solid rgba(200,247,81,0.2)", borderRadius: 14, padding: "13px 16px" }}>
               <div style={{ fontSize: 9.5, textTransform: "uppercase", letterSpacing: 1, color: C.faint, fontWeight: 700, marginBottom: 5 }}>State rank</div>
-              <div style={{ fontSize: 28, fontWeight: 800, fontFamily: "'Space Mono',monospace", color: C.lime, lineHeight: 1, display: "flex", alignItems: "baseline", gap: 5 }}>
+              <div style={{ fontSize: 28, fontWeight: 800, fontFamily: "'Space Grotesk',sans-serif", color: C.lime, lineHeight: 1, display: "flex", alignItems: "baseline", gap: 5 }}>
                 #{myRank} <span style={{ fontSize: 12, fontWeight: 600, color: C.faint }}>/ {sorted.length}</span>
               </div>
             </div>
@@ -200,13 +200,13 @@ function LeaderboardPage({ user, streak, accuracy, sessions }) {
               <div style={{ fontSize: 9.5, textTransform: "uppercase", letterSpacing: 1, color: C.faint, fontWeight: 700, marginBottom: 5, display: "flex", alignItems: "center", gap: 4 }}>
                 <Target size={11} /> Accuracy
               </div>
-              <div style={{ fontSize: 22, fontWeight: 800, fontFamily: "'Space Mono',monospace", color: C.text }}>{totalPapers > 0 ? accuracy : (myData?.accuracy ?? 0)}%</div>
+              <div style={{ fontSize: 22, fontWeight: 800, fontFamily: "'Space Grotesk',sans-serif", color: C.text }}>{totalPapers > 0 ? accuracy : (myData?.accuracy ?? 0)}%</div>
             </div>
             <div style={{ flex: "1 1 110px", background: C.cardSoft, border: `1px solid ${C.border}`, borderRadius: 14, padding: "13px 16px" }}>
               <div style={{ fontSize: 9.5, textTransform: "uppercase", letterSpacing: 1, color: C.faint, fontWeight: 700, marginBottom: 5, display: "flex", alignItems: "center", gap: 4 }}>
                 <Flame size={11} /> Streak
               </div>
-              <div style={{ fontSize: 22, fontWeight: 800, fontFamily: "'Space Mono',monospace", color: C.text }}>{totalPapers > 0 ? streak : (myData?.streak ?? 0)}</div>
+              <div style={{ fontSize: 22, fontWeight: 800, fontFamily: "'Space Grotesk',sans-serif", color: C.text }}>{totalPapers > 0 ? streak : (myData?.streak ?? 0)}</div>
             </div>
           </div>
         </div>
@@ -268,7 +268,7 @@ function LeaderboardPage({ user, streak, accuracy, sessions }) {
 
             return (
               <div key={student.id || student.uid || i} className={`lb-row ${isYou ? "you" : ""}`} style={{ animationDelay: `${mapIndex * 0.02}s` }}>
-                <div className={badgeClass} style={{ width: 34, height: 34, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontFamily: "'Space Mono',monospace", fontWeight: 700 }}>
+                <div className={badgeClass} style={{ width: 34, height: 34, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700 }}>
                   {badgeContent}
                 </div>
 
@@ -319,7 +319,7 @@ function LeaderboardPage({ user, streak, accuracy, sessions }) {
             <button className="page-btn" disabled={page === 1} onClick={() => setPage(p => p - 1)}>
               <ChevronLeft size={14} /> Prev
             </button>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 34, height: 34, borderRadius: 9, background: C.cardSoft, border: `1px solid ${C.border}`, fontSize: 12, fontWeight: 700, color: C.lime, fontFamily: "'Space Mono',monospace" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 34, height: 34, borderRadius: 9, background: C.cardSoft, border: `1px solid ${C.border}`, fontSize: 12, fontWeight: 700, color: C.lime, fontFamily: "'Space Grotesk',sans-serif" }}>
               {page}
             </div>
             <button className="page-btn" disabled={page === totalPages} onClick={() => setPage(p => p + 1)}>
