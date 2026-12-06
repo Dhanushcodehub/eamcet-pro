@@ -20,7 +20,7 @@ export function localLoad(uid) {
 // ─── App / Marketing Domain Helpers ───────────────────────────────────────────
 // Industry-level split: marketing site at the root domain, the app at app.*
 export const MARKETING_HOST = "eamcetpro.tech";
-export const APP_HOST = "app.eamcetpro.com";
+export const APP_HOST = "app.eamcetpro.tech";
 export const IS_LOCAL_DEV =
   typeof window !== "undefined" &&
   (/localhost|127\.0\.0\.1/.test(window.location.hostname) || window.location.hostname === "");

@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 const SEO = ({ title, description, path = "" }) => {
   const fullTitle = `${title} | EAMCET Pro`;
   const appHost = typeof window !== "undefined" && /app\.eamcetpro/.test(window.location.hostname);
-  const host = appHost ? "app.eamcetpro.com" : "eamcetpro.tech";
+  const host = appHost ? "app.eamcetpro.tech" : "eamcetpro.tech";
   const url = `https://${host}${path}`;
 
   return (

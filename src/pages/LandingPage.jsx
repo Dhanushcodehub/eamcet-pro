@@ -364,7 +364,7 @@ export default function LandingPage() {
                 <div className="mockup-dot" style={{ background: '#f59e0b' }} />
                 <div className="mockup-dot" style={{ background: '#10b981' }} />
                 <div style={{ margin: '0 auto', fontSize: 12, color: '#64748b', fontFamily: 'Plus Jakarta Sans', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Shield size={12} /> app.eamcetpro.com
+                  <Shield size={12} /> app.eamcetpro.tech
                 </div>
               </div>
               <div className="mockup-inner" style={{ background: '#f8faff', height: '100%', minHeight: 480 }}>
