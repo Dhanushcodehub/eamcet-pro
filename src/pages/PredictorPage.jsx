@@ -14,19 +14,19 @@ import {
 const PAGE_SIZE = 12;
 
 const TYPE_COLORS = {
-  "Govt":         { bg: "#eff6ff", color: "#2563eb", border: "#bfdbfe" },
-  "Central Govt": { bg: "#f0fdf4", color: "#15803d", border: "#bbf7d0" },
-  "Private-Aided":{ bg: "#f0fdf4", color: "#16a34a", border: "#bbf7d0" },
-  "Private":      { bg: "#fafafa", color: "#475569", border: "#e2e8f0" },
-  "Deemed":       { bg: "#fdf4ff", color: "#9333ea", border: "#e9d5ff" },
+  "Govt":         { bg: "rgba(200,247,81,0.10)", color: "#c8f751", border: "rgba(200,247,81,0.30)" },
+  "Central Govt": { bg: "rgba(200,247,81,0.10)", color: "#c8f751", border: "rgba(200,247,81,0.30)" },
+  "Private-Aided":{ bg: "rgba(200,247,81,0.10)", color: "#c8f751", border: "rgba(200,247,81,0.30)" },
+  "Private":      { bg: "#232323", color: "#c9c9c9", border: "#272727" },
+  "Deemed":       { bg: "rgba(147,51,234,0.12)", color: "#d8b4fe", border: "rgba(147,51,234,0.40)" },
 };
 
 const CHANCE_STYLE = {
-  Safe:     { bg: "#f0fdf4", color: "#16a34a", border: "#bbf7d0" },
-  Good:     { bg: "#eff6ff", color: "#2563eb", border: "#bfdbfe" },
-  Moderate: { bg: "#fffbeb", color: "#d97706", border: "#fde68a" },
-  Low:      { bg: "#fff7ed", color: "#ea580c", border: "#fed7aa" },
-  Stretch:  { bg: "#fef2f2", color: "#dc2626", border: "#fecaca" },
+  Safe:     { bg: "rgba(200,247,81,0.10)", color: "#c8f751", border: "rgba(200,247,81,0.30)" },
+  Good:     { bg: "rgba(125,211,252,0.10)", color: "#7dd3fc", border: "rgba(125,211,252,0.30)" },
+  Moderate: { bg: "rgba(251,191,119,0.10)", color: "#fbbf77", border: "rgba(251,191,119,0.25)" },
+  Low:      { bg: "rgba(251,146,60,0.10)", color: "#fb923c", border: "rgba(251,146,60,0.30)" },
+  Stretch:  { bg: "rgba(240,135,135,0.10)", color: "#f08787", border: "rgba(240,135,135,0.30)" },
 };
 
 const BRANCH_LABELS = {
@@ -132,40 +132,44 @@ const STYLES = `
   .pr-fade   { animation: prFadeUp  0.30s ease both; }
   .pr-slide  { animation: prSlideIn 0.28s ease both; }
 
-  .pr-input { width:100%; padding:11px 14px; border:1.5px solid #e2e8f0; border-radius:11px; font-size:14px; font-family:'Sora',sans-serif; color:#0f172a; background:#fafafa; outline:none; transition:all 0.18s; box-sizing:border-box; }
-  .pr-input:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,0.10); background:#fff; }
-  .pr-select { appearance:none; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:36px; }
+  .pr-input { width:100%; padding:11px 14px; border:1.5px solid #272727; border-radius:11px; font-size:14px; font-family:'Plus Jakarta Sans',sans-serif; color:#f4f4f4; background:#141414; outline:none; transition:all 0.18s; box-sizing:border-box; }
+  .pr-input:focus { border-color:#c8f751; box-shadow:0 0 0 3px rgba(200,247,81,0.10); background:#191919; }
+  .pr-select { appearance:none; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c8f751' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:36px; }
 
-  .pr-btn-primary { width:100%; padding:14px; border:none; border-radius:13px; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; font-size:15px; font-weight:700; cursor:pointer; font-family:'Sora',sans-serif; transition:all 0.2s; box-shadow:0 6px 20px rgba(37,99,235,0.28); display:flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; }
-  .pr-btn-primary:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(37,99,235,0.34); }
+  .pr-btn-primary { width:100%; padding:14px; border:none; border-radius:13px; background:linear-gradient(135deg,#c8f751,#a8d43a); color:#0b0b0b; font-size:15px; font-weight:700; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; transition:all 0.2s; box-shadow:0 6px 20px rgba(200,247,81,0.28); display:flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; }
+  .pr-btn-primary:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(200,247,81,0.34); }
   .pr-btn-primary:active { transform:translateY(0); }
 
-  .pr-tab-container { display:inline-flex; gap:4px; background:#f1f5f9; border-radius:14px; padding:4px; margin-bottom:24px; }
-  .pr-tab { flex:1; padding:10px 24px; border:none; border-radius:11px; cursor:pointer; font-family:'Sora',sans-serif; font-size:13px; font-weight:700; transition:all 0.18s; min-width:160px; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .pr-tab-container { display:inline-flex; gap:4px; background:#141414; border-radius:14px; padding:4px; margin-bottom:24px; }
+  .pr-tab { flex:1; padding:10px 24px; border:none; border-radius:11px; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:700; transition:all 0.18s; min-width:160px; display:flex; align-items:center; justify-content:center; gap:8px; }
 
-  .radio-btn { flex:1; padding:10px 12px; border:1.5px solid #e2e8f0; border-radius:10px; background:#fafafa; font-family:'Sora',sans-serif; font-size:13px; font-weight:600; color:#64748b; cursor:pointer; transition:all 0.15s; text-align:center; }
-  .radio-btn.active { background:#eff6ff; border-color:#2563eb; color:#2563eb; }
+  .radio-btn { flex:1; padding:10px 12px; border:1.5px solid #272727; border-radius:10px; background:#141414; font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:600; color:#8c8c8c; cursor:pointer; transition:all 0.15s; text-align:center; }
+  .radio-btn.active { background:rgba(200,247,81,0.10); border-color:#c8f751; color:#c8f751; }
 
-  .special-chip { padding:7px 13px; border:1.5px solid #e2e8f0; border-radius:10px; background:#fafafa; font-family:'Sora',sans-serif; font-size:12px; font-weight:600; color:#64748b; cursor:pointer; transition:all 0.15s; }
-  .special-chip.active { background:#fdf4ff; border-color:#d8b4fe; color:#9333ea; }
+  .special-chip { padding:7px 13px; border:1.5px solid #272727; border-radius:10px; background:#141414; font-family:'Plus Jakarta Sans',sans-serif; font-size:12px; font-weight:600; color:#8c8c8c; cursor:pointer; transition:all 0.15s; }
+  .special-chip.active { background:rgba(147,51,234,0.12); border-color:rgba(147,51,234,0.45); color:#d8b4fe; }
 
-  .filter-chip { padding:6px 14px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.15s; border:1px solid #e2e8f0; background:#fff; color:#64748b; }
-  .filter-chip.active { background:#eff6ff; border-color:#2563eb; color:#2563eb; }
+  .filter-chip { padding:6px 14px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.15s; border:1px solid #272727; background:#191919; color:#8c8c8c; }
+  .filter-chip.active { background:rgba(200,247,81,0.10); border-color:#c8f751; color:#c8f751; }
 
-  .college-card { border-radius:14px; padding:18px 20px; border:1.5px solid #e2e8f0; background:#fff; transition:all 0.2s cubic-bezier(0.4,0,0.2,1); cursor:default; }
-  .college-card:hover { transform:translateY(-2px); border-color:#bfdbfe; box-shadow:0 10px 30px rgba(37,99,235,0.07); }
+  .college-card { border-radius:14px; padding:18px 20px; border:1.5px solid #272727; background:#191919; transition:all 0.2s cubic-bezier(0.4,0,0.2,1); cursor:default; }
+  .college-card:hover { transform:translateY(-2px); border-color:rgba(200,247,81,0.30); box-shadow:0 10px 30px rgba(200,247,81,0.07); }
   .college-card.stretch { opacity:0.65; border-style:dashed; }
 
-  .pg-btn { width:38px; height:38px; border-radius:10px; border:1.5px solid #e2e8f0; background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; font-family:'Sora',sans-serif; font-size:13px; font-weight:600; color:#475569; transition:all 0.15s; }
-  .pg-btn:hover:not(:disabled) { border-color:#2563eb; color:#2563eb; background:#eff6ff; }
+  .pg-btn { width:38px; height:38px; border-radius:10px; border:1.5px solid #272727; background:#191919; display:flex; align-items:center; justify-content:center; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:600; color:#c9c9c9; transition:all 0.15s; }
+  .pg-btn:hover:not(:disabled) { border-color:#c8f751; color:#c8f751; background:rgba(200,247,81,0.10); }
   .pg-btn:disabled { opacity:0.35; cursor:not-allowed; }
-  .pg-btn.active { background:#2563eb; border-color:#2563eb; color:#fff; }
+  .pg-btn.active { background:#c8f751; border-color:#c8f751; color:#0b0b0b; }
 
-  .seat-pill { display:inline-flex; align-items:center; background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; padding:2px 9px; border-radius:20px; font-size:9px; font-weight:700; font-family:'Space Mono',monospace; }
+  .seat-pill { display:inline-flex; align-items:center; background:rgba(200,247,81,0.10); border:1px solid rgba(200,247,81,0.30); color:#c8f751; padding:2px 9px; border-radius:20px; font-size:9px; font-weight:700; font-family:'Space Mono',monospace; }
 
   .divider-label { display:flex; align-items:center; gap:10px; margin:18px 0 10px; }
-  .divider-label span { font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:1px; white-space:nowrap; }
-  .divider-label::before,.divider-label::after { content:''; flex:1; height:1px; background:#e2e8f0; }
+  .divider-label span { font-size:11px; font-weight:700; color:#6f6f6f; text-transform:uppercase; letter-spacing:1px; white-space:nowrap; }
+  .divider-label::before,.divider-label::after { content:''; flex:1; height:1px; background:#272727; }
+
+  .pr-select option { background:#191919; color:#f4f4f4; }
+  .pr-input::placeholder { color:#6f6f6f; }
+  main input::placeholder { color:#6f6f6f; }
 
   @media(max-width:900px) {
     .pr-main-grid { grid-template-columns:1fr !important; }
@@ -315,7 +319,7 @@ export default function PredictorPage() {
 
   // ════════════════════════════════════════════════════════════════════════════
   return (
-    <main ref={topRef} style={{ fontFamily: "'Sora', sans-serif", paddingBottom: 40 }}>
+    <main ref={topRef} style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", paddingBottom: 40 }}>
       <style>{STYLES}</style>
 
       {/* ── Page header ── */}
@@ -323,10 +327,10 @@ export default function PredictorPage() {
         <div className="pr-fade" style={{ marginBottom: 24 }}>
           <div className="header-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
             <div>
-              <h1 style={{ margin: "0 0 4px", color: "#0f172a", fontSize: 24, fontWeight: 700, letterSpacing: -0.6 }}>
-                College Predictor <span style={{ color: "#2563eb" }}>Pro</span>
+              <h1 style={{ margin: "0 0 4px", color: "#f4f4f4", fontSize: 24, fontWeight: 700, letterSpacing: -0.6 }}>
+                College Predictor <span style={{ color: "#c8f751" }}>Pro</span>
               </h1>
-              <p style={{ margin: 0, color: "#64748b", fontSize: 13 }}>
+              <p style={{ margin: 0, color: "#8c8c8c", fontSize: 13 }}>
                 Real 2024 TG EAMCET allotment data — 177 colleges, 21 branches, exact closing ranks per caste × region × gender.
               </p>
             </div>
@@ -372,11 +376,11 @@ export default function PredictorPage() {
             ].map(t => (
               <button key={t.id} className="pr-tab" onClick={() => setTab(t.id)}
                 style={{
-                  background:  tab === t.id ? "#ffffff" : "transparent",
-                  color:       tab === t.id ? "#0f172a" : "#64748b",
+                  background:  tab === t.id ? "rgba(200,247,81,0.10)" : "transparent",
+                  color:       tab === t.id ? "#f4f4f4" : "#8c8c8c",
                   boxShadow:   tab === t.id ? "0 2px 8px rgba(0,0,0,0.06)" : "none",
                 }}>
-                <span style={{ color: tab === t.id ? "#2563eb" : "#94a3b8" }}>{t.icon}</span>
+                <span style={{ color: tab === t.id ? "#c8f751" : "#6f6f6f" }}>{t.icon}</span>
                 {t.label}
               </button>
             ))}
@@ -489,7 +493,7 @@ function ResultsView({
           <meta charset="utf-8">
           <style>
             body {
-              font-family: 'Sora', 'Segoe UI', -apple-system, sans-serif;
+              font-family: 'Plus Jakarta Sans', 'Segoe UI', -apple-system, sans-serif;
               color: #1e293b;
               margin: 0;
               padding: 40px;
@@ -684,7 +688,7 @@ function ResultsView({
     <div className="pr-slide">
       {/* ── Results Header Bar ── */}
       <div style={{
-        background: "linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)",
+        background: "linear-gradient(135deg, #232323 0%, #151515 100%)",
         borderRadius: 20, padding: "24px 28px", marginBottom: 20,
         color: "#fff", display: "flex", flexDirection: "column", gap: 16,
       }}>
@@ -694,7 +698,7 @@ function ResultsView({
             background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 10,
             padding: "8px 14px", color: "#fff", cursor: "pointer",
             display: "flex", alignItems: "center", gap: 6,
-            fontFamily: "'Sora',sans-serif", fontSize: 13, fontWeight: 700,
+            fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 13, fontWeight: 700,
             transition: "background 0.15s",
           }}
             onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.25)"}
@@ -705,7 +709,7 @@ function ResultsView({
           <div>
             <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: -0.4 }}>
               Results for Rank&nbsp;
-              <span style={{ fontFamily: "'Space Mono',monospace", color: "#93c5fd" }}>
+              <span style={{ fontFamily: "'Space Mono',monospace", color: "#c8f751" }}>
                 {colResults.rank.toLocaleString()}
               </span>
             </div>
@@ -719,9 +723,9 @@ function ResultsView({
         {/* Stats row */}
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
           {[
-            { label: "Eligible",    value: eligibleTotal, color: "#6ee7b7" },
-            { label: "Stretch",     value: stretchTotal,  color: "#fca5a5" },
-            { label: "Total Found", value: colResults.results.length, color: "#c4b5fd" },
+            { label: "Eligible",    value: eligibleTotal, color: "#c8f751" },
+            { label: "Stretch",     value: stretchTotal,  color: "#f08787" },
+            { label: "Total Found", value: colResults.results.length, color: "#d8b4fe" },
           ].map(({ label, value, color }) => (
             <div key={label} style={{
               background: "rgba(255,255,255,0.1)", borderRadius: 12,
@@ -747,7 +751,7 @@ function ResultsView({
 
       {/* ── Filters Bar ── */}
       <div style={{
-        background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16,
+        background: "#191919", border: "1px solid #272727", borderRadius: 16,
         padding: "16px 20px", marginBottom: 16,
         display: "flex", flexDirection: "column", gap: 14,
       }}>
@@ -755,50 +759,51 @@ function ResultsView({
         <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           {/* Search */}
           <div style={{ position: "relative", flex: "1 1 220px", minWidth: 180 }}>
-            <Search size={14} color="#94a3b8" style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)" }} />
+            <Search size={14} color="#6f6f6f" style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)" }} />
             <input type="text" placeholder="Search college or branch…"
               value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
               style={{
                 width: "100%", padding: "10px 36px 10px 36px",
-                borderRadius: 11, border: "1.5px solid #e2e8f0",
-                fontSize: 13, outline: "none", fontFamily: "'Sora',sans-serif", boxSizing: "border-box",
+                borderRadius: 11, border: "1.5px solid #272727",
+                background: "#141414", color: "#f4f4f4",
+                fontSize: 13, outline: "none", fontFamily: "'Plus Jakarta Sans',sans-serif", boxSizing: "border-box",
                 transition: "border-color 0.18s",
               }}
-              onFocus={e => e.target.style.borderColor = "#2563eb"}
-              onBlur={e => e.target.style.borderColor = "#e2e8f0"}
+              onFocus={e => e.target.style.borderColor = "#c8f751"}
+              onBlur={e => e.target.style.borderColor = "#272727"}
             />
             {searchTerm && (
               <button onClick={() => setSearchTerm("")} style={{
                 position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)",
                 background: "none", border: "none", cursor: "pointer", padding: 2,
               }}>
-                <X size={13} color="#94a3b8" />
+                <X size={13} color="#6f6f6f" />
               </button>
             )}
           </div>
           {/* Copy button */}
           <button onClick={copyResults} style={{
-            background: "transparent", border: "1.5px solid #e2e8f0", borderRadius: 10,
-            color: "#2563eb", fontSize: 12, fontWeight: 700, cursor: "pointer",
+            background: "transparent", border: "1.5px solid #272727", borderRadius: 10,
+            color: "#c8f751", fontSize: 12, fontWeight: 700, cursor: "pointer",
             display: "flex", alignItems: "center", gap: 6, padding: "9px 14px",
-            fontFamily: "'Sora',sans-serif", transition: "all 0.15s",
+            fontFamily: "'Plus Jakarta Sans',sans-serif", transition: "all 0.15s",
           }}
-            onMouseEnter={e => { e.currentTarget.style.background = "#eff6ff"; e.currentTarget.style.borderColor = "#2563eb"; }}
-            onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.borderColor = "#e2e8f0"; }}
+            onMouseEnter={e => { e.currentTarget.style.background = "rgba(200,247,81,0.10)"; e.currentTarget.style.borderColor = "#c8f751"; }}
+            onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.borderColor = "#272727"; }}
           >
             <CheckCircle size={14} /> Copy Top 10
           </button>
           
           {/* PDF Download button */}
           <button onClick={downloadPDF} style={{
-            background: "linear-gradient(135deg, #2563eb, #1d4ed8)", border: "none", borderRadius: 10,
-            color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer",
+            background: "linear-gradient(135deg,#c8f751,#a8d43a)", border: "none", borderRadius: 10,
+            color: "#0b0b0b", fontSize: 12, fontWeight: 700, cursor: "pointer",
             display: "flex", alignItems: "center", gap: 6, padding: "10px 16px",
-            fontFamily: "'Sora',sans-serif", transition: "all 0.15s",
-            boxShadow: "0 4px 12px rgba(37,99,235,0.15)",
+            fontFamily: "'Plus Jakarta Sans',sans-serif", transition: "all 0.15s",
+            boxShadow: "0 4px 12px rgba(200,247,81,0.15)",
           }}
-            onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 6px 16px rgba(37,99,235,0.25)"; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "0 4px 12px rgba(37,99,235,0.15)"; }}
+            onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-1px)"; e.currentTarget.style.boxShadow = "0 6px 16px rgba(200,247,81,0.25)"; }}
+            onMouseLeave={e => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "0 4px 12px rgba(200,247,81,0.15)"; }}
           >
             <Download size={14} /> Export PDF (Top 50)
           </button>
@@ -806,7 +811,7 @@ function ResultsView({
 
         {/* Row 2: Type filter chips */}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: 1 }}>Type:</span>
+          <span style={{ fontSize: 11, fontWeight: 700, color: "#6f6f6f", textTransform: "uppercase", letterSpacing: 1 }}>Type:</span>
           {["All", "Govt", "Private-Aided", "Private", "Deemed"].map(t => (
             <button key={t} onClick={() => setTypeFilter(t)}
               className={`filter-chip ${typeFilter === t ? "active" : ""}`}>{t}</button>
@@ -815,7 +820,7 @@ function ResultsView({
 
         {/* Row 3: Branch filter chips */}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: 1 }}>Branch:</span>
+          <span style={{ fontSize: 11, fontWeight: 700, color: "#6f6f6f", textTransform: "uppercase", letterSpacing: 1 }}>Branch:</span>
           <button onClick={() => setResultBranch("ALL")}
             className={`filter-chip ${resultBranch === "ALL" ? "active" : ""}`}>All</button>
           {branchesInResults.map(b => (
@@ -831,20 +836,20 @@ function ResultsView({
           {Object.entries(CHANCE_STYLE).map(([l, cs]) => (
             <div key={l} style={{ display: "flex", alignItems: "center", gap: 5 }}>
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: cs.color }} />
-              <span style={{ fontSize: 11, color: "#64748b" }}>{l}</span>
+              <span style={{ fontSize: 11, color: "#8c8c8c" }}>{l}</span>
             </div>
           ))}
         </div>
       </div>
 
       {/* ── Showing info ── */}
-      <div style={{ fontSize: 12, color: "#64748b", fontWeight: 600, marginBottom: 12, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+      <div style={{ fontSize: 12, color: "#8c8c8c", fontWeight: 600, marginBottom: 12, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
         <span>
           Showing <strong>{(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, allForPage.length)}</strong> of <strong>{allForPage.length}</strong> results
           {allForPage.length !== colResults.results.length && ` (filtered from ${colResults.results.length})`}
         </span>
         {totalPages > 1 && (
-          <span style={{ color: "#94a3b8" }}>Page {page} of {totalPages}</span>
+          <span style={{ color: "#6f6f6f" }}>Page {page} of {totalPages}</span>
         )}
       </div>
 
@@ -878,12 +883,12 @@ function ResultsView({
           )}
         </>
       ) : (
-        <div style={{ padding: "60px 40px", textAlign: "center", background: "#f8fafc", borderRadius: 16, border: "1px dashed #e2e8f0" }}>
-          <div style={{ fontSize: 14, color: "#94a3b8", marginBottom: 8 }}>
+        <div style={{ padding: "60px 40px", textAlign: "center", background: "#141414", borderRadius: 16, border: "1px dashed #272727" }}>
+          <div style={{ fontSize: 14, color: "#6f6f6f", marginBottom: 8 }}>
             No colleges match your current filters.
           </div>
           <button onClick={() => { setSearchTerm(""); setTypeFilter("All"); setResultBranch("ALL"); }}
-            style={{ background: "none", border: "none", color: "#2563eb", cursor: "pointer", fontSize: 13, fontWeight: 700, fontFamily: "'Sora',sans-serif" }}>
+            style={{ background: "none", border: "none", color: "#c8f751", cursor: "pointer", fontSize: 13, fontWeight: 700, fontFamily: "'Plus Jakarta Sans',sans-serif" }}>
             Clear filters
           </button>
         </div>
@@ -891,14 +896,14 @@ function ResultsView({
 
       {/* Disclaimer statement */}
       <div style={{
-        marginTop: 32, background: "#fffbeb", border: "1px solid #fde68a",
+        marginTop: 32, background: "rgba(251,191,119,0.07)", border: "1px solid rgba(251,191,119,0.25)",
         borderRadius: 16, padding: "16px 20px", display: "flex", gap: 12,
         alignItems: "flex-start", textAlign: "left",
       }}>
-        <AlertCircle size={18} color="#d97706" style={{ marginTop: 2, flexShrink: 0 }} />
+        <AlertCircle size={18} color="#fbbf77" style={{ marginTop: 2, flexShrink: 0 }} />
         <div>
-          <h4 style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 700, color: "#b45309" }}>⚠️ Disclaimer Statement</h4>
-          <p style={{ margin: 0, fontSize: 11, color: "#92400e", lineHeight: 1.6 }}>
+          <h4 style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 700, color: "#fbbf77" }}>⚠️ Disclaimer Statement</h4>
+          <p style={{ margin: 0, fontSize: 11, color: "#e0b27a", lineHeight: 1.6 }}>
             Predicted college allotments are based strictly on the previous year's (2024) TG EAMCET official seat allocation last-round closing ranks. They are intended for reference and preparation guidelines only. Actual allotments in current counselling depend on student preference submissions, seat matrix modifications, candidate choices, and real-time merit ranks. EAMCET Pro does not guarantee seat allocation in any college.
           </p>
         </div>
@@ -907,14 +912,14 @@ function ResultsView({
       {/* Bottom back button */}
       <div style={{ marginTop: 24, display: "flex", justifyContent: "center" }}>
         <button onClick={onBack} style={{
-          background: "#f8fafc", border: "1.5px solid #e2e8f0", borderRadius: 12,
+          background: "#141414", border: "1.5px solid #272727", borderRadius: 12,
           padding: "12px 28px", cursor: "pointer",
           display: "flex", alignItems: "center", gap: 8,
-          fontFamily: "'Sora',sans-serif", fontSize: 14, fontWeight: 700, color: "#475569",
+          fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 14, fontWeight: 700, color: "#c9c9c9",
           transition: "all 0.15s",
         }}
-          onMouseEnter={e => { e.currentTarget.style.borderColor = "#2563eb"; e.currentTarget.style.color = "#2563eb"; }}
-          onMouseLeave={e => { e.currentTarget.style.borderColor = "#e2e8f0"; e.currentTarget.style.color = "#475569"; }}
+          onMouseEnter={e => { e.currentTarget.style.borderColor = "#c8f751"; e.currentTarget.style.color = "#c8f751"; }}
+          onMouseLeave={e => { e.currentTarget.style.borderColor = "#272727"; e.currentTarget.style.color = "#c9c9c9"; }}
         >
           <ArrowLeft size={15} /> Modify Search
         </button>
@@ -956,7 +961,7 @@ function Pagination({ page, totalPages, onPageChange }) {
       {/* Page numbers */}
       {pages.map((p, i) =>
         p === "..." ? (
-          <span key={`ellipsis-${i}`} style={{ fontSize: 13, color: "#94a3b8", padding: "0 4px" }}>…</span>
+          <span key={`ellipsis-${i}`} style={{ fontSize: 13, color: "#6f6f6f", padding: "0 4px" }}>…</span>
         ) : (
           <button key={p} className={`pg-btn ${page === p ? "active" : ""}`}
             onClick={() => onPageChange(p)}>
@@ -974,7 +979,7 @@ function Pagination({ page, totalPages, onPageChange }) {
       {/* Page jump (for large lists) */}
       {totalPages > 10 && (
         <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: 8 }}>
-          <span style={{ fontSize: 12, color: "#94a3b8" }}>Go to</span>
+          <span style={{ fontSize: 12, color: "#6f6f6f" }}>Go to</span>
           <input type="number" min={1} max={totalPages}
             defaultValue={page}
             key={page}  // reset when page changes externally
@@ -986,8 +991,9 @@ function Pagination({ page, totalPages, onPageChange }) {
             }}
             style={{
               width: 52, padding: "6px 8px", borderRadius: 8,
-              border: "1.5px solid #e2e8f0", fontSize: 13,
-              fontFamily: "'Sora',sans-serif", outline: "none", textAlign: "center",
+              border: "1.5px solid #272727", fontSize: 13,
+              background: "#141414", color: "#f4f4f4",
+              fontFamily: "'Plus Jakarta Sans',sans-serif", outline: "none", textAlign: "center",
             }}
           />
         </div>
@@ -1021,13 +1027,13 @@ function CollegeCard({ col, rank, idx }) {
             <Chip label={col.type}   {...tc} />
             <Chip label={col.chance} bg={cs.bg} color={cs.color} border={cs.border} />
             <Chip label={BRANCH_LABELS[col.branch] || col.branch}
-              bg="#f8fafc" color="#334155" border="#e2e8f0" />
+              bg="#232323" color="#d4d4d4" border="#272727" />
           </div>
-          <div style={{ color: "#0f172a", fontSize: 14, fontWeight: 700, marginBottom: 3, lineHeight: 1.3 }}>
+          <div style={{ color: "#f4f4f4", fontSize: 14, fontWeight: 700, marginBottom: 3, lineHeight: 1.3 }}>
             {col.name}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 4, color: "#64748b", fontSize: 11 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 4, color: "#8c8c8c", fontSize: 11 }}>
               <MapPin size={11} /> {col.place}
             </div>
             <span className="seat-pill">{col.seatCategory}</span>
@@ -1036,10 +1042,10 @@ function CollegeCard({ col, rank, idx }) {
 
         {/* Closing rank */}
         <div style={{ textAlign: "right", flexShrink: 0 }}>
-          <div style={{ fontSize: 10, color: "#94a3b8", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 2 }}>
+          <div style={{ fontSize: 10, color: "#6f6f6f", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 2 }}>
             Closing Rank
           </div>
-          <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>
+          <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 20, fontWeight: 700, color: "#f4f4f4" }}>
             {col.closing.toLocaleString()}
           </div>
           <div style={{ fontSize: 10, color: cs.color, fontWeight: 700, marginTop: 3 }}>
@@ -1065,17 +1071,17 @@ function CollegeForm({
   return (
     <div className="pr-fade">
       <div style={{
-        background: "#fff", border: "1px solid #e2e8f0", borderRadius: 20,
+        background: "#191919", border: "1px solid #272727", borderRadius: 20,
         padding: "32px", boxShadow: "0 4px 16px rgba(0,0,0,0.03)",
       }}>
         {/* Header */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 28 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 13, background: "#f0fdf4", border: "1px solid #bbf7d0", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <GraduationCap size={22} color="#16a34a" />
+          <div style={{ width: 44, height: 44, borderRadius: 13, background: "rgba(200,247,81,0.10)", border: "1px solid rgba(200,247,81,0.30)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <GraduationCap size={22} color="#c8f751" />
           </div>
           <div>
-            <div style={{ color: "#0f172a", fontSize: 16, fontWeight: 700 }}>Eligibility Matcher</div>
-            <div style={{ color: "#64748b", fontSize: 12 }}>Exact 2024 closing ranks by caste, region & gender</div>
+            <div style={{ color: "#f4f4f4", fontSize: 16, fontWeight: 700 }}>Eligibility Matcher</div>
+            <div style={{ color: "#8c8c8c", fontSize: 12 }}>Exact 2024 closing ranks by caste, region & gender</div>
           </div>
         </div>
 
@@ -1151,12 +1157,12 @@ function CollegeForm({
         {/* Seat category preview */}
         <div style={{
           marginTop: 22, padding: "14px 16px",
-          background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 13,
+          background: "#141414", border: "1px solid #272727", borderRadius: 13,
           display: "flex", alignItems: "flex-start", gap: 10,
         }}>
-          <Info size={15} color="#64748b" style={{ marginTop: 2, flexShrink: 0 }} />
+          <Info size={15} color="#8c8c8c" style={{ marginTop: 2, flexShrink: 0 }} />
           <div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: 1, marginBottom: 6 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: "#c9c9c9", textTransform: "uppercase", letterSpacing: 1, marginBottom: 6 }}>
               Will query seat {derivedSeatCats.length > 1 ? "categories" : "category"}:
             </div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -1165,7 +1171,7 @@ function CollegeForm({
               ))}
             </div>
             {gender === "F" && (
-              <div style={{ fontSize: 11, color: "#64748b", marginTop: 6 }}>
+              <div style={{ fontSize: 11, color: "#8c8c8c", marginTop: 6 }}>
                 ♀ Female students are eligible for both GEN and GIRLS seats — both are included.
               </div>
             )}
@@ -1173,9 +1179,9 @@ function CollegeForm({
         </div>
 
         {/* Disclaimer */}
-        <div style={{ marginTop: 20, display: "flex", gap: 10, background: "#fffbeb", padding: "12px 14px", borderRadius: 12, border: "1px solid #fde68a", textAlign: "left" }}>
-          <AlertCircle size={15} color="#d97706" style={{ marginTop: 1, flexShrink: 0 }} />
-          <p style={{ fontSize: 11, color: "#92400e", margin: 0, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 20, display: "flex", gap: 10, background: "rgba(251,191,119,0.07)", padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(251,191,119,0.25)", textAlign: "left" }}>
+          <AlertCircle size={15} color="#fbbf77" style={{ marginTop: 1, flexShrink: 0 }} />
+          <p style={{ fontSize: 11, color: "#e0b27a", margin: 0, lineHeight: 1.6 }}>
             <strong>Disclaimer:</strong> Predicted college allotments are based strictly on 2024 TG EAMCET last-round closing ranks. They are intended for reference and preparation guidelines only. Actual allotments in current counselling depend on student preference submissions, seat matrix modifications, candidate choices, and real-time merit ranks.
           </p>
         </div>
@@ -1191,19 +1197,19 @@ function CollegeForm({
 
       {/* Empty-state hint */}
       <div style={{
-        marginTop: 20, background: "#f8faff", border: "2px dashed #e2e8f0",
+        marginTop: 20, background: "#141414", border: "2px dashed #272727",
         borderRadius: 20, display: "flex", flexDirection: "column",
         alignItems: "center", justifyContent: "center",
         padding: "40px 40px", gap: 12, textAlign: "center",
       }}>
-        <div style={{ width: 60, height: 60, borderRadius: "50%", background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 6px 20px rgba(0,0,0,0.04)" }}>
-          <BookOpen size={28} color="#cbd5e1" />
+        <div style={{ width: 60, height: 60, borderRadius: "50%", background: "#191919", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 6px 20px rgba(0,0,0,0.04)" }}>
+          <BookOpen size={28} color="#4a4a4a" />
         </div>
         <div>
-          <div style={{ color: "#64748b", fontSize: 15, fontWeight: 600, marginBottom: 6 }}>
+          <div style={{ color: "#8c8c8c", fontSize: 15, fontWeight: 600, marginBottom: 6 }}>
             177 colleges · 21 branches · 300 seat categories
           </div>
-          <div style={{ color: "#94a3b8", fontSize: 13, maxWidth: 380, lineHeight: 1.7 }}>
+          <div style={{ color: "#6f6f6f", fontSize: 13, maxWidth: 380, lineHeight: 1.7 }}>
             Exact 2024 closing ranks from the official TG EAMCET allotment data. Fill in your details above and hit <strong>Find Eligible Colleges</strong>.
           </div>
         </div>
@@ -1220,14 +1226,14 @@ function RankTab({ score, setScore, rankCat, setRankCat, rankResult, onPredict, 
     <div className="pr-fade">
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, alignItems: "start" }} className="pr-main-grid">
         {/* Input card */}
-        <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 20, padding: "28px", boxShadow: "0 4px 6px -1px rgba(0,0,0,0.02)" }}>
+        <div style={{ background: "#191919", border: "1px solid #272727", borderRadius: 20, padding: "28px", boxShadow: "0 4px 6px -1px rgba(0,0,0,0.02)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 12, background: "#eff6ff", border: "1px solid #bfdbfe", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Target size={20} color="#2563eb" />
+            <div style={{ width: 40, height: 40, borderRadius: 12, background: "rgba(200,247,81,0.10)", border: "1px solid rgba(200,247,81,0.30)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Target size={20} color="#c8f751" />
             </div>
             <div>
-              <div style={{ color: "#0f172a", fontSize: 15, fontWeight: 700 }}>Rank Estimator</div>
-              <div style={{ color: "#64748b", fontSize: 12 }}>Enter your primary score</div>
+              <div style={{ color: "#f4f4f4", fontSize: 15, fontWeight: 700 }}>Rank Estimator</div>
+              <div style={{ color: "#8c8c8c", fontSize: 12 }}>Enter your primary score</div>
             </div>
           </div>
 
@@ -1250,9 +1256,9 @@ function RankTab({ score, setScore, rankCat, setRankCat, rankResult, onPredict, 
             </button>
           </div>
 
-          <div style={{ marginTop: 20, display: "flex", gap: 10, background: "#fffbeb", padding: "12px 14px", borderRadius: 12, border: "1px solid #fde68a" }}>
-            <AlertCircle size={15} color="#d97706" style={{ marginTop: 1, flexShrink: 0 }} />
-            <p style={{ fontSize: 11, color: "#92400e", margin: 0, lineHeight: 1.6 }}>
+          <div style={{ marginTop: 20, display: "flex", gap: 10, background: "rgba(251,191,119,0.07)", padding: "12px 14px", borderRadius: 12, border: "1px solid rgba(251,191,119,0.25)" }}>
+            <AlertCircle size={15} color="#fbbf77" style={{ marginTop: 1, flexShrink: 0 }} />
+            <p style={{ fontSize: 11, color: "#e0b27a", margin: 0, lineHeight: 1.6 }}>
               <strong>Disclaimer:</strong> Predicted ranks are estimates based on 2024 TG EAMCET historical data and may not be accurate. Actual rank depends on paper difficulty, normalization across shifts, and the number of candidates appearing each year. Use this as a rough guide only.
             </p>
           </div>
@@ -1260,14 +1266,14 @@ function RankTab({ score, setScore, rankCat, setRankCat, rankResult, onPredict, 
 
         {/* Result card */}
         {rankResult ? (
-          <div style={{ background: "linear-gradient(135deg,#1e3a8a,#2563eb)", borderRadius: 20, padding: "28px", color: "#fff", boxShadow: "0 10px 25px rgba(37,99,235,0.2)" }}>
+          <div style={{ background: "linear-gradient(135deg,#232323,#141414)", borderRadius: 20, padding: "28px", color: "#fff", boxShadow: "0 10px 25px rgba(200,247,81,0.2)" }}>
             <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1.5, color: "rgba(255,255,255,0.7)", marginBottom: 24, display: "flex", alignItems: "center", gap: 8 }}>
               <Award size={14} /> Predicted Outcome
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 24 }}>
               {[
-                { label: "Your Score",                   value: `${rankResult.score} / 160`, color: "#93c5fd" },
-                { label: `${rankResult.category} Rank`,  value: formatRank(rankResult.catRank), color: "#c4b5fd" },
+                { label: "Your Score",                   value: `${rankResult.score} / 160`, color: "#c8f751" },
+                { label: `${rankResult.category} Rank`,  value: formatRank(rankResult.catRank), color: "#d8b4fe" },
               ].map(({ label, value, color }) => (
                 <div key={label} style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 16, padding: "20px" }}>
                   <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 28, fontWeight: 700, color, lineHeight: 1, marginBottom: 8 }}>{value}</div>
@@ -1287,28 +1293,28 @@ function RankTab({ score, setScore, rankCat, setRankCat, rankResult, onPredict, 
               </div>
             </div>
             <button onClick={() => onGoCollege(rankResult.catRank, rankResult.category)}
-              style={{ width: "100%", padding: "14px", background: "#fff", border: "none", borderRadius: 14, color: "#2563eb", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "'Sora',sans-serif", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, transition: "transform 0.2s" }}>
+              style={{ width: "100%", padding: "14px", background: "#191919", border: "none", borderRadius: 14, color: "#c8f751", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "'Plus Jakarta Sans',sans-serif", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, transition: "transform 0.2s" }}>
               Find Eligible Colleges <ChevronRight size={16} />
             </button>
           </div>
         ) : (
-          <div style={{ background: "#f8faff", border: "2px dashed #e2e8f0", borderRadius: 20, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 40px", gap: 16, textAlign: "center", minHeight: 400 }}>
-            <div style={{ width: 64, height: 64, borderRadius: "50%", background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(0,0,0,0.03)" }}>
-              <TrendingDown size={32} color="#cbd5e1" />
+          <div style={{ background: "#141414", border: "2px dashed #272727", borderRadius: 20, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 40px", gap: 16, textAlign: "center", minHeight: 400 }}>
+            <div style={{ width: 64, height: 64, borderRadius: "50%", background: "#191919", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(0,0,0,0.03)" }}>
+              <TrendingDown size={32} color="#4a4a4a" />
             </div>
             <div>
-              <div style={{ color: "#64748b", fontSize: 16, fontWeight: 600, marginBottom: 8 }}>Ready to predict?</div>
-              <div style={{ color: "#94a3b8", fontSize: 13, maxWidth: 280, lineHeight: 1.6 }}>Enter your score to see your estimated rank across all categories.</div>
+              <div style={{ color: "#8c8c8c", fontSize: 16, fontWeight: 600, marginBottom: 8 }}>Ready to predict?</div>
+              <div style={{ color: "#6f6f6f", fontSize: 13, maxWidth: 280, lineHeight: 1.6 }}>Enter your score to see your estimated rank across all categories.</div>
             </div>
           </div>
         )}
       </div>
 
       {/* Reference table */}
-      <div style={{ marginTop: 24, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 20, padding: "24px" }}>
+      <div style={{ marginTop: 24, background: "#191919", border: "1px solid #272727", borderRadius: 20, padding: "24px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18 }}>
-          <Award size={16} color="#64748b" />
-          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: 1 }}>
+          <Award size={16} color="#8c8c8c" />
+          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#c9c9c9", textTransform: "uppercase", letterSpacing: 1 }}>
             TG EAMCET 2024 Score vs Rank Reference (Engineering · ~2.4 lakh appeared)
           </p>
         </div>
@@ -1340,9 +1346,9 @@ function RankTab({ score, setScore, rankCat, setRankCat, rankResult, onPredict, 
             { score: "40–44",   rank: "1.78L–2.12L" },
             { score: "< 40",    rank: "> 2.12L" },
           ].map(({ score: s, rank: r }) => (
-            <div key={s} style={{ background: "#f8fafc", border: "1px solid #f1f5f9", borderRadius: 12, padding: "12px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 12, fontWeight: 700, color: "#2563eb" }}>{s}</span>
-              <span style={{ fontSize: 11, color: "#64748b", fontWeight: 600 }}>{r}</span>
+            <div key={s} style={{ background: "#141414", border: "1px solid #262626", borderRadius: 12, padding: "12px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 12, fontWeight: 700, color: "#c8f751" }}>{s}</span>
+              <span style={{ fontSize: 11, color: "#8c8c8c", fontWeight: 600 }}>{r}</span>
             </div>
           ))}
         </div>
@@ -1353,7 +1359,7 @@ function RankTab({ score, setScore, rankCat, setRankCat, rankResult, onPredict, 
 
 // Shared label style
 const LABEL = {
-  fontSize: 11, fontWeight: 700, color: "#64748b",
+  fontSize: 11, fontWeight: 700, color: "#8c8c8c",
   textTransform: "uppercase", letterSpacing: 1,
   display: "block", marginBottom: 8,
 };

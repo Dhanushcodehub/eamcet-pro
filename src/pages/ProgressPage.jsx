@@ -1,9 +1,73 @@
 import {
   Flame, CheckCircle, FileText, Star, TrendingUp, BarChart2,
   Target, Award, Trophy, Zap, Atom, FlaskConical, Compass,
+  ArrowUpRight, ArrowDownRight, Lock, Sparkles, CalendarDays,
 } from "lucide-react";
 
-function ProgressPage({ user, sessions, streak, accuracy, onRequireAuth }) {
+const C = {
+  card: "#191919",
+  cardSoft: "#141414",
+  border: "#272727",
+  lime: "#c8f751",
+  limeSoft: "rgba(200,247,81,0.12)",
+  text: "#f4f4f4",
+  muted: "#8c8c8c",
+  faint: "#5f5f5f",
+  sky: "#7dd3fc",
+  amber: "#fbbf77",
+  rose: "#f08787",
+};
+
+// ─── Accuracy ring ─────────────────────────────────────────────────────────────
+function AccuracyRing({ value }) {
+  const r = 62;
+  const circ = 2 * Math.PI * r;
+  const shown = Math.max(0, Math.min(100, value));
+  return (
+    <div style={{ position: "relative", width: 168, height: 168, flexShrink: 0 }}>
+      <svg width="168" height="168" viewBox="0 0 168 168" style={{ transform: "rotate(-90deg)" }}>
+        <circle cx="84" cy="84" r={r} fill="none" stroke="#262626" strokeWidth="12" />
+        <circle
+          cx="84" cy="84" r={r} fill="none" stroke={C.lime} strokeWidth="12" strokeLinecap="round"
+          strokeDasharray={circ} strokeDashoffset={circ - (circ * shown) / 100}
+          style={{ transition: "stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1)", filter: "drop-shadow(0 0 8px rgba(200,247,81,0.35))" }}
+        />
+      </svg>
+      <div style={{
+        position: "absolute", inset: 0, display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center",
+      }}>
+        <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 32, fontWeight: 700, color: C.text, lineHeight: 1 }}>
+          {shown}%
+        </div>
+        <div style={{ fontSize: 10, color: C.faint, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", marginTop: 6 }}>
+          Accuracy
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Mini gauge ────────────────────────────────────────────────────────────────
+function MiniGauge({ pct, color }) {
+  const r = 17;
+  const circ = 2 * Math.PI * r;
+  return (
+    <div style={{ position: "relative", width: 42, height: 42, flexShrink: 0 }}>
+      <svg width="42" height="42" viewBox="0 0 42 42" style={{ transform: "rotate(-90deg)" }}>
+        <circle cx="21" cy="21" r={r} fill="none" stroke="#2a2a2a" strokeWidth="4" />
+        <circle cx="21" cy="21" r={r} fill="none" stroke={color} strokeWidth="4" strokeLinecap="round"
+          strokeDasharray={circ} strokeDashoffset={circ - (circ * Math.max(0, Math.min(100, pct))) / 100}
+          style={{ transition: "stroke-dashoffset 0.9s cubic-bezier(0.4,0,0.2,1)" }} />
+      </svg>
+      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 10, fontWeight: 700, color }}>{Math.round(pct)}</span>
+      </div>
+    </div>
+  );
+}
+
+function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) {
   // ── Weekly data (last 7 days) ───────────────────────────────────────────────
   const weekly = [];
   for (let i = 6; i >= 0; i--) {
@@ -18,6 +82,15 @@ function ProgressPage({ user, sessions, streak, accuracy, onRequireAuth }) {
   }
   const maxSessions = Math.max(...weekly.map(d => d.sessions), 1);
 
+  // Previous 7 days, for momentum
+  const prevDays = [];
+  for (let i = 13; i >= 7; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    prevDays.push(d.toISOString().split("T")[0]);
+  }
+  const prevWeekCount = sessions.filter(s => prevDays.includes(s.date)).length;
+
   // ── Subject breakdown ───────────────────────────────────────────────────────
   const subjectScores = {};
   sessions.forEach(s => {
@@ -30,9 +103,9 @@ function ProgressPage({ user, sessions, streak, accuracy, onRequireAuth }) {
     }
   });
   const subjects = [
-    { name: "Physics",     color: "#2563eb", icon: <Atom size={14} color="#2563eb" /> },
-    { name: "Chemistry",   color: "#10b981", icon: <FlaskConical size={14} color="#10b981" /> },
-    { name: "Mathematics", color: "#f59e0b", icon: <Compass size={14} color="#f59e0b" /> },
+    { name: "Physics",     color: C.lime,  icon: <Atom size={14} /> },
+    { name: "Chemistry",   color: C.sky,   icon: <FlaskConical size={14} /> },
+    { name: "Mathematics", color: C.amber, icon: <Compass size={14} /> },
   ];
 
   // ── Derived stats ───────────────────────────────────────────────────────────
@@ -40,315 +113,451 @@ function ProgressPage({ user, sessions, streak, accuracy, onRequireAuth }) {
   const bestScore    = totalPapers ? Math.max(...sessions.map(s => Math.round((s.correct / s.total) * 100))) : 0;
   const avgScore     = totalPapers ? Math.round(sessions.reduce((a, s) => a + (s.correct / s.total), 0) / totalPapers * 100) : 0;
   const thisWeekCount = weekly.reduce((a, d) => a + d.sessions, 0);
+  const momentum     = thisWeekCount - prevWeekCount;
 
   // ── Achievements ────────────────────────────────────────────────────────────
   const achievements = [
-    { icon: <Zap size={20} />,         label: "First Paper",    desc: "Complete 1 paper",          unlocked: totalPapers >= 1,                                       color: "#f59e0b" },
-    { icon: <Flame size={20} />,       label: "3-Day Streak",   desc: "3 days in a row",            unlocked: streak >= 3,                                            color: "#f97316" },
-    { icon: <FileText size={20} />,    label: "5 Papers",       desc: "Solve 5 papers",             unlocked: totalPapers >= 5,                                       color: "#2563eb" },
-    { icon: <Target size={20} />,      label: "80% Accuracy",   desc: "Reach 80% accuracy",         unlocked: accuracy >= 80,                                         color: "#10b981" },
-    { icon: <Flame size={20} />,       label: "7-Day Streak",   desc: "7 days in a row",            unlocked: streak >= 7,                                            color: "#f97316" },
-    { icon: <Trophy size={20} />,      label: "Perfect Score",  desc: "Score 100% on a paper",      unlocked: sessions.some(s => s.correct === s.total),              color: "#3b82f6" },
-    { icon: <Award size={20} />,       label: "30-Day Streak",  desc: "30 days in a row",           unlocked: streak >= 30,                                           color: "#ec4899" },
-    { icon: <Star size={20} />,        label: "Top Scorer",     desc: "Score 90%+ on a paper",      unlocked: bestScore >= 90,                                        color: "#f59e0b" },
+    { icon: <Zap size={19} />,      label: "First Paper",   desc: "Complete 1 paper",      unlocked: totalPapers >= 1,                          color: C.amber },
+    { icon: <Flame size={19} />,    label: "3-Day Streak",  desc: "3 days in a row",       unlocked: streak >= 3,                               color: "#fb923c" },
+    { icon: <FileText size={19} />, label: "5 Papers",      desc: "Solve 5 papers",        unlocked: totalPapers >= 5,                          color: C.sky },
+    { icon: <Target size={19} />,   label: "80% Accuracy",  desc: "Reach 80% accuracy",    unlocked: accuracy >= 80,                            color: C.lime },
+    { icon: <Flame size={19} />,    label: "7-Day Streak",  desc: "7 days in a row",       unlocked: streak >= 7,                               color: "#fb923c" },
+    { icon: <Trophy size={19} />,   label: "Perfect Score", desc: "Score 100% on a paper", unlocked: sessions.some(s => s.correct === s.total), color: C.lime },
+    { icon: <Award size={19} />,    label: "30-Day Streak", desc: "30 days in a row",      unlocked: streak >= 30,                              color: "#f0a6d0" },
+    { icon: <Star size={19} />,     label: "Top Scorer",    desc: "Score 90%+ on a paper", unlocked: bestScore >= 90,                           color: C.amber },
   ];
   const unlockedCount = achievements.filter(a => a.unlocked).length;
+  const nextAch = achievements.find(a => !a.unlocked);
 
   return (
-    <div style={{ position: "relative", ...(user ? { minHeight: "80vh" } : { height: "calc(100vh - 100px)", overflow: "hidden" }) }}>
+    <div style={{ position: "relative", color: C.text, fontFamily: "'Plus Jakarta Sans',sans-serif", ...(user ? { minHeight: "80vh" } : { height: "calc(100vh - 100px)", overflow: "hidden" }) }}>
       {!user && (
         <div style={{
-          position: "absolute", inset: -16, zIndex: 10,
-          backdropFilter: "blur(6px)",
-          WebkitBackdropFilter: "blur(6px)",
-          backgroundColor: "rgba(248, 250, 255, 0.5)",
-          display: "flex", flexDirection: "column",
-          alignItems: "center", justifyContent: "center",
-          borderRadius: 24,
+          position: "absolute", inset: -20, zIndex: 10,
+          backdropFilter: "blur(7px)", WebkitBackdropFilter: "blur(7px)",
+          backgroundColor: "rgba(15,15,15,0.72)",
+          display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 24,
         }}>
           <div style={{
-            background: "#ffffff", padding: "36px", borderRadius: "24px",
-            boxShadow: "0 20px 40px rgba(0,0,0,0.08)", textAlign: "center", maxWidth: "400px",
-            border: "1px solid rgba(37,99,235,0.1)",
-            animation: "pgFadeUp 0.4s ease forwards"
+            background: C.card, padding: 34, borderRadius: 22, textAlign: "center",
+            maxWidth: 380, border: `1px solid ${C.border}`, boxShadow: "0 24px 60px rgba(0,0,0,0.55)",
           }}>
-            <div style={{ width: 56, height: 56, borderRadius: "50%", background: "linear-gradient(135deg, #10b981, #059669)", color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
-              <TrendingUp size={28} />
+            <div style={{ width: 52, height: 52, borderRadius: 15, background: C.lime, color: "#0b0b0b", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px" }}>
+              <TrendingUp size={24} />
             </div>
-            <h2 style={{ fontSize: "22px", fontWeight: "700", color: "#0f172a", marginBottom: "12px", fontFamily: "'Sora', sans-serif" }}>
-              Unlock Your Insights
-            </h2>
-            <p style={{ color: "#64748b", fontSize: "14px", lineHeight: "1.6", marginBottom: "32px", fontFamily: "'Sora', sans-serif" }}>
-              Sign in to see your personalized weekly activity, subject accuracy charts, and track your achievements.
+            <h2 style={{ fontSize: 20, fontWeight: 800, color: C.text, margin: "0 0 8px", letterSpacing: -0.4 }}>Unlock your insights</h2>
+            <p style={{ color: C.muted, fontSize: 13, lineHeight: 1.6, margin: "0 0 24px" }}>
+              Sign in to see your weekly activity, subject accuracy and achievements.
             </p>
-            <button 
-              onClick={onRequireAuth}
-              style={{
-                width: "100%", padding: "14px", borderRadius: "12px", border: "none",
-                background: "#2563eb", color: "#ffffff", fontSize: "15px", fontWeight: "600",
-                fontFamily: "'Sora', sans-serif", cursor: "pointer", transition: "background 0.2s"
-              }}
-              onMouseOver={e => e.currentTarget.style.background = '#1d4ed8'}
-              onMouseOut={e => e.currentTarget.style.background = '#2563eb'}
-            >
-              Sign In to View Progress
+            <button onClick={onRequireAuth} style={{
+              width: "100%", padding: "13px", borderRadius: 12, border: "none",
+              background: C.lime, color: "#0b0b0b", fontSize: 14, fontWeight: 800,
+              fontFamily: "'Plus Jakarta Sans',sans-serif", cursor: "pointer",
+            }}>
+              Sign in to view progress
             </button>
           </div>
         </div>
       )}
 
-      <div style={{ filter: !user ? "blur(3px)" : "none", pointerEvents: !user ? "none" : "auto", userSelect: !user ? "none" : "auto", opacity: !user ? 0.7 : 1, transition: "filter 0.3s, opacity 0.3s" }}>
-      <style>{`
-        @keyframes pgFadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
-        .pg-fade   { animation: pgFadeUp 0.38s ease both; }
-        .pg-f1 { animation-delay:0.04s; } .pg-f2 { animation-delay:0.09s; }
-        .pg-f3 { animation-delay:0.13s; } .pg-f4 { animation-delay:0.17s; }
-        .pg-f5 { animation-delay:0.21s; }
+      <div style={{ filter: !user ? "blur(2px)" : "none", pointerEvents: !user ? "none" : "auto", userSelect: !user ? "none" : "auto" }}>
+        <style>{`
+          @keyframes pgFadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+          @keyframes pgGlow { 0%,100% { opacity:0.55; } 50% { opacity:1; } }
+          .pg-fade { animation: pgFadeUp 0.38s ease both; }
+          .pg-f1{animation-delay:.03s}.pg-f2{animation-delay:.08s}.pg-f3{animation-delay:.13s}
+          .pg-f4{animation-delay:.18s}.pg-f5{animation-delay:.23s}
 
-        .pg-stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
-        .pg-mid-grid   { display:grid; grid-template-columns:1.7fr 1fr;    gap:18px; margin-bottom:22px; }
-        .pg-ach-grid   { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+          .pg-grid-hero { display:grid; grid-template-columns: 1.35fr 1fr; gap:14px; margin-bottom:14px; }
+          .pg-stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:14px; }
+          .pg-mid-grid { display:grid; grid-template-columns:1.55fr 1fr; gap:14px; margin-bottom:14px; }
+          .pg-ach-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+          .pg-bottom-grid { display:grid; grid-template-columns:1.55fr 1fr; gap:14px; }
 
-        .pg-card { border-radius:16px; padding:20px; background:#ffffff; border:1px solid #e2e8f0; }
-        .pg-stat-card { border-radius:16px; padding:18px 16px; background:#ffffff; position:relative; overflow:hidden; transition:transform 0.2s, box-shadow 0.2s; }
-        .pg-stat-card:hover { transform:translateY(-3px); box-shadow:0 12px 28px #64748b; }
+          .pg-card {
+            background:${C.card}; border:1px solid ${C.border}; border-radius:18px; padding:18px;
+            position:relative; overflow:hidden;
+          }
+          .pg-stat {
+            border-radius:16px; padding:15px 15px 14px; background:${C.cardSoft};
+            border:1px solid ${C.border}; position:relative; overflow:hidden;
+            transition:transform .2s, border-color .2s;
+          }
+          .pg-stat:hover { transform:translateY(-2px); border-color:#3a3a3a; }
 
-        .pg-bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:0; cursor:default; position:relative; }
-        .pg-bar-col:hover .pg-bar-inner { filter:brightness(1.2); }
-        .pg-bar-col:hover .pg-bar-tooltip { opacity:1; transform:translateX(-50%) translateY(0); }
+          .pg-bar-col { flex:1; display:flex; flex-direction:column; align-items:center; cursor:default; position:relative; min-width:0; }
+          .pg-bar-col:hover .pg-bar-fill { filter:brightness(1.15); }
+          .pg-bar-col:hover .pg-tip { opacity:1; transform:translateX(-50%) translateY(0); }
+          .pg-tip {
+            position:absolute; bottom:calc(100% + 4px); left:50%; transform:translateX(-50%) translateY(5px);
+            background:#0b0b0b; border:1px solid #333; border-radius:8px; padding:4px 9px;
+            font-size:10.5px; color:${C.text}; white-space:nowrap; opacity:0;
+            transition:opacity .18s, transform .18s; pointer-events:none; z-index:5;
+          }
 
-        .pg-bar-tooltip { position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%) translateY(4px); background:#1e2236; border:1px solid #f1f5f9; border-radius:8px; padding:5px 10px; font-size:11px; color:#0f172a; white-space:nowrap; opacity:0; transition:opacity 0.18s, transform 0.18s; pointer-events:none; z-index:10; }
+          .pg-ach {
+            border-radius:14px; padding:14px 12px; text-align:center; position:relative; overflow:hidden;
+            transition:transform .18s, border-color .18s, box-shadow .18s;
+          }
+          .pg-ach.unlocked:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgba(0,0,0,0.5); }
 
-        .pg-ach-card { border-radius:14px; padding:16px 14px; text-align:center; transition:transform 0.18s, box-shadow 0.18s; position:relative; overflow:hidden; }
-        .pg-ach-card.unlocked:hover { transform:translateY(-3px); box-shadow:0 8px 24px #64748b; }
+          .pg-session {
+            display:flex; align-items:center; gap:12px; padding:10px 12px;
+            background:${C.cardSoft}; border:1px solid transparent; border-radius:12px;
+            transition:border-color .15s, background .15s;
+          }
+          .pg-session:hover { border-color:#333; background:#181818; }
 
-        @media (max-width:900px) {
-          .pg-stats-grid { grid-template-columns:repeat(2,1fr); }
-          .pg-mid-grid   { grid-template-columns:1fr; }
-          .pg-ach-grid   { grid-template-columns:repeat(2,1fr); }
-        }
-        @media (max-width:480px) {
-          .pg-stats-grid { grid-template-columns:repeat(2,1fr); gap:10px; }
-          .pg-ach-grid   { grid-template-columns:repeat(2,1fr); gap:8px; }
-        }
-      `}</style>
+          .pg-hero-glow {
+            position:absolute; top:-90px; right:-60px; width:260px; height:260px; border-radius:50%;
+            background:radial-gradient(circle, rgba(200,247,81,0.18), transparent 70%);
+            pointer-events:none; animation:pgGlow 6s ease-in-out infinite;
+          }
 
-      {/* Header */}
-      <div className="pg-fade pg-f1" style={{ marginBottom: 26 }}>
-        <h1 style={{ margin: "0 0 5px", color: "#0f172a", fontSize: 24, fontWeight: 700, letterSpacing: -0.4 }}>Your Progress</h1>
-        <p style={{ margin: 0, color: "#64748b", fontSize: 13 }}>
-          {totalPapers > 0
-            ? `${totalPapers} paper${totalPapers !== 1 ? "s" : ""} solved · ${unlockedCount}/${achievements.length} achievements unlocked`
-            : "Start solving papers to track your progress"}
-        </p>
-      </div>
+          @media (max-width: 1100px) {
+            .pg-grid-hero { grid-template-columns: 1fr; }
+            .pg-mid-grid, .pg-bottom-grid { grid-template-columns: 1fr; }
+          }
+          @media (max-width: 900px) {
+            .pg-stats-grid { grid-template-columns:repeat(2,1fr); gap:10px; }
+            .pg-ach-grid { grid-template-columns:repeat(2,1fr); }
+            .pg-card { padding:16px; border-radius:16px; }
+          }
+          @media (max-width: 520px) {
+            .pg-ach-grid { grid-template-columns:repeat(2,1fr); gap:8px; }
+            .pg-ach { padding:12px 8px; }
+            .pg-stat { padding:13px; }
+            .pg-hide-sm { display:none !important; }
+          }
+        `}</style>
 
-      {/* Stats */}
-      <div className="pg-stats-grid pg-fade pg-f2">
-        {[
-          { icon: <Flame size={20} color="#f97316" />,       value: streak,          label: "Day Streak",    sub: streak >= 3 ? "On fire!" : "Build it up",                             accent: "#f97316" },
-          { icon: <CheckCircle size={20} color="#10b981" />, value: `${accuracy}%`,  label: "Avg Accuracy",  sub: accuracy >= 70 ? "Excellent" : accuracy >= 50 ? "Keep going" : "Needs work", accent: "#10b981" },
-          { icon: <FileText size={20} color="#2563eb" />,    value: totalPapers,     label: "Papers Solved", sub: `${thisWeekCount} this week`,                                              accent: "#2563eb" },
-          { icon: <Star size={20} color="#f59e0b" />,        value: `${bestScore}%`, label: "Best Score",    sub: "All time high",                                                           accent: "#f59e0b" },
-        ].map(({ icon, value, label, sub, accent }) => (
-          <div key={label} className="pg-stat-card" style={{ border: `1px solid ${accent}20` }}>
-            <div style={{ position: "absolute", top: -16, right: -16, width: 70, height: 70, borderRadius: "50%", background: `${accent}12`, pointerEvents: "none" }} />
-            <div style={{ display: "inline-flex", padding: "7px", borderRadius: 10, background: `${accent}14`, border: `1px solid ${accent}26`, marginBottom: 13 }}>{icon}</div>
-            <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 26, fontWeight: 700, color: accent, letterSpacing: -1, lineHeight: 1 }}>{value}</div>
-            <div style={{ fontSize: 12, color: "#334155", marginTop: 4, fontWeight: 500 }}>{label}</div>
-            <div style={{ fontSize: 10, color: `${accent}aa`, marginTop: 5, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>{sub}</div>
+        {/* Header */}
+        <div className="pg-fade pg-f1" style={{ marginBottom: 18, display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          <div>
+            <h1 style={{ margin: 0, fontSize: 23, fontWeight: 800, color: C.text, letterSpacing: -0.7 }}>Your Progress</h1>
+            <p style={{ margin: "4px 0 0", color: C.muted, fontSize: 12.5 }}>
+              {totalPapers > 0
+                ? `${totalPapers} paper${totalPapers !== 1 ? "s" : ""} solved · ${unlockedCount}/${achievements.length} achievements unlocked`
+                : "Start solving papers to track your progress"}
+            </p>
           </div>
-        ))}
-      </div>
-
-      {/* Bar Chart + Subject */}
-      <div className="pg-mid-grid pg-fade pg-f3">
-        {/* Weekly Bar Chart */}
-        <div className="pg-card">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-              <div style={{ width: 32, height: 32, borderRadius: 9, background: "#f1f5f9", border: "1px solid rgba(16,185,129,0.22)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <TrendingUp size={16} color="#10b981" />
-              </div>
-              <div>
-                <div style={{ color: "#0f172a", fontSize: 14, fontWeight: 700 }}>Weekly Activity</div>
-                <div style={{ color: "#64748b", fontSize: 11 }}>Papers solved per day</div>
-              </div>
-            </div>
-            <div style={{ textAlign: "right" }}>
-              <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 18, fontWeight: 700, color: "#10b981" }}>{thisWeekCount}</div>
-              <div style={{ fontSize: 10, color: "#64748b" }}>this week</div>
-            </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 7, background: C.limeSoft, border: "1px solid rgba(200,247,81,0.25)", borderRadius: 99, padding: "6px 12px" }}>
+            <Sparkles size={12} color={C.lime} />
+            <span style={{ fontSize: 11, color: C.lime, fontWeight: 700 }}>
+              {totalPapers === 0 ? "Fresh start" : avgScore >= 70 ? "Strong form" : avgScore >= 50 ? "Building up" : "Push harder"}
+            </span>
           </div>
-
-          <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 130, paddingBottom: 2 }}>
-            {weekly.map((d, i) => {
-              const heightPct = d.sessions > 0 ? Math.max(18, (d.sessions / maxSessions) * 100) : 0;
-              return (
-                <div key={i} className="pg-bar-col">
-                  <div className="pg-bar-tooltip" style={{ left: "50%", transform: "translateX(-50%) translateY(4px)" }}>
-                    {d.sessions} paper{d.sessions !== 1 ? "s" : ""}{d.accuracy > 0 ? ` · ${d.accuracy}% acc` : ""}
-                  </div>
-                  <div style={{ fontSize: 10, color: "#64748b", fontFamily: "'Space Mono',monospace", minHeight: 16, display: "flex", alignItems: "center", marginBottom: 4 }}>
-                    {d.sessions > 0 ? d.sessions : ""}
-                  </div>
-                  <div style={{ width: "100%", flex: 1, display: "flex", alignItems: "flex-end", position: "relative" }}>
-                    <div style={{ width: "100%", height: "100%", background: "#ffffff", borderRadius: 6, position: "absolute", bottom: 0 }} />
-                    <div className="pg-bar-inner"
-                      style={{ width: "100%", height: d.sessions > 0 ? `${heightPct}%` : "4px", background: d.isToday ? "linear-gradient(180deg,#10b981,#059669)" : d.sessions > 0 ? "linear-gradient(180deg,#818cf8,#2563eb)" : "#e2e8f0", borderRadius: "6px 6px 0 0", transition: "height 0.6s cubic-bezier(0.4,0,0.2,1)", position: "relative", boxShadow: d.sessions > 0 ? "0 0 10px #64748b" : "none" }}
-                    />
-                  </div>
-                  <div style={{ fontSize: 11, color: d.isToday ? "#3b82f6" : "#64748b", marginTop: 8, fontWeight: d.isToday ? 700 : 400 }}>{d.day}</div>
-                  {d.isToday && <div style={{ width: 4, height: 4, borderRadius: "50%", background: "#2563eb", marginTop: 2 }} />}
-                </div>
-              );
-            })}
-          </div>
-
-          {sessions.length > 0 && (
-            <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid #ffffff", display: "flex", gap: 16 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <div style={{ width: 10, height: 10, borderRadius: 3, background: "linear-gradient(135deg,#818cf8,#2563eb)" }} />
-                <span style={{ fontSize: 10, color: "#64748b" }}>Past days</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <div style={{ width: 10, height: 10, borderRadius: 3, background: "linear-gradient(135deg,#10b981,#059669)" }} />
-                <span style={{ fontSize: 10, color: "#64748b" }}>Today</span>
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* Subject Mastery */}
-        <div className="pg-card" style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 20 }}>
-            <div style={{ width: 32, height: 32, borderRadius: 9, background: "#f1f5f9", border: "1px solid rgba(99,102,241,0.22)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <BarChart2 size={16} color="#818cf8" />
-            </div>
-            <div>
-              <div style={{ color: "#0f172a", fontSize: 14, fontWeight: 700 }}>Subject Mastery</div>
-              <div style={{ color: "#64748b", fontSize: 11 }}>Cumulative accuracy</div>
+        {/* Hero: accuracy ring + momentum */}
+        <div className="pg-grid-hero pg-fade pg-f2">
+          <div className="pg-card" style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
+            <div className="pg-hero-glow" />
+            <AccuracyRing value={accuracy} />
+            <div style={{ flex: 1, minWidth: 190, position: "relative", zIndex: 1 }}>
+              <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", color: C.faint, marginBottom: 8 }}>
+                Exam readiness
+              </div>
+              <div style={{ fontSize: 21, fontWeight: 800, letterSpacing: -0.6, lineHeight: 1.25, color: C.text, marginBottom: 10 }}>
+                {accuracy >= 80 ? "You're exam ready" : accuracy >= 60 ? "Close to ready" : accuracy >= 40 ? "Getting there" : "Room to grow"}
+              </div>
+              <p style={{ margin: "0 0 14px", color: C.muted, fontSize: 12, lineHeight: 1.6 }}>
+                {totalPapers === 0
+                  ? "Solve your first paper to start measuring accuracy and subject strength."
+                  : `Average score ${avgScore}% across ${totalPapers} paper${totalPapers !== 1 ? "s" : ""}. ${accuracy >= 70 ? "Keep this pace into the exam." : "Focus on your weakest subject to lift this fastest."}`}
+              </p>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "#232323", border: `1px solid #2e2e2e`, borderRadius: 99, padding: "5px 10px", fontSize: 10.5, color: "#d8d8d8", fontWeight: 600 }}>
+                  <Flame size={11} color={C.lime} /> {streak} day streak
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "#232323", border: `1px solid #2e2e2e`, borderRadius: 99, padding: "5px 10px", fontSize: 10.5, color: "#d8d8d8", fontWeight: 600 }}>
+                  <Trophy size={11} color={C.lime} /> Best {bestScore}%
+                </span>
+              </div>
             </div>
           </div>
 
-          {!sessions.length ? (
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, padding: "20px 0" }}>
-              <BarChart2 size={28} color="#f1f5f9" />
-              <p style={{ color: "#64748b", fontSize: 12, margin: 0, textAlign: "center" }}>Complete papers to see subject breakdown</p>
+          <div className="pg-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 14 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", color: C.faint }}>This week</div>
+              <CalendarDays size={14} color={C.faint} />
             </div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 18, flex: 1 }}>
-              {subjects.map(({ name, color, icon }) => {
-                const data = subjectScores[name];
-                const pct = data ? Math.round((data.correct / data.total) * 100) : 0;
-                const has = !!data;
+
+            <div style={{ display: "flex", alignItems: "flex-end", gap: 10 }}>
+              <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 34, fontWeight: 700, color: C.text, lineHeight: 1 }}>
+                {thisWeekCount}
+              </div>
+              <div style={{ paddingBottom: 3 }}>
+                <div style={{ fontSize: 11, color: C.muted, fontWeight: 600 }}>papers</div>
+                <div style={{ fontSize: 10, color: C.faint }}>last 7 days</div>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: `1px solid ${C.border}`, paddingTop: 12 }}>
+              <span style={{ fontSize: 11, color: C.muted }}>vs previous week</span>
+              <span style={{
+                display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 800,
+                color: momentum > 0 ? C.lime : momentum < 0 ? C.rose : C.muted,
+                background: momentum > 0 ? C.limeSoft : momentum < 0 ? "rgba(240,135,135,0.12)" : "#232323",
+                border: `1px solid ${momentum > 0 ? "rgba(200,247,81,0.25)" : momentum < 0 ? "rgba(240,135,135,0.28)" : "#2e2e2e"}`,
+                borderRadius: 99, padding: "3px 9px",
+              }}>
+                {momentum > 0 ? <ArrowUpRight size={12} /> : momentum < 0 ? <ArrowDownRight size={12} /> : null}
+                {momentum === 0 ? "Same" : `${momentum > 0 ? "+" : ""}${momentum}`}
+              </span>
+            </div>
+
+            {/* Mini sparkline */}
+            <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height: 40 }}>
+              {weekly.map((d, i) => (
+                <div key={i} style={{
+                  flex: 1, height: `${d.sessions ? Math.max(22, (d.sessions / maxSessions) * 100) : 8}%`,
+                  background: d.sessions ? (d.isToday ? C.lime : "#3a3a3a") : "#242424",
+                  borderRadius: 3,
+                }} />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Stat tiles */}
+        <div className="pg-stats-grid pg-fade pg-f3">
+          {[
+            { icon: <Flame size={16} />, value: streak, label: "Day streak", sub: streak >= 3 ? "On fire" : "Build it up", accent: "#fb923c" },
+            { icon: <CheckCircle size={16} />, value: `${accuracy}%`, label: "Accuracy", sub: accuracy >= 70 ? "Excellent" : accuracy >= 50 ? "Keep going" : "Needs work", accent: C.lime },
+            { icon: <FileText size={16} />, value: totalPapers, label: "Papers solved", sub: `${thisWeekCount} this week`, accent: C.sky },
+            { icon: <Star size={16} />, value: `${bestScore}%`, label: "Best score", sub: "All time", accent: C.amber },
+          ].map(({ icon, value, label, sub, accent }) => (
+            <div key={label} className="pg-stat">
+              <div style={{ position: "absolute", top: -18, right: -18, width: 66, height: 66, borderRadius: "50%", background: `${accent}10`, pointerEvents: "none" }} />
+              <div style={{ width: 30, height: 30, borderRadius: 9, background: "#232323", color: accent, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12 }}>
+                {icon}
+              </div>
+              <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 24, fontWeight: 700, color: C.text, letterSpacing: -1, lineHeight: 1 }}>{value}</div>
+              <div style={{ fontSize: 11.5, color: C.muted, marginTop: 5, fontWeight: 500 }}>{label}</div>
+              <div style={{ fontSize: 9.5, color: accent, marginTop: 4, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>{sub}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Weekly chart + subject gauges */}
+        <div className="pg-mid-grid pg-fade pg-f4">
+          <div className="pg-card">
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 18 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                <div style={{ width: 30, height: 30, borderRadius: 9, background: "#232323", color: C.lime, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <TrendingUp size={15} />
+                </div>
+                <div>
+                  <div style={{ color: C.text, fontSize: 13.5, fontWeight: 700 }}>Weekly activity</div>
+                  <div style={{ color: C.faint, fontSize: 10.5 }}>Papers solved per day</div>
+                </div>
+              </div>
+              <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 11, color: C.lime, background: C.limeSoft, border: "1px solid rgba(200,247,81,0.22)", borderRadius: 99, padding: "3px 9px" }}>
+                {thisWeekCount} total
+              </span>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 140 }}>
+              {weekly.map((d, i) => {
+                const heightPct = d.sessions > 0 ? Math.max(18, (d.sessions / maxSessions) * 100) : 0;
                 return (
-                  <div key={name}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                        <span style={{ fontSize: 15 }}>{icon}</span>
-                        <span style={{ color: "#334155", fontSize: 13, fontWeight: 600 }}>{name}</span>
-                      </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        {has && <span style={{ color: "#64748b", fontSize: 10 }}>{data.correct}/{data.total}</span>}
-                        <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 14, fontWeight: 700, color: has ? color : "rgba(37,99,235,0.15)", minWidth: 38, textAlign: "right" }}>
-                          {has ? `${pct}%` : "—"}
-                        </span>
-                      </div>
+                  <div key={i} className="pg-bar-col">
+                    <div className="pg-tip">
+                      {d.sessions} paper{d.sessions !== 1 ? "s" : ""}{d.accuracy > 0 ? ` · ${d.accuracy}%` : ""}
                     </div>
-                    <div style={{ height: 8, background: "#ffffff", borderRadius: 6, overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${pct}%`, background: `linear-gradient(90deg,${color}bb,${color})`, borderRadius: 6, boxShadow: `0 0 8px ${color}55`, transition: "width 1.1s cubic-bezier(0.4,0,0.2,1)" }} />
+                    <div style={{ fontSize: 10, color: d.sessions ? C.lime : C.faint, fontFamily: "'Space Mono',monospace", minHeight: 15, display: "flex", alignItems: "center", marginBottom: 4 }}>
+                      {d.sessions > 0 ? d.sessions : ""}
                     </div>
+                    <div style={{ width: "100%", flex: 1, display: "flex", alignItems: "flex-end", background: "#1e1e1e", borderRadius: 6, overflow: "hidden" }}>
+                      <div className="pg-bar-fill" style={{
+                        width: "100%",
+                        height: d.sessions > 0 ? `${heightPct}%` : "3px",
+                        background: d.isToday ? C.lime : d.sessions > 0 ? "linear-gradient(180deg,#4b5d22,#2f3b12)" : "#262626",
+                        borderRadius: "6px 6px 0 0",
+                        transition: "height 0.7s cubic-bezier(0.4,0,0.2,1)",
+                        boxShadow: d.isToday ? "0 0 14px rgba(200,247,81,0.3)" : "none",
+                      }} />
+                    </div>
+                    <div style={{ fontSize: 10.5, color: d.isToday ? C.lime : C.muted, marginTop: 7, fontWeight: d.isToday ? 800 : 500 }}>{d.day}</div>
                   </div>
                 );
               })}
             </div>
-          )}
-        </div>
-      </div>
 
-      {/* Session History */}
-      {sessions.length > 0 && (
-        <div className="pg-card pg-fade pg-f4" style={{ marginBottom: 22 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-              <div style={{ width: 32, height: 32, borderRadius: 9, background: "#f1f5f9", border: "1px solid rgba(99,102,241,0.22)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <FileText size={16} color="#818cf8" />
+            <div style={{ marginTop: 16, paddingTop: 12, borderTop: `1px solid ${C.border}`, display: "flex", gap: 16, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <div style={{ width: 9, height: 9, borderRadius: 2, background: C.lime }} />
+                <span style={{ fontSize: 10, color: C.muted }}>Today</span>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <div style={{ width: 9, height: 9, borderRadius: 2, background: "#4b5d22" }} />
+                <span style={{ fontSize: 10, color: C.muted }}>Past days</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pg-card" style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 18 }}>
+              <div style={{ width: 30, height: 30, borderRadius: 9, background: "#232323", color: C.lime, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <BarChart2 size={15} />
               </div>
               <div>
-                <div style={{ color: "#0f172a", fontSize: 14, fontWeight: 700 }}>Recent Sessions</div>
-                <div style={{ color: "#64748b", fontSize: 11 }}>Last {Math.min(sessions.length, 6)} papers</div>
+                <div style={{ color: C.text, fontSize: 13.5, fontWeight: 700 }}>Subject mastery</div>
+                <div style={{ color: C.faint, fontSize: 10.5 }}>Cumulative accuracy</div>
               </div>
             </div>
-            <span style={{ color: "#64748b", fontSize: 11 }}>{sessions.length} total</span>
+
+            {!sessions.length ? (
+              <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, padding: "18px 0" }}>
+                <BarChart2 size={26} color="#333" />
+                <p style={{ color: C.faint, fontSize: 11.5, margin: 0, textAlign: "center" }}>Complete papers to see subject breakdown</p>
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 1, justifyContent: "center" }}>
+                {subjects.map(({ name, color, icon }) => {
+                  const data = subjectScores[name];
+                  const pct = data ? Math.round((data.correct / data.total) * 100) : 0;
+                  const has = !!data;
+                  return (
+                    <div key={name}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8, gap: 8 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 7, color }}>
+                          {icon}
+                          <span style={{ color: C.text, fontSize: 12.5, fontWeight: 600 }}>{name}</span>
+                        </div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          {has && <span style={{ color: C.faint, fontSize: 9.5 }} className="pg-hide-sm">{data.correct}/{data.total}</span>}
+                          <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 12.5, fontWeight: 700, color: has ? color : C.faint, minWidth: 34, textAlign: "right" }}>
+                            {has ? `${pct}%` : "—"}
+                          </span>
+                        </div>
+                      </div>
+                      <div style={{ height: 7, background: "#262626", borderRadius: 5, overflow: "hidden" }}>
+                        <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 5, boxShadow: has ? `0 0 10px ${color}55` : "none", transition: "width 1s cubic-bezier(0.4,0,0.2,1)" }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Sessions + achievements */}
+        <div className="pg-bottom-grid pg-fade pg-f5" style={{ marginBottom: 14 }}>
+          <div className="pg-card">
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                <div style={{ width: 30, height: 30, borderRadius: 9, background: "#232323", color: C.sky, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <FileText size={15} />
+                </div>
+                <div>
+                  <div style={{ color: C.text, fontSize: 13.5, fontWeight: 700 }}>Recent sessions</div>
+                  <div style={{ color: C.faint, fontSize: 10.5 }}>Last {Math.min(sessions.length, 5) || 0} papers</div>
+                </div>
+              </div>
+              <span style={{ color: C.faint, fontSize: 10.5 }}>{sessions.length} total</span>
+            </div>
+
+            {sessions.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "22px 12px", background: C.cardSoft, border: "1px dashed #2c2c2c", borderRadius: 12 }}>
+                <FileText size={20} color="#333" style={{ marginBottom: 8 }} />
+                <p style={{ color: C.muted, fontSize: 11.5, margin: 0 }}>No sessions yet — your first paper will show up here.</p>
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+                {sessions.slice(-5).reverse().map((s, i) => {
+                  const pct = Math.round((s.correct / s.total) * 100);
+                  const good = pct >= 60;
+                  return (
+                    <div key={i} className="pg-session">
+                      <MiniGauge pct={pct} color={good ? C.lime : C.rose} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ color: C.text, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.paperLabel || "Practice paper"}</div>
+                        <div style={{ color: C.faint, fontSize: 10, marginTop: 2 }}>{s.date}</div>
+                      </div>
+                      <div style={{ textAlign: "right", flexShrink: 0 }}>
+                        <div style={{ color: good ? C.lime : C.rose, fontSize: 12.5, fontWeight: 700, fontFamily: "'Space Mono',monospace" }}>{s.correct}/{s.total}</div>
+                        <div style={{ color: C.faint, fontSize: 9.5 }}>{pct}%</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {sessions.slice(-6).reverse().map((s, i) => {
-              const pct = Math.round((s.correct / s.total) * 100);
-              const good = pct >= 60;
-              return (
-                <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 14px", background: "#ffffff", border: "1px solid #ffffff", borderRadius: 11 }}>
-                  <div style={{ width: 38, height: 38, borderRadius: 10, background: "#f1f5f9", border: `1px solid ${good ? "rgba(16,185,129,0.25)" : "rgba(239,68,68,0.25)"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                    <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 11, fontWeight: 700, color: good ? "#10b981" : "#f87171" }}>{pct}%</span>
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ color: "#0f172a", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.paperLabel || "Practice Paper"}</div>
-                    <div style={{ color: "#64748b", fontSize: 11, marginTop: 2 }}>{s.date}</div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-                    <div style={{ width: 56, height: 5, background: "#e2e8f0", borderRadius: 3, overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: `${pct}%`, background: good ? "#10b981" : "#f87171", borderRadius: 3 }} />
-                    </div>
-                    <div style={{ textAlign: "right", minWidth: 36 }}>
-                      <div style={{ color: good ? "#10b981" : "#f87171", fontSize: 13, fontWeight: 700, fontFamily: "'Space Mono',monospace" }}>{s.correct}/{s.total}</div>
-                    </div>
+          <div className="pg-card">
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                <div style={{ width: 30, height: 30, borderRadius: 9, background: "#232323", color: C.amber, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <Target size={15} />
+                </div>
+                <div>
+                  <div style={{ color: C.text, fontSize: 13.5, fontWeight: 700 }}>Next milestone</div>
+                  <div style={{ color: C.faint, fontSize: 10.5 }}>{nextAch ? nextAch.desc : "All achievements unlocked"}</div>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ height: 5, background: "#262626", borderRadius: 3, overflow: "hidden", marginBottom: 14 }}>
+              <div style={{ height: "100%", width: `${(unlockedCount / achievements.length) * 100}%`, background: C.lime, borderRadius: 3, transition: "width 0.8s ease" }} />
+            </div>
+
+            {nextAch ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 13, padding: 14, background: C.cardSoft, border: "1px solid #262626", borderRadius: 13, marginTop: 2 }}>
+                <div style={{ width: 46, height: 46, borderRadius: 13, background: "#232323", color: nextAch.color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  {nextAch.icon}
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>{nextAch.label}</div>
+                  <div style={{ fontSize: 10.5, color: C.muted, marginTop: 3 }}>{nextAch.desc}</div>
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 8, background: C.limeSoft, border: "1px solid rgba(200,247,81,0.22)", borderRadius: 99, padding: "2px 8px" }}>
+                    <Lock size={9} color={C.lime} />
+                    <span style={{ fontSize: 8.5, color: C.lime, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase" }}>In progress</span>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Achievements */}
-      <div className="pg-card pg-fade pg-f5">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-            <div style={{ width: 32, height: 32, borderRadius: 9, background: "#f1f5f9", border: "1px solid rgba(245,158,11,0.22)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Award size={16} color="#f59e0b" />
-            </div>
-            <div>
-              <div style={{ color: "#0f172a", fontSize: 14, fontWeight: 700 }}>Achievements</div>
-              <div style={{ color: "#64748b", fontSize: 11 }}>{unlockedCount} of {achievements.length} unlocked</div>
-            </div>
-          </div>
-          <div style={{ width: 80, height: 5, background: "#e2e8f0", borderRadius: 3, overflow: "hidden" }}>
-            <div style={{ height: "100%", width: `${(unlockedCount / achievements.length) * 100}%`, background: "linear-gradient(90deg,#f59e0b,#f97316)", borderRadius: 3 }} />
-          </div>
-        </div>
-
-        <div className="pg-ach-grid">
-          {achievements.map(({ icon, label, desc, unlocked, color }) => (
-            <div key={label} className={`pg-ach-card ${unlocked ? "unlocked" : ""}`}
-              style={{ background: unlocked ? `${color}10` : "#ffffff", border: `1px solid ${unlocked ? `${color}30` : "#e2e8f0"}`, opacity: unlocked ? 1 : 0.45 }}>
-              {unlocked && <div style={{ position: "absolute", top: -20, left: "50%", transform: "translateX(-50%)", width: 50, height: 50, borderRadius: "50%", background: `${color}20`, pointerEvents: "none" }} />}
-              <div style={{ width: 40, height: 40, borderRadius: 11, background: unlocked ? `${color}18` : "#ffffff", border: `1px solid ${unlocked ? `${color}30` : "#e2e8f0"}`, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 10px", color: unlocked ? color : "#64748b" }}>
-                {icon}
               </div>
-              <div style={{ color: unlocked ? "#0f172a" : "#64748b", fontSize: 12, fontWeight: 700, marginBottom: 4, lineHeight: 1.3 }}>{label}</div>
-              <div style={{ color: "#64748b", fontSize: 10, lineHeight: 1.4 }}>{desc}</div>
+            ) : (
+              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: 14, background: C.limeSoft, border: "1px solid rgba(200,247,81,0.25)", borderRadius: 13 }}>
+                <Trophy size={22} color={C.lime} />
+                <div style={{ fontSize: 12, color: C.text, fontWeight: 600 }}>Every achievement unlocked. Legendary.</div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Achievement detail strip */}
+        <div className="pg-ach-grid pg-fade pg-f5">
+          {achievements.map(({ icon, label, desc, unlocked, color }) => (
+            <div key={label} className={`pg-ach ${unlocked ? "unlocked" : ""}`} style={{
+              background: unlocked ? "rgba(200,247,81,0.07)" : C.cardSoft,
+              border: `1px solid ${unlocked ? "rgba(200,247,81,0.22)" : C.border}`,
+              opacity: unlocked ? 1 : 0.55,
+            }}>
+              {unlocked && <div style={{ position: "absolute", top: -22, left: "50%", transform: "translateX(-50%)", width: 54, height: 54, borderRadius: "50%", background: `${color}22`, pointerEvents: "none" }} />}
+              <div style={{
+                width: 38, height: 38, borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center",
+                margin: "0 auto 9px", position: "relative",
+                background: unlocked ? "#232323" : "#1b1b1b",
+                color: unlocked ? color : C.faint,
+                border: `1px solid ${unlocked ? "rgba(200,247,81,0.25)" : "#262626"}`,
+              }}>
+                {unlocked ? icon : <Lock size={14} />}
+              </div>
+              <div style={{ color: unlocked ? C.text : C.muted, fontSize: 11.5, fontWeight: 700, marginBottom: 3, lineHeight: 1.3 }}>{label}</div>
+              <div style={{ color: C.faint, fontSize: 9.5, lineHeight: 1.4 }}>{desc}</div>
               {unlocked && (
-                <div style={{ marginTop: 8, display: "inline-flex", alignItems: "center", gap: 4, background: `${color}15`, border: `1px solid ${color}30`, borderRadius: 20, padding: "2px 8px" }}>
-                  <CheckCircle size={9} color={color} />
-                  <span style={{ fontSize: 9, color, fontWeight: 700 }}>Unlocked</span>
+                <div style={{ marginTop: 7, display: "inline-flex", alignItems: "center", gap: 3 }}>
+                  <CheckCircle size={9} color={C.lime} />
+                  <span style={{ fontSize: 8.5, color: C.lime, fontWeight: 800, letterSpacing: 0.4, textTransform: "uppercase" }}>Unlocked</span>
                 </div>
               )}
             </div>
           ))}
         </div>
       </div>
-    </div>
     </div>
   );
 }

@@ -43,7 +43,7 @@ export default function UpgradePrompt({ isOpen, onClose, feature = 'this feature
           width: 100%; padding: 16px 20px;
           background: linear-gradient(135deg, #2563eb, #1d4ed8);
           color: white; border: none; border-radius: 14px;
-          font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 700;
+          font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700;
           cursor: pointer; transition: all 0.25s;
           box-shadow: 0 8px 24px rgba(37,99,235,0.35);
           display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -57,7 +57,7 @@ export default function UpgradePrompt({ isOpen, onClose, feature = 'this feature
           width: 100%; padding: 14px 20px;
           background: #f0f7ff; color: #2563eb;
           border: 1.5px solid #bfdbfe; border-radius: 14px;
-          font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700;
+          font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700;
           cursor: pointer; transition: all 0.2s;
           display: flex; align-items: center; justify-content: center; gap: 8px;
         }
@@ -68,7 +68,7 @@ export default function UpgradePrompt({ isOpen, onClose, feature = 'this feature
         .upgrade-feature-item {
           display: flex; align-items: center; gap: 12px;
           font-size: 14px; font-weight: 500; color: #0f172a;
-          font-family: 'Sora', sans-serif;
+          font-family: 'Plus Jakarta Sans', sans-serif;
           padding: 6px 0;
         }
       `}</style>
@@ -125,14 +125,14 @@ export default function UpgradePrompt({ isOpen, onClose, feature = 'this feature
             border: '1px solid rgba(255,255,255,0.25)',
             borderRadius: 8, padding: '4px 12px',
             fontSize: 11, fontWeight: 700, marginBottom: 12,
-            fontFamily: 'Sora, sans-serif', letterSpacing: '0.06em',
+            fontFamily: 'Plus Jakarta Sans, sans-serif', letterSpacing: '0.06em',
           }}>
             <Zap size={11} fill="currentColor" /> PRO FEATURE
           </div>
 
           <h2 style={{
             fontSize: 22, fontWeight: 800, color: 'white',
-            marginBottom: 8, fontFamily: 'Sora, sans-serif', lineHeight: 1.3, margin: '0 0 8px',
+            marginBottom: 8, fontFamily: 'Plus Jakarta Sans, sans-serif', lineHeight: 1.3, margin: '0 0 8px',
           }}>
             Unlock {feature}
           </h2>
@@ -182,7 +182,7 @@ export default function UpgradePrompt({ isOpen, onClose, feature = 'this feature
               onClick={onClose}
               style={{
                 background: 'none', border: 'none', color: '#94a3b8',
-                fontSize: 13, cursor: 'pointer', fontFamily: 'Sora, sans-serif',
+                fontSize: 13, cursor: 'pointer', fontFamily: 'Plus Jakarta Sans, sans-serif',
                 fontWeight: 500, padding: '8px 0',
               }}
             >

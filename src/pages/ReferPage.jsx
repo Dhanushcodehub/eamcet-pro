@@ -66,7 +66,7 @@ export default function ReferPage({ user, plan }) {
   const progressPercent = nextMilestone ? Math.round((referredCount / nextMilestone.referrals) * 100) : 100;
 
   const s = `
-    .refer-page{font-family:'Sora',sans-serif;min-height:100vh;background:#f8faff;color:#0f172a;padding-bottom:80px}
+    .refer-page{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;background:#f8faff;color:#0f172a;padding-bottom:80px}
     .refer-hero{background:linear-gradient(135deg,#0a192f,#112240,#1e3a8a);padding:80px 24px 120px;text-align:center;position:relative;overflow:hidden}
     .refer-hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 50% 0%,rgba(37,99,235,0.4),transparent 70%);pointer-events:none}
     .refer-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(37,99,235,0.25);color:#60a5fa;font-size:13px;font-weight:700;padding:6px 16px;border-radius:99px;margin-bottom:24px;border:1px solid rgba(59,130,246,0.3)}

@@ -1,12 +1,12 @@
 const GlobalStyles = () => (
   <style dangerouslySetInnerHTML={{
     __html: `
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
     
     .auth-container { 
       min-height: 100vh; background: #f0f7ff;
       display: flex; align-items: center; justify-content: center;
-      font-family: 'Inter', 'Sora', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       position: relative; overflow: hidden;
       width: 100%; 
     }
@@ -24,7 +24,7 @@ const GlobalStyles = () => (
     .auth-input:focus { border-color: #2563eb !important; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); outline: none; background: #ffffff !important; }
     .auth-input::placeholder { color: #94a3b8; font-weight: 400; }
 
-    .auth-tab-btn { flex: 1; padding: 12px 0; border: none; border-radius: 10px; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; transition: all 0.2s ease; }
+    .auth-tab-btn { flex: 1; padding: 12px 0; border: none; border-radius: 10px; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; transition: all 0.2s ease; }
     .auth-tab-btn.active { background: #2563eb!important; color: #ffffff!important; }
     .auth-tab-btn:not(.active) { background: transparent; color: #475569; }
     .auth-tab-btn:not(.active):hover { background: #f0f4f8; }
@@ -34,7 +34,7 @@ const GlobalStyles = () => (
       background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); 
       border: none; border-radius: 99px; color: #ffffff; 
       font-size: 15px; font-weight: 700; cursor: pointer; 
-      font-family: 'Inter', sans-serif; transition: all 0.2s; 
+      font-family: 'Plus Jakarta Sans', sans-serif; transition: all 0.2s; 
       margin-bottom: 20px; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2); 
     }
     .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(37, 99, 235, 0.25); opacity: 0.95; }
@@ -45,7 +45,7 @@ const GlobalStyles = () => (
       width: 100%; padding: 14px; background: #ffffff; 
       border: 1.5px solid #e2e8f0; border-radius: 99px; 
       color: #171c1f; font-size: 14px; font-weight: 600; 
-      cursor: pointer; font-family: 'Inter', sans-serif; 
+      cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; 
       display: flex; align-items: center; justify-content: center; gap: 10px;
       transition: all 0.2s;
     }

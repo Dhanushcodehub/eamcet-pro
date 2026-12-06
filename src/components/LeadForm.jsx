@@ -4,7 +4,7 @@ import { createLead } from "../lib/adminStore.js";
 
 const input = {
   width: "100%", padding: "13px 14px", borderRadius: 12, border: "1px solid #e2e8f0",
-  fontFamily: "'Sora',sans-serif", fontSize: 14, color: "#0f172a", outline: "none", background: "#fff",
+  fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 14, color: "#0f172a", outline: "none", background: "#fff",
 };
 
 export default function LeadForm() {
@@ -47,7 +47,7 @@ export default function LeadForm() {
           <div style={{ fontSize: 13, fontWeight: 700, color: "#2563eb", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 10 }}>
             Free guidance
           </div>
-          <h2 style={{ fontFamily: "'Sora',sans-serif", fontSize: "clamp(26px,4vw,36px)", color: "#0f172a", margin: "0 0 14px", letterSpacing: -0.8 }}>
+          <h2 style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: "clamp(26px,4vw,36px)", color: "#0f172a", margin: "0 0 14px", letterSpacing: -0.8 }}>
             Not sure where to start?
           </h2>
           <p style={{ fontSize: 16, color: "#64748b", lineHeight: 1.7, margin: 0 }}>
@@ -83,7 +83,7 @@ export default function LeadForm() {
                 style={{
                   display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8,
                   padding: "14px 20px", borderRadius: 12, border: "none", background: "#2563eb", color: "#fff",
-                  fontFamily: "'Sora',sans-serif", fontSize: 14, fontWeight: 700, cursor: status === "saving" ? "wait" : "pointer",
+                  fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 14, fontWeight: 700, cursor: status === "saving" ? "wait" : "pointer",
                   opacity: status === "saving" ? 0.75 : 1,
                 }}
               >

@@ -23,7 +23,7 @@ function NotFound() {
           fontWeight: 700,
           cursor: "pointer",
           boxShadow: "0 10px 15px -3px rgba(37,99,235,0.25)",
-          fontFamily: "'Sora', sans-serif",
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
           transition: "transform 0.1s"
         }}
         onMouseDown={e => e.currentTarget.style.transform = "scale(0.97)"}

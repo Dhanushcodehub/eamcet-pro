@@ -28,7 +28,7 @@ export default function AuthPopup({ isOpen, onClose, onLogin }) {
         boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
         animation: 'popupFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         textAlign: 'center',
-        fontFamily: "'Sora', sans-serif"
+        fontFamily: "'Plus Jakarta Sans', sans-serif"
       }}>
         <div style={{
           width: '64px',

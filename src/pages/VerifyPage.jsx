@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { applyActionCode } from "firebase/auth";
 import { CheckCircle2, XCircle, Loader2, ArrowRight } from "lucide-react";
 import GlobalStyles from "../components/GlobalStyles";
+import { goToApp } from "../lib/utils.js";
 
 export default function VerifyPage({ onVerified }) {
   const [params] = useSearchParams();
@@ -62,12 +63,12 @@ export default function VerifyPage({ onVerified }) {
       }, 1000);
       return () => clearInterval(timer);
     } else if (status === "success" && countdown === 0) {
-      navigate("/dashboard");
+      goToApp("/dashboard");
     }
-  }, [status, countdown, navigate]);
+  }, [status, countdown]);
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f8faff", padding: 20, fontFamily: "'Sora', sans-serif" }}>
+    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f8faff", padding: 20, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
       <GlobalStyles />
       <div style={{ background: "#ffffff", padding: "40px 30px", borderRadius: 24, boxShadow: "0 12px 32px rgba(15, 23, 42, 0.04)", border: "1.5px solid #e2e8f0", width: "100%", maxWidth: 440, textAlign: "center" }}>
         
@@ -91,7 +92,7 @@ export default function VerifyPage({ onVerified }) {
               Redirecting to dashboard in <strong style={{ color: "#2563eb" }}>{countdown}s</strong>...
             </div>
 
-            <button onClick={() => navigate("/dashboard")} style={{ width: "100%", padding: "14px 20px", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: "#2563eb", color: "#fff", borderRadius: 12, border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", transition: "all 0.2s" }} onMouseOver={(e) => e.currentTarget.style.background = "#1d4ed8"} onMouseOut={(e) => e.currentTarget.style.background = "#2563eb"}>
+            <button onClick={() => goToApp("/dashboard")} style={{ width: "100%", padding: "14px 20px", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: "#2563eb", color: "#fff", borderRadius: 12, border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", transition: "all 0.2s" }} onMouseOver={(e) => e.currentTarget.style.background = "#1d4ed8"} onMouseOut={(e) => e.currentTarget.style.background = "#2563eb"}>
               Go to Dashboard <ArrowRight size={18} />
             </button>
           </div>

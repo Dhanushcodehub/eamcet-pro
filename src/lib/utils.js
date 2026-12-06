@@ -17,6 +17,51 @@ export function localLoad(uid) {
 }
 
 // ─── Date / Streak Utilities ───────────────────────────────────────────────────
+// ─── App / Marketing Domain Helpers ───────────────────────────────────────────
+// Industry-level split: marketing site at the root domain, the app at app.*
+export const MARKETING_HOST = "eamcetpro.tech";
+export const APP_HOST = "app.eamcetpro.com";
+export const IS_LOCAL_DEV =
+  typeof window !== "undefined" &&
+  (/localhost|127\.0\.0\.1/.test(window.location.hostname) || window.location.hostname === "");
+
+export function isAppHost() {
+  if (IS_LOCAL_DEV) return true; // dev serves both on localhost
+  return window.location.hostname === APP_HOST;
+}
+
+// Navigate to a path inside the app, crossing to the app subdomain in production.
+export function goToApp(path = "/dashboard") {
+  const target = path.startsWith("/") ? path : `/${path}`;
+  if (IS_LOCAL_DEV || isAppHost()) {
+    window.location.assign(target);
+  } else {
+    window.location.assign(`https://${APP_HOST}${target}`);
+  }
+}
+
+// Navigate to a path on the marketing site.
+export function appUrl(path = "/") {
+  const target = path.startsWith("/") ? path : `/${path}`;
+  if (IS_LOCAL_DEV || isAppHost()) return target;
+  return `https://${APP_HOST}${target}`;
+}
+
+export function marketingUrl(path = "/") {
+  const target = path.startsWith("/") ? path : `/${path}`;
+  if (IS_LOCAL_DEV) return target;
+  return `https://${MARKETING_HOST}${target}`;
+}
+
+export function goToMarketing(path = "/") {
+  const target = path.startsWith("/") ? path : `/${path}`;
+  if (IS_LOCAL_DEV) {
+    window.location.assign(target);
+  } else {
+    window.location.assign(`https://${MARKETING_HOST}${target}`);
+  }
+}
+
 export function getTodayStr() {
   return new Date().toISOString().split("T")[0];
 }

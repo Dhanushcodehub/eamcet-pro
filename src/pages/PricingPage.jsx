@@ -274,7 +274,7 @@ export default function PricingPage({ user, plan, onUpgrade }) {
   // ─── Payment Success Screen ────────────────────────────────────────────────
   if (paymentSuccess) {
     return (
-      <div style={{ minHeight: '100vh', background: '#f8faff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, fontFamily: 'Sora, Inter, sans-serif' }}>
+      <div style={{ minHeight: '100vh', background: '#f8faff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, fontFamily: 'Plus Jakarta Sans, Inter, sans-serif' }}>
         <div style={{ background: 'white', borderRadius: 28, padding: '52px 40px', maxWidth: 480, width: '100%', textAlign: 'center', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.12)', border: '1px solid #e2e8f0' }}>
           <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'linear-gradient(135deg,#059669,#10b981)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px', boxShadow: '0 8px 24px rgba(5,150,105,0.3)' }}>
             <CheckCircle2 size={40} color="white" strokeWidth={2} />
@@ -289,7 +289,7 @@ export default function PricingPage({ user, plan, onUpgrade }) {
           <p style={{ fontSize: 12, color: '#94a3b8', marginBottom: 28, lineHeight: 1.6 }}>Save your Payment ID for reference. A confirmation email will be sent to <strong>{user?.email}</strong>.</p>
           <button
             onClick={() => navigate('/dashboard')}
-            style={{ width: '100%', padding: '15px 20px', background: '#2563eb', color: 'white', border: 'none', borderRadius: 14, fontFamily: 'Sora,sans-serif', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 14px rgba(37,99,235,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+            style={{ width: '100%', padding: '15px 20px', background: '#2563eb', color: 'white', border: 'none', borderRadius: 14, fontFamily: 'Plus Jakarta Sans,sans-serif', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 14px rgba(37,99,235,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
           >
             Go to Dashboard <Zap size={18} fill="currentColor" />
           </button>
@@ -299,7 +299,7 @@ export default function PricingPage({ user, plan, onUpgrade }) {
   }
 
   const styles = `
-    .pricing-page { font-family: 'Sora', 'Inter', sans-serif; min-height: 100vh; background: #f8faff; color: #0f172a; padding-bottom: 80px; }
+    .pricing-page { font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; background: #f8faff; color: #0f172a; padding-bottom: 80px; }
     
     /* Hero */
     .pricing-hero { background: linear-gradient(135deg, #f0f7ff 0%, #e8f4ff 100%); padding: 80px 24px 60px; text-align: center; border-bottom: 1px solid #e2e8f0; }

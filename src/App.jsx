@@ -4,7 +4,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 
 // ── Lib ─────────────────────────────────────────────────────────────────────────
 import { db } from "./lib/firebase.js";
-import { getTodayStr, calcStreak, calcAccuracy, localSave, localLoad } from "./lib/utils.js";
+import { getTodayStr, calcStreak, calcAccuracy, localSave, localLoad, goToApp, goToMarketing } from "./lib/utils.js";
 
 // ── Components ───────────────────────────────────────────────────────────────────
 import Shell from "./components/Shell.jsx";
@@ -59,8 +59,8 @@ export default function App() {
         });
 
         if (window.location.pathname === "/" || window.location.pathname === "/login") {
-          console.log("[App] Logged in, redirecting to /dashboard");
-          navigate("/dashboard", { replace: true });
+          console.log("[App] Logged in, redirecting to app");
+          goToApp("/dashboard");
         }
       } else {
         console.log("[App] No user found.");
@@ -196,7 +196,7 @@ export default function App() {
   const handleLogout = async () => {
     if (window._firebaseAuth) await signOut(window._firebaseAuth);
     setUser(null);
-    navigate("/", { replace: true });
+    goToMarketing("/");
   };
 
   const streak     = calcStreak(sessions);
@@ -221,22 +221,22 @@ export default function App() {
         onClose={() => setShowAuthPopup(false)} 
         onLogin={() => {
           setShowAuthPopup(false);
-          navigate("/login");
+          goToApp("/login");
         }} 
       />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<>
           <SEO title="Sign In to Your Account - EAMCET Pro" description="Securely log in to your EAMCET Pro account to access mock tests and analytics." path="/login" />
-          <AuthPage user={user} onLogin={u => { setUser(u); navigate("/dashboard"); }} defaultMode="login" />
+          <AuthPage user={user} onLogin={u => { setUser(u); goToApp("/dashboard"); }} defaultMode="login" />
         </>} />
         <Route path="/signup" element={<>
           <SEO title="Create Your Account - EAMCET Pro" description="Join thousands of EAMCET aspirants. Create your free account and start practicing with official mock tests." path="/signup" />
-          <AuthPage user={user} onLogin={u => { setUser(u); navigate("/dashboard"); }} defaultMode="signup" />
+          <AuthPage user={user} onLogin={u => { setUser(u); goToApp("/dashboard"); }} defaultMode="signup" />
         </>} />
         <Route path="/verify" element={<>
           <SEO title="Verify Email" description="Confirm your email address to activate your EAMCET Pro account." path="/verify" />
-          <VerifyPage onVerified={(u) => { setUser(u); navigate("/dashboard"); }} />
+          <VerifyPage onVerified={(u) => { setUser(u); goToApp("/dashboard"); }} />
         </>} />
         <Route path="/pricing" element={<PricingPage user={user} plan={plan} onUpgrade={updatePlan} />} />
         <Route path="/refer" element={<ReferPage user={user} plan={plan} />} />

@@ -21,7 +21,7 @@ function Field({ label, value, onChange, placeholder, type = "text", hint = "", 
           color: "#171c1f",
           fontSize: 14,
           fontWeight: 500,
-          fontFamily: "'Inter', sans-serif",
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
           boxSizing: "border-box"
         }}
       />

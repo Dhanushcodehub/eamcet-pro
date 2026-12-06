@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import SEO from '../components/SEO.jsx';
 import LeadForm from '../components/LeadForm.jsx';
+import { appUrl } from '../lib/utils.js';
 import {
   ArrowRight, CheckCircle2, BarChart3, Target,
   BookOpen, Trophy, Zap, BrainCircuit,
@@ -21,7 +22,7 @@ function ExamCountdown() {
         <Clock size={16} color='#92400e' />
         <span style={{ fontWeight: 700, color: '#92400e', fontSize: 14 }}>TS EAMCET 2025 in approximately <span style={{ fontSize: 18, color: '#b45309' }}>{days}</span> days!</span>
         <span style={{ color: '#92400e', fontSize: 13 }}>—</span>
-        <a href='/login' style={{ fontWeight: 700, color: '#1d4ed8', fontSize: 13, textDecoration: 'underline' }}>Start your Pro trial now →</a>
+        <a href={appUrl('/login')} style={{ fontWeight: 700, color: '#1d4ed8', fontSize: 13, textDecoration: 'underline' }}>Start your Pro trial now →</a>
       </div>
     </div>
   );
@@ -59,16 +60,16 @@ export default function LandingPage() {
 
   // --- Styles ---
   const styles = `
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
     
     .landing-page {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       color: #0f172a;
       background: #ffffff;
       overflow-x: hidden;
     }
     
-    h1, h2, h3, h4, .sora-font { font-family: 'Sora', sans-serif; }
+    h1, h2, h3, h4, .sora-font { font-family: 'Plus Jakarta Sans', sans-serif; }
     .mono-font { font-family: 'Space Mono', monospace; }
 
     /* Navbar */
@@ -125,7 +126,7 @@ export default function LandingPage() {
     
     .stats-row { display: flex; justify-content: flex-start; gap: 40px; margin-top: 48px; }
     .stat-item { text-align: left; display: flex; align-items: center; gap: 12px; }
-    .stat-val { font-size: 24px; font-weight: 700; color: #0f172a; font-family: 'Sora', sans-serif; letter-spacing: -0.02em; }
+    .stat-val { font-size: 24px; font-weight: 700; color: #0f172a; font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.02em; }
     .stat-label { font-size: 13px; color: #64748b; font-weight: 500; }
 
     /* Dashboard Mockup */
@@ -158,7 +159,7 @@ export default function LandingPage() {
     .steps-container { max-width: 800px; margin: 0 auto; }
     .step-item { display: flex; gap: 24px; margin-bottom: 40px; position: relative; }
     .step-item:last-child { margin-bottom: 0; }
-    .step-number { width: 48px; height: 48px; border-radius: 50%; background: #2563eb; color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; flex-shrink: 0; z-index: 2; box-shadow: 0 4px 12px rgba(37,99,235,0.3); font-family: 'Sora', sans-serif;}
+    .step-number { width: 48px; height: 48px; border-radius: 50%; background: #2563eb; color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; flex-shrink: 0; z-index: 2; box-shadow: 0 4px 12px rgba(37,99,235,0.3); font-family: 'Plus Jakarta Sans', sans-serif;}
     .step-line { position: absolute; left: 24px; top: 48px; bottom: -40px; width: 2px; background: #e2e8f0; z-index: 1; }
     .step-item:last-child .step-line { display: none; }
     .step-content { padding-top: 10px; }
@@ -267,8 +268,8 @@ export default function LandingPage() {
             <a href="#pricing" className="nav-link">Pricing</a>
             <a href="/predictor" className="nav-link">Rank Predictor</a>
             <Link to="/refer" className="nav-link" style={{ color: '#f59e0b', fontWeight: 700 }}>🎁 Refer & Earn</Link>
-            <Link to="/login" className="btn btn-outline" style={{ marginLeft: 16, padding: '8px 20px', textDecoration: 'none', display: 'inline-block' }}>Sign In</Link>
-            <Link to="/signup" className="btn btn-primary" style={{ padding: '8px 20px', textDecoration: 'none', display: 'inline-block' }}>Start Free Trial</Link>
+            <a href={appUrl('/login')} className="btn btn-outline" style={{ marginLeft: 16, padding: '8px 20px', textDecoration: 'none', display: 'inline-block' }}>Sign In</a>
+            <a href={appUrl('/signup')} className="btn btn-primary" style={{ padding: '8px 20px', textDecoration: 'none', display: 'inline-block' }}>Start Free Trial</a>
           </div>
 
           <button className="mobile-menu-btn" style={{ background: 'none', border: 'none', color: '#0f172a', cursor: 'pointer' }} onClick={() => setMobileMenuOpen(true)}>
@@ -296,8 +297,8 @@ export default function LandingPage() {
               <a href="#predictor" onClick={() => setMobileMenuOpen(false)} style={{ color: '#0f172a', textDecoration: 'none' }}>Rank Predictor</a>
             </div>
             <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <Link to="/login" className="btn btn-outline" style={{ width: '100%', textDecoration: 'none', textAlign: 'center' }} onClick={() => setMobileMenuOpen(false)}>Sign In</Link>
-              <Link to="/signup" className="btn btn-primary" style={{ width: '100%', textDecoration: 'none', textAlign: 'center' }} onClick={() => setMobileMenuOpen(false)}>Get Started</Link>
+              <a href={appUrl('/login')} className="btn btn-outline" style={{ width: '100%', textDecoration: 'none', textAlign: 'center' }} onClick={() => setMobileMenuOpen(false)}>Sign In</a>
+              <a href={appUrl('/signup')} className="btn btn-primary" style={{ width: '100%', textDecoration: 'none', textAlign: 'center' }} onClick={() => setMobileMenuOpen(false)}>Get Started</a>
             </div>
           </motion.div>
         )}
@@ -323,9 +324,9 @@ export default function LandingPage() {
               Practice PYQs, take real-time mock tests, analyze performance, and predict your rank & college — all in one modern platform.
             </motion.p>
             <motion.div variants={fadeInUp} className="hero-buttons">
-              <Link to="/signup" className="btn btn-primary" style={{ padding: '16px 32px', fontSize: 16, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <a href={appUrl('/signup')} className="btn btn-primary" style={{ padding: '16px 32px', fontSize: 16, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 Start Free Mock Test <ArrowRight size={18} />
-              </Link>
+              </a>
               <a href="#features" style={{ textDecoration: 'none' }}>
                 <button className="btn btn-outline" style={{ padding: '16px 32px', fontSize: 16 }}>
                   Explore Features
@@ -362,7 +363,7 @@ export default function LandingPage() {
                 <div className="mockup-dot" style={{ background: '#ef4444' }} />
                 <div className="mockup-dot" style={{ background: '#f59e0b' }} />
                 <div className="mockup-dot" style={{ background: '#10b981' }} />
-                <div style={{ margin: '0 auto', fontSize: 12, color: '#64748b', fontFamily: 'Inter', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ margin: '0 auto', fontSize: 12, color: '#64748b', fontFamily: 'Plus Jakarta Sans', display: 'flex', alignItems: 'center', gap: 6 }}>
                   <Shield size={12} /> app.eamcetpro.com
                 </div>
               </div>
@@ -421,7 +422,7 @@ export default function LandingPage() {
             { val: '4.9★', label: 'Student Rating' },
           ].map((s, i) => (
             <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 18, fontWeight: 800, color: '#60a5fa', fontFamily: 'Sora,sans-serif' }}>{s.val}</span>
+              <span style={{ fontSize: 18, fontWeight: 800, color: '#60a5fa', fontFamily: 'Plus Jakarta Sans,sans-serif' }}>{s.val}</span>
               <span style={{ fontSize: 13, color: '#94a3b8', fontWeight: 500 }}>{s.label}</span>
             </div>
           ))}
@@ -605,7 +606,7 @@ export default function LandingPage() {
               <p style={{ color: '#0f172a', fontSize: 15, lineHeight: 1.7, fontStyle: 'italic', flex: 1 }}>"{t.quote}"</p>
               <div style={{ background: '#f0f7ff', borderRadius: 10, padding: '8px 14px', fontSize: 13, color: '#2563eb', fontWeight: 600 }}>{t.score}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 700, fontSize: 18, fontFamily: 'Sora,sans-serif' }}>{t.avatar}</div>
+                <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 700, fontSize: 18, fontFamily: 'Plus Jakarta Sans,sans-serif' }}>{t.avatar}</div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>{t.name}</div>
                   <div style={{ fontSize: 13, color: '#64748b' }}>{t.college} · {t.rank}</div>
@@ -629,7 +630,7 @@ export default function LandingPage() {
               <div style={{ fontSize: 48, fontWeight: 800, color: '#0f172a' }}>₹0</div>
               <div style={{ fontSize: 14, color: '#64748b', marginTop: 4 }}>3 papers/month · Basic features</div>
             </div>
-            <Link to="/login" style={{ display: 'block', textAlign: 'center', padding: '13px 20px', border: '1.5px solid #e2e8f0', borderRadius: 12, color: '#475569', fontWeight: 700, fontSize: 14, textDecoration: 'none', fontFamily: 'Sora,sans-serif' }}>Get Started Free</Link>
+            <a href={appUrl('/login')} style={{ display: 'block', textAlign: 'center', padding: '13px 20px', border: '1.5px solid #e2e8f0', borderRadius: 12, color: '#475569', fontWeight: 700, fontSize: 14, textDecoration: 'none', fontFamily: 'Plus Jakarta Sans,sans-serif' }}>Get Started Free</a>
             {['3 Papers / month', 'Basic stats', 'Syllabus viewer'].map((f,i) => <div key={i} style={{ display:'flex', alignItems:'center', gap:10, fontSize:14, color:'#0f172a' }}><CheckCircle2 size={16} color="#94a3b8" />{f}</div>)}
           </motion.div>
 
@@ -642,7 +643,7 @@ export default function LandingPage() {
               <div style={{ fontSize: 48, fontWeight: 800, color: '#0f172a' }}>₹199<span style={{ fontSize:16, color:'#64748b', fontWeight:500 }}>/mo</span></div>
               <div style={{ fontSize: 14, color: '#64748b', marginTop: 4 }}>7-day free trial · No card needed</div>
             </div>
-            <Link to="/pricing" style={{ display: 'block', textAlign: 'center', padding: '14px 20px', background: '#2563eb', color: 'white', borderRadius: 12, fontWeight: 700, fontSize: 14, textDecoration: 'none', fontFamily: 'Sora,sans-serif', boxShadow: '0 4px 14px rgba(37,99,235,0.3)' }}>Start 7-Day Free Trial 🚀</Link>
+            <Link to="/pricing" style={{ display: 'block', textAlign: 'center', padding: '14px 20px', background: '#2563eb', color: 'white', borderRadius: 12, fontWeight: 700, fontSize: 14, textDecoration: 'none', fontFamily: 'Plus Jakarta Sans,sans-serif', boxShadow: '0 4px 14px rgba(37,99,235,0.3)' }}>Start 7-Day Free Trial 🚀</Link>
             {['Unlimited papers', 'Full mock tests', 'Deep analytics', 'Rank predictor', 'Leaderboard', 'Refer & Earn'].map((f,i) => <div key={i} style={{ display:'flex', alignItems:'center', gap:10, fontSize:14, color:'#0f172a' }}><CheckCircle2 size={16} color="#2563eb" />{f}</div>)}
           </motion.div>
 
@@ -655,7 +656,7 @@ export default function LandingPage() {
               <div style={{ fontSize: 48, fontWeight: 800, color: '#0f172a' }}>₹125<span style={{ fontSize:16, color:'#64748b', fontWeight:500 }}>/mo</span></div>
               <div style={{ fontSize: 14, color: '#64748b', marginTop: 4 }}>Billed ₹1,499 yearly · Save ₹900</div>
             </div>
-            <Link to="/pricing" style={{ display: 'block', textAlign: 'center', padding: '14px 20px', background: '#059669', color: 'white', borderRadius: 12, fontWeight: 700, fontSize: 14, textDecoration: 'none', fontFamily: 'Sora,sans-serif', boxShadow: '0 4px 14px rgba(5,150,105,0.3)' }}>Get Annual Deal</Link>
+            <Link to="/pricing" style={{ display: 'block', textAlign: 'center', padding: '14px 20px', background: '#059669', color: 'white', borderRadius: 12, fontWeight: 700, fontSize: 14, textDecoration: 'none', fontFamily: 'Plus Jakarta Sans,sans-serif', boxShadow: '0 4px 14px rgba(5,150,105,0.3)' }}>Get Annual Deal</Link>
             {['Everything in Pro', 'Priority support', 'Dedicated rank hints', 'Study material PDF', '1-on-1 doubt session'].map((f,i) => <div key={i} style={{ display:'flex', alignItems:'center', gap:10, fontSize:14, color:'#0f172a' }}><CheckCircle2 size={16} color="#059669" />{f}</div>)}
           </motion.div>
         </div>
@@ -679,7 +680,7 @@ export default function LandingPage() {
                 <span style={{ fontSize:14, fontWeight:700, color:'white', marginLeft:'auto' }}>{r.r}</span>
               </div>
             ))}
-            <Link to="/refer" style={{ display:'block', textAlign:'center', background:'white', color:'#2563eb', borderRadius:12, padding:'13px 20px', fontWeight:700, fontSize:14, textDecoration:'none', fontFamily:'Sora,sans-serif' }}>Start Referring Now →</Link>
+            <Link to="/refer" style={{ display:'block', textAlign:'center', background:'white', color:'#2563eb', borderRadius:12, padding:'13px 20px', fontWeight:700, fontSize:14, textDecoration:'none', fontFamily:'Plus Jakarta Sans,sans-serif' }}>Start Referring Now →</Link>
           </div>
         </div>
       </section>
@@ -691,9 +692,9 @@ export default function LandingPage() {
         <div className="cta-content">
           <h2 style={{ fontSize: 'clamp(36px, 5vw, 48px)' }}>Ready to crack EAMCET?</h2>
           <p>Join over 10,000+ students predicting their success and mastering the exam.</p>
-          <Link to="/signup" className="btn" style={{ background: 'white', color: '#2563eb', padding: '16px 36px', fontSize: 18, textDecoration: 'none', display: 'inline-block' }}>
+          <a href={appUrl('/signup')} className="btn" style={{ background: 'white', color: '#2563eb', padding: '16px 36px', fontSize: 18, textDecoration: 'none', display: 'inline-block' }}>
             Start Free Practice
-          </Link>
+          </a>
         </div>
       </section>
 

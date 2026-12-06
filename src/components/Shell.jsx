@@ -1,411 +1,408 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, TrendingUp, Trophy, BookOpen, Layers, Target, Menu, X, ChevronLeft, ChevronRight, LogOut, LogIn, Gift, CreditCard, Zap, Star, Crown, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, FileText, TrendingUp, Trophy, BookOpen, Layers, Target, Menu, X, ChevronLeft, ChevronRight, LogOut, LogIn, Zap, Star, Crown, MoreHorizontal } from "lucide-react";
+
+const NAV_GROUPS = [
+  {
+    label: "Workspace",
+    items: [
+      { id: "dashboard", label: "Dashboard", path: "/dashboard", icon: <LayoutDashboard size={19} /> },
+      { id: "papers", label: "Papers", path: "/papers", icon: <FileText size={19} /> },
+      { id: "flashcards", label: "Flashcards", path: "/flashcards", icon: <Layers size={19} /> },
+      { id: "progress", label: "Progress", path: "/progress", icon: <TrendingUp size={19} /> },
+    ],
+  },
+  {
+    label: "Tools",
+    items: [
+      { id: "predictor", label: "Predictor", path: "/predictor", icon: <Target size={19} /> },
+      { id: "syllabus", label: "Syllabus", path: "/syllabus", icon: <BookOpen size={19} /> },
+      { id: "leaderboard", label: "Leaderboard", path: "/leaderboard", icon: <Trophy size={19} /> },
+    ],
+  },
+];
 
 function Shell({ user, plan = 'free', onLogout, children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const navRef = useRef(null);
+  const itemRefs = useRef([]);
+  const indicatorRef = useRef(null);
+  const prevLeftRef = useRef(null);
+  const [indicator, setIndicator] = useState({ left: 0, width: 0, ready: false });
 
   // Close menu on route change
   useEffect(() => {
     setMobileMenuOpen(false);
+    setMoreOpen(false);
   }, [location.pathname]);
 
-  const navItems = [
-    { id: "dashboard", label: "Dashboard", path: "/dashboard", icon: <LayoutDashboard size={20} /> },
-    { id: "papers", label: "Papers", path: "/papers", icon: <FileText size={20} /> },
-    { id: "flashcards", label: "Flashcards", path: "/flashcards", icon: <Layers size={20} /> },
-    { id: "progress", label: "Progress", path: "/progress", icon: <TrendingUp size={20} /> },
-    { id: "leaderboard", label: "Leaderboard", path: "/leaderboard", icon: <Trophy size={20} /> },
-    { id: "predictor", label: "Predictor", path: "/predictor", icon: <Target size={20} /> },
-    { id: "syllabus", label: "Syllabus", path: "/syllabus", icon: <BookOpen size={20} /> },
-  ];
-
-  const extraNavItems = [
-    { id: "pricing", label: "Pricing", path: "/pricing", icon: <CreditCard size={20} />, color: "#2563eb" },
-    { id: "refer", label: "Refer & Earn", path: "/refer", icon: <Gift size={20} />, color: "#f59e0b", badge: true },
-    { id: "admin", label: "Admin", path: "/admin", icon: <ShieldCheck size={20} />, color: "#7c3aed" },
-  ];
-
   const currentId = location.pathname.split("/")[1] || "dashboard";
+
+  // Sliding highlight indicator for the bottom tab bar
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const idx = ["dashboard", "papers", "flashcards", "progress"].indexOf(currentId);
+    const target = idx >= 0 ? itemRefs.current[idx] : null;
+    if (target) {
+      const navRect = nav.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      const newLeft = tRect.left - navRect.left;
+      const newWidth = tRect.width;
+      const el = indicatorRef.current;
+      if (el) {
+        const oldLeft = prevLeftRef.current;
+        el.style.left = newLeft + 'px';
+        el.style.width = newWidth + 'px';
+        el.style.opacity = '1';
+        if (oldLeft !== null && oldLeft !== newLeft) {
+          el.animate(
+            [{ transform: `translateX(${oldLeft - newLeft}px)` }, { transform: 'translateX(0px)' }],
+            { duration: 420, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)', fill: 'none' }
+          );
+        }
+      }
+      prevLeftRef.current = newLeft;
+      setIndicator({ left: newLeft, width: newWidth, ready: true });
+    } else {
+      // "More" tab (index 4) or unknown
+      const moreEl = itemRefs.current[4];
+      if (moreEl) {
+        const navRect = nav.getBoundingClientRect();
+        const tRect = moreEl.getBoundingClientRect();
+        const newLeft = tRect.left - navRect.left;
+        const newWidth = tRect.width;
+        const el = indicatorRef.current;
+        if (el) {
+          const oldLeft = prevLeftRef.current;
+          el.style.left = newLeft + 'px';
+          el.style.width = newWidth + 'px';
+          el.style.opacity = '1';
+          if (oldLeft !== null && oldLeft !== newLeft) {
+            el.animate(
+              [{ transform: `translateX(${oldLeft - newLeft}px)` }, { transform: 'translateX(0px)' }],
+              { duration: 420, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)', fill: 'none' }
+            );
+          }
+        }
+        prevLeftRef.current = newLeft;
+        setIndicator({ left: newLeft, width: newWidth, ready: true });
+      }
+    }
+  }, [currentId, moreOpen]);
+
+  useEffect(() => {
+    const measure = () => {
+      const nav = navRef.current;
+      if (!nav) return;
+      const idx = ["dashboard", "papers", "flashcards", "progress"].indexOf(currentId);
+      const target = idx >= 0 ? itemRefs.current[idx] : itemRefs.current[4];
+      if (target) {
+        const navRect = nav.getBoundingClientRect();
+        const tRect = target.getBoundingClientRect();
+        const newLeft = tRect.left - navRect.left;
+        const newWidth = tRect.width;
+        const el = indicatorRef.current;
+        if (el) {
+          el.style.left = newLeft + 'px';
+          el.style.width = newWidth + 'px';
+          el.style.opacity = '1';
+        }
+        prevLeftRef.current = newLeft;
+        setIndicator({ left: newLeft, width: newWidth, ready: true });
+      }
+    };
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [currentId]);
+  const isDarkPage = ["dashboard", "papers", "flashcards", "progress", "predictor", "syllabus", "leaderboard"].includes(currentId);
 
   return (
     <div className="app-layout">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
-        ::-webkit-scrollbar { width: 6px; height: 6px; } 
-        ::-webkit-scrollbar-track { background: transparent; } 
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3d3d3d; }
+
         * { box-sizing: border-box; }
-        
-        /* Responsive Layouts */
-        .app-layout { min-height: 100vh; background: #f8faff; font-family: 'Sora', sans-serif; display: flex; flex-direction: row; }
-        
-        /* Sidebar Styling (Industry Level) */
-        .sidebar { 
-          width: 260px; 
-          background: #ffffff; 
-          border-right: 1px solid #e2e8f0; 
-          display: flex; 
-          flex-direction: column; 
-          padding: 24px 16px; 
-          flex-shrink: 0; 
-          position: sticky; 
-          top: 0; 
-          align-self: flex-start; 
-          height: 100vh; 
-          z-index: 100; 
-          transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-          box-shadow: 4px 0 24px rgba(0,0,0,0.02);
-        }
-        
-        .sidebar-header { 
-          display: flex; 
-          align-items: center; 
-          justify-content: space-between;
-          margin-bottom: 32px; 
-          padding: 0 8px;
-          height: 48px;
-        }
 
-        .brand-container {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          overflow: hidden;
-          white-space: nowrap;
-        }
-        
-        .brand-logo {
-          width: 40px; 
-          height: 40px; 
-          border-radius: 10px;
-          overflow: hidden;
-          flex-shrink: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .brand-logo img {
-          width: 100%;
-          height: 100%;
-          object-fit: contain;
-          display: block;
-        }
+        /* ── Layout ─────────────────────────────────────────────── */
+        .app-layout { min-height: 100vh; background: #0b0b0b; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; flex-direction: row; }
 
-        .brand-text {
-          font-size: 20px; 
-          font-weight: 700; 
-          color: #0f172a; 
-          letter-spacing: -0.5px;
-          transition: opacity 0.3s ease;
-        }
-        .brand-text span {
-          color: #2563eb;
-        }
-        
-        .desktop-toggle { 
-          display: flex; 
-          align-items: center; 
-          justify-content: center; 
-          width: 32px;
-          height: 32px;
-          background: #f4f7fe; 
-          border: 1px solid #e2e8f0; 
-          border-radius: 8px; 
-          color: #a3aed1; 
-          cursor: pointer; 
-          transition: all 0.2s ease; 
-          flex-shrink: 0;
-        }
-        .desktop-toggle:hover { 
-          background: #e2e8f0; 
-          color: #2563eb; 
-          border-color: #cbd5e1;
-        }
-        
-        .mobile-toggle { 
-          display: none; 
-          background: transparent; 
-          border: none; 
-          padding: 4px; 
-          color: #0f172a; 
-          cursor: pointer; 
-        }
-
-        .sidebar-content { 
-          display: flex; 
-          flex-direction: column; 
-          flex: 1; 
-          overflow-y: auto;
-          overflow-x: hidden;
-        }
-        
-        .nav-list { 
-          display: flex; 
-          flex-direction: column; 
-          gap: 6px; 
-          flex: 1; 
-          width: 100%; 
-        }
-        
-        .nav-btn { 
-          width: 100%; 
-          display: flex; 
-          align-items: center; 
-          gap: 14px; 
-          padding: 12px 14px; 
-          border-radius: 12px; 
-          border: none; 
-          cursor: pointer; 
-          font-family: 'Sora', sans-serif; 
-          font-size: 14px; 
-          font-weight: 600; 
-          transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
-          white-space: nowrap; 
-          color: #a3aed1;
-          background: transparent;
-        }
-        
-        .nav-btn .icon-wrapper {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: inherit;
-          flex-shrink: 0;
-          transition: color 0.2s ease;
-        }
-        
-        .nav-btn .nav-label {
-          transition: opacity 0.3s ease, visibility 0.3s ease;
-        }
-
-        .nav-btn:hover { 
-          background: #f4f7fe; 
-          color: #2563eb;
-        }
-        
-        .nav-btn.active {
-          background: #2563eb;
-          color: #ffffff;
-          box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2);
-        }
-        
-        /* Desktop Collapsed State */
-        @media (min-width: 901px) {
-          .sidebar.collapsed { 
-            width: 88px; 
-            padding: 24px 14px; 
-          }
-          .sidebar.collapsed .sidebar-header { 
-            flex-direction: column; 
-            gap: 20px; 
-            height: auto;
-            padding: 0;
-            justify-content: flex-start;
-          }
-          .sidebar.collapsed .brand-text {
-            opacity: 0;
-            display: none;
-          }
-          .sidebar.collapsed .nav-label {
-            opacity: 0;
-            display: none;
-          }
-          .sidebar.collapsed .nav-btn {
-            justify-content: center;
-            padding: 12px;
-          }
-          .sidebar.collapsed .sidebar-profile-info {
-            flex-direction: column;
-            gap: 0;
-          }
-          .sidebar.collapsed .sidebar-profile-text,
-          .sidebar.collapsed .logout-text {
-            display: none;
-          }
-          .sidebar.collapsed .sidebar-logout {
-            padding: 12px;
-            justify-content: center;
-          }
-        }
-
-        /* Profile Section */
-        .sidebar-profile { 
-          margin-top: 24px;
-          border-top: 1px solid #f1f5f9; 
-          padding-top: 24px; 
+        /* ── Sidebar ────────────────────────────────────────────── */
+        .sidebar {
+          width: 248px;
+          background: #080808;
+          border-right: 1px solid #1c1c1c;
           display: flex;
           flex-direction: column;
-          gap: 16px;
-        }
-        
-        .sidebar-profile-info { 
-          display: flex; 
-          align-items: center; 
-          gap: 12px; 
-          overflow: hidden;
-          white-space: nowrap;
-        }
-        
-        .profile-avatar {
-          width: 40px; 
-          height: 40px; 
-          border-radius: 50%; 
-          background: #f4f7fe; 
-          display: flex; 
-          align-items: center; 
-          justify-content: center; 
-          font-size: 14px; 
-          font-weight: 700; 
-          color: #2563eb;
+          padding: 22px 14px;
           flex-shrink: 0;
-        }
-        .profile-avatar.logged-in {
-          background: linear-gradient(135deg, #2563eb, #1d4ed8); 
-          color: #ffffff;
-        }
-
-        .sidebar-profile-text p {
-          transition: opacity 0.3s ease;
-        }
-        
-        .sidebar-logout { 
-          width: 100%; 
-          padding: 12px 16px; 
-          border-radius: 12px; 
-          font-size: 14px; 
-          font-weight: 600; 
-          cursor: pointer; 
-          font-family: 'Sora', sans-serif;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          white-space: nowrap;
-          transition: all 0.2s ease;
-          border: 1px solid transparent;
-        }
-        
-        .sidebar-logout.logged-in {
-          background: #fef2f2;
-          color: #ef4444;
-        }
-        .sidebar-logout.logged-in:hover {
-          background: #fee2e2;
-        }
-        
-        .sidebar-logout.logged-out {
-          background: #2563eb;
-          color: #ffffff;
-          box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2);
-        }
-        .sidebar-logout.logged-out:hover {
-          background: #1d4ed8;
+          position: sticky;
+          top: 0;
+          align-self: flex-start;
+          height: 100vh;
+          z-index: 100;
+          transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), padding 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* Upgrade to Pro Button */
-        .upgrade-btn {
-          width: 100%;
+        .sidebar-header {
           display: flex;
           align-items: center;
-          gap: 10px;
-          padding: 20px 14px;
-          border-radius: 12px;
-          border: none;
-          cursor: pointer;
-          font-family: 'Sora', sans-serif;
-          background: linear-gradient(135deg, #2563eb, #1d4ed8);
-          color: #ffffff;
-          font-weight: 600;
-          transition: all 0.2s;
-          margin: 12px 0;
-          white-space: nowrap;
-          overflow: hidden;
-          box-shadow: 0 4px 14px rgba(37,99,235,0.25);
+          justify-content: space-between;
+          margin-bottom: 26px;
+          padding: 0 6px;
+          height: 42px;
         }
-        .upgrade-btn:hover {
-          background: linear-gradient(135deg, #1d4ed8, #1e40af);
-          transform: translateY(-1px);
-          box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+
+        .brand-container { display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap; }
+
+        .brand-logo {
+          width: 34px; height: 34px; border-radius: 10px;
+          background: #c8f751;
+          overflow: hidden; flex-shrink: 0;
+          display: flex; align-items: center; justify-content: center;
         }
+        .brand-logo img { width: 22px; height: 22px; object-fit: contain; display: block; }
+
+        .brand-text { font-size: 17px; font-weight: 800; color: #f5f5f5; letter-spacing: -0.6px; transition: opacity 0.3s ease; }
+        .brand-text span { color: #c8f751; }
+
+        .desktop-toggle {
+          display: flex; align-items: center; justify-content: center;
+          width: 28px; height: 28px;
+          background: #161616; border: 1px solid #262626;
+          border-radius: 8px; color: #8a8a8a; cursor: pointer;
+          transition: all 0.2s ease; flex-shrink: 0;
+        }
+        .desktop-toggle:hover { background: #222; color: #c8f751; border-color: #333; }
+
+        .mobile-toggle { display: none; background: transparent; border: none; padding: 4px; color: #f5f5f5; cursor: pointer; }
+
+        .sidebar-content { display: flex; flex-direction: column; flex: 1; overflow-y: auto; overflow-x: hidden; }
+
+        .nav-group { display: flex; flex-direction: column; gap: 3px; margin-bottom: 20px; }
+        .nav-group-label {
+          font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+          color: #5c5c5c; padding: 0 12px; margin-bottom: 7px; white-space: nowrap;
+        }
+
+        .nav-btn {
+          width: 100%; display: flex; align-items: center; gap: 12px;
+          padding: 10px 12px; border-radius: 10px; border: none; cursor: pointer;
+          font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 500;
+          transition: background 0.18s ease, color 0.18s ease;
+          white-space: nowrap; color: #9a9a9a; background: transparent;
+          position: relative;
+        }
+        .nav-btn .icon-wrapper { display: flex; align-items: center; justify-content: center; color: inherit; flex-shrink: 0; transition: color 0.18s ease; }
+        .nav-btn .nav-label { transition: opacity 0.3s ease, visibility 0.3s ease; display: flex; align-items: center; gap: 6px; }
+        .nav-btn:hover { background: #141414; color: #e8e8e8; }
+        .nav-btn.active { background: #1a1a1a; color: #ffffff; }
+        .nav-btn.active .icon-wrapper { color: #c8f751; }
+        .nav-btn.active::before {
+          content: ""; position: absolute; left: -14px; top: 8px; bottom: 8px;
+          width: 3px; border-radius: 0 3px 3px 0; background: #c8f751;
+        }
+        .nav-btn.active .nav-label { font-weight: 600; }
+
+        .nav-badge {
+          background: #c8f751; color: #0b0b0b; font-size: 9px; font-weight: 800;
+          padding: 1px 6px; border-radius: 99px; letter-spacing: 0.04em;
+        }
+
+        /* Collapsed */
         @media (min-width: 901px) {
-          .sidebar.collapsed .upgrade-btn { justify-content: center; }
+          .sidebar.collapsed { width: 76px; padding: 22px 12px; }
+          .sidebar.collapsed .sidebar-header { flex-direction: column; gap: 18px; height: auto; padding: 0; justify-content: flex-start; }
+          .sidebar.collapsed .brand-text { opacity: 0; display: none; }
+          .sidebar.collapsed .nav-label { opacity: 0; display: none; }
+          .sidebar.collapsed .nav-group-label { opacity: 0; height: 0; margin: 0; padding: 0; overflow: hidden; }
+          .sidebar.collapsed .nav-btn { justify-content: center; padding: 11px; }
+          .sidebar.collapsed .nav-btn.active::before { left: -12px; }
+          .sidebar.collapsed .sidebar-profile-info { flex-direction: column; gap: 0; }
+          .sidebar.collapsed .sidebar-profile-text,
+          .sidebar.collapsed .logout-text { display: none; }
+          .sidebar.collapsed .sidebar-logout { padding: 12px; justify-content: center; }
+          .sidebar.collapsed .upgrade-card { display: none; }
         }
 
+        /* Profile */
+        .sidebar-profile { margin-top: auto; border-top: 1px solid #1c1c1c; padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+        .sidebar-profile-info { display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap; }
 
-        /* Main Content Area */
-        .main-content { 
-          flex: 1; 
-          min-width: 0; 
-          overflow-y: auto; 
-          padding: 32px; 
+        .profile-avatar {
+          width: 34px; height: 34px; border-radius: 50%;
+          background: #1c1c1c; display: flex; align-items: center; justify-content: center;
+          font-size: 13px; font-weight: 700; color: #9a9a9a; flex-shrink: 0;
         }
-        
-        /* Grid and App Utilities */
+        .profile-avatar.logged-in { background: #c8f751; color: #0b0b0b; }
+
+        .sidebar-profile-text p { transition: opacity 0.3s ease; }
+
+        .sidebar-logout {
+          width: 100%; padding: 10px 13px; border-radius: 10px;
+          font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
+          display: flex; align-items: center; gap: 9px; white-space: nowrap;
+          transition: all 0.2s ease; border: 1px solid transparent;
+        }
+        .sidebar-logout.logged-in { background: #141414; color: #ef8a8a; border-color: #232323; }
+        .sidebar-logout.logged-in:hover { background: #1e1414; border-color: #3a2222; }
+        .sidebar-logout.logged-out { background: #c8f751; color: #0b0b0b; }
+        .sidebar-logout.logged-out:hover { background: #d6ff63; }
+
+        /* Upgrade card in sidebar */
+        .upgrade-card {
+          margin: 4px 0 14px; padding: 14px;
+          border-radius: 14px; border: 1px solid #262626;
+          background: linear-gradient(160deg, #1b1b1b, #101010);
+          display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+        }
+        .upgrade-card-title { font-size: 13px; font-weight: 700; color: #f5f5f5; white-space: nowrap; }
+        .upgrade-card-sub { font-size: 11px; color: #8a8a8a; white-space: nowrap; }
+        .upgrade-btn {
+          display: flex; align-items: center; justify-content: center; gap: 6px;
+          padding: 9px; border-radius: 9px; border: none; cursor: pointer;
+          font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700;
+          background: #c8f751; color: #0b0b0b; transition: background 0.2s;
+        }
+        .upgrade-btn:hover { background: #d6ff63; }
+
+        /* ── Bottom nav (mobile app style) ──────────────────────── */
+        .bottom-nav { display: none; }
+        .mobile-sheet-backdrop { display: none; }
+
+        /* ── Main content ───────────────────────────────────────── */
+        .main-content {
+          flex: 1; min-width: 0; overflow-y: auto;
+          padding: 28px 30px;
+          background: #f8faff;
+        }
+        .main-content.main-dark { background: #0f0f0f; padding: 22px 26px 40px; }
+
+        /* Shared utilities used by inner pages */
         .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
         .question-text { color: #0f172a; font-size: 17px; line-height: 1.7; margin-bottom: 28px; font-weight: 500; }
-        .option-btn { text-align: left; padding: 14px 18px; border-radius: 12px; font-size: 14px; cursor: pointer; font-family: 'Sora', sans-serif; transition: all 0.15s; display: flex; align-items: center; gap: 12px; }
+        .option-btn { text-align: left; padding: 14px 18px; border-radius: 12px; font-size: 14px; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; transition: all 0.15s; display: flex; align-items: center; gap: 12px; }
 
-        /* Mobile Viewport overriding collapsed logic natively */
+        /* ── Mobile ─────────────────────────────────────────────── */
         @media (max-width: 900px) {
           .app-layout { flex-direction: column; }
-          .sidebar { 
-            width: 100% !important; 
-            height: auto; 
-            padding: 16px 20px !important; 
-            border-right: none; 
-            border-bottom: 1px solid #e2e8f0; 
-            position: relative;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+          .sidebar {
+            width: 100% !important; height: auto;
+            padding: 14px 18px !important;
+            border-right: none; border-bottom: 1px solid #1c1c1c;
+            position: relative; z-index: 100;
           }
-          
-          .sidebar-header { 
-            margin-bottom: 0; 
-            padding-left: 0; 
-            height: auto;
-          }
-          .mobile-toggle { display: flex; align-items: center; justify-content: center; }
+          .sidebar-header { margin-bottom: 0; padding-left: 0; height: auto; }
+          .mobile-toggle { display: none !important; }
           .desktop-toggle { display: none !important; }
-          
-          .sidebar-content { 
-            display: none; 
-            position: absolute; 
-            top: 100%; 
-            left: 0; 
-            right: 0; 
-            background: #ffffff; 
-            padding: 24px; 
-            border-bottom: 1px solid #e2e8f0; 
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-            animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            max-height: calc(100vh - 80px); /* prevent overflowing of screen */
+
+          /* Bottom tab bar */
+          .bottom-nav {
+            display: flex;
+            position: fixed;
+            bottom: calc(12px + env(safe-area-inset-bottom));
+            left: 12px; right: 12px;
+            height: 64px;
+            background: rgba(10, 10, 10, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 22px;
+            z-index: 200;
+            padding: 6px 6px;
+            align-items: stretch;
+            justify-content: space-around;
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
+            box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55), 0 3px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            animation: floatIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+          }
+          .bottom-nav-item {
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 3px; border: none; background: transparent; cursor: pointer;
+            color: #7a7a7a; font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 10px; font-weight: 600; padding: 4px 2px; border-radius: 16px;
+            transition: color 0.22s ease, background 0.22s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+          }
+          .bottom-nav-indicator {
+            position: absolute;
+            top: 6px; height: calc(100% - 12px);
+            border-radius: 16px;
+            background: rgba(200, 247, 81, 0.16);
+            box-shadow: 0 0 18px rgba(200, 247, 81, 0.14), inset 0 1px 0 rgba(200, 247, 81, 0.1);
+            transition: opacity 0.2s ease;
+            z-index: 0;
+            pointer-events: none;
+          }
+          .bottom-nav-item { z-index: 1; }
+          .bottom-nav-item .bn-icon { display: flex; align-items: center; justify-content: center; transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+          .bottom-nav-item.active {
+            color: #c8f751;
+            background: transparent;
+          }
+          .bottom-nav-item.active .bn-icon { color: #c8f751; transform: translateY(-1px); }
+          .bottom-nav-item.active .bn-icon { color: #c8f751; transform: translateY(-1px); }
+          .bottom-nav-item:active { transform: scale(0.92); }
+          .bottom-nav-item:active .bn-icon { transform: scale(0.9); }
+
+          @keyframes floatIn { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+          /* Bottom sheet for "More" */
+          .mobile-sheet-backdrop {
+            display: block;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 300;
+            animation: fadeIn 0.2s ease;
+          }
+          .mobile-sheet {
+            position: fixed; left: 0; right: 0; bottom: 0;
+            background: #080808;
+            border-top: 1px solid #1c1c1c;
+            border-radius: 18px 18px 0 0;
+            z-index: 310;
+            max-height: 80vh;
             overflow-y: auto;
+            padding: 14px 16px calc(24px + env(safe-area-inset-bottom));
+            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
           }
-          .sidebar-content.open { display: flex; }
-
-          @keyframes slideDown { 
-            from { opacity: 0; transform: translateY(-10px); } 
-            to { opacity: 1; transform: translateY(0); } 
+          .mobile-sheet-handle {
+            width: 36px; height: 4px; border-radius: 2px;
+            background: #2a2a2a; margin: 0 auto 12px;
           }
+          .mobile-sheet-title { font-size: 13px; font-weight: 700; color: #8a8a8a; letter-spacing: 0.6px; text-transform: uppercase; margin: 10px 4px 6px; }
+          .mobile-sheet .nav-btn { justify-content: flex-start !important; padding: 13px 14px !important; font-size: 14px; }
+          .mobile-sheet .sidebar-profile { margin-top: 14px; }
+          .mobile-sheet .sidebar-profile-info { justify-content: flex-start !important; }
+          .mobile-sheet .upgrade-card { margin: 4px 0 14px; }
 
-          .nav-btn { justify-content: flex-start !important; padding: 14px 16px !important; font-size: 15px; }
-          
-          .sidebar-profile { margin-top: 24px; }
+          @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+          @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+          .sidebar-content { display: none !important; }
+
+          @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+          .nav-btn { justify-content: flex-start !important; padding: 13px 14px !important; font-size: 14px; }
+          .sidebar-profile { margin-top: 18px; }
           .sidebar-profile-info { justify-content: flex-start !important; }
-          
-          .main-content { padding: 24px 16px; }
-          
+
+          .main-content { padding: 20px 16px 88px; }
+          .main-content.main-dark { padding: 18px 14px 88px; }
+
           .grid-4 { grid-template-columns: repeat(2, 1fr); }
           .grid-2 { grid-template-columns: 1fr; }
         }
-        
+
         @media (max-width: 600px) {
           .grid-4 { grid-template-columns: 1fr; }
           .grid-3 { grid-template-columns: 1fr; }
@@ -418,75 +415,55 @@ function Shell({ user, plan = 'free', onLogout, children }) {
       <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
         <div className="sidebar-header">
           <div className="brand-container">
-            <div className="brand-logo"><img src="/favicon.png" alt="EAMCET Pro Logo" /></div>
             <span className="brand-text">EAMCET <span>Pro</span></span>
           </div>
 
           <button className="desktop-toggle" onClick={() => setIsCollapsed(!isCollapsed)} aria-label="Toggle menu" title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}>
-            {isCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+            {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>
 
           <button className="mobile-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Toggle menu">
-            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+            {mobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
           </button>
         </div>
 
         <div className={`sidebar-content ${mobileMenuOpen ? "open" : ""}`}>
-          <nav className="nav-list">
-            {navItems.map(item => {
-              const isActive = currentId === item.id;
-              return (
-                <button key={item.id} className={`nav-btn ${isActive ? 'active' : ''}`} onClick={() => navigate(item.path)}
-                  title={isCollapsed ? item.label : ""}
-                >
-                  <span className="icon-wrapper">{item.icon}</span>
-                  <span className="nav-label">{item.label}</span>
-                </button>
-              );
-            })}
-
-            {/* Divider */}
-            <div style={{ height: 1, background: '#f1f5f9', margin: '8px 4px' }} />
-
-            {extraNavItems.map(item => {
-              const isActive = currentId === item.id;
-              return (
-                <button
-                  key={item.id}
-                  className={`nav-btn ${isActive ? 'active' : ''}`}
-                  onClick={() => navigate(item.path)}
-                  title={isCollapsed ? item.label : ""}
-                  style={isActive ? {} : { color: item.color }}
-                >
-                  <span className="icon-wrapper">{item.icon}</span>
-                  <span className="nav-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    {item.label}
-                    {item.badge && !isCollapsed && (
-                      <span style={{ background: '#fef3c7', color: '#92400e', fontSize: 10, fontWeight: 700, padding: '1px 7px', borderRadius: 99, border: '1px solid #fde68a' }}>
-                        NEW
+          <nav>
+            {NAV_GROUPS.map(group => (
+              <div className="nav-group" key={group.label}>
+                <div className="nav-group-label">{group.label}</div>
+                {group.items.map(item => {
+                  const isActive = currentId === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      className={`nav-btn ${isActive ? 'active' : ''}`}
+                      onClick={() => navigate(item.path)}
+                      title={isCollapsed ? item.label : ""}
+                    >
+                      <span className="icon-wrapper">{item.icon}</span>
+                      <span className="nav-label">
+                        {item.label}
+                        {item.badge && <span className="nav-badge">NEW</span>}
                       </span>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
 
-          {/* Upgrade to Pro banner — only for free users */}
+          {/* Upgrade banner — only for free users */}
           {user && plan === 'free' && (
-            <button
-              className="upgrade-btn"
-              onClick={() => navigate('/pricing')}
-              title={isCollapsed ? 'Upgrade to Pro' : ''}
-            >
-              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Zap size={18} />
-              </span>
-              <span className="nav-label" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                <span style={{ fontSize: 13, fontWeight: 700 }}>Upgrade to Pro</span>
-                <span style={{ fontSize: 11, opacity: 0.85 }}>₹199/month</span>
-              </span>
-            </button>
+            <div className="upgrade-card">
+              <div>
+                <div className="upgrade-card-title">Go Pro</div>
+                <div className="upgrade-card-sub">₹199/mo · all papers</div>
+              </div>
+              <button className="upgrade-btn" onClick={() => navigate('/pricing')}>
+                <Zap size={13} /> Upgrade
+              </button>
+            </div>
           )}
 
           <div className="sidebar-profile">
@@ -496,15 +473,15 @@ function Shell({ user, plan = 'free', onLogout, children }) {
                   {user ? user.name?.[0]?.toUpperCase() : 'G'}
                 </div>
                 {(plan === 'pro' || plan === 'annual') && (
-                  <div style={{ position: 'absolute', bottom: -4, right: -4, background: '#f59e0b', color: 'white', fontSize: 9, fontWeight: 800, padding: '1px 5px', borderRadius: 99, letterSpacing: '0.04em', whiteSpace: 'nowrap', boxShadow: '0 2px 6px rgba(245,158,11,0.4)' }}>
+                  <div style={{ position: 'absolute', bottom: -4, right: -4, background: '#c8f751', color: '#0b0b0b', fontSize: 8, fontWeight: 800, padding: '1px 5px', borderRadius: 99, letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
                     PRO
                   </div>
                 )}
               </div>
               <div className="sidebar-profile-text">
-                <p style={{ margin: 0, color: '#0f172a', fontSize: 14, fontWeight: 700 }}>{user ? user.name : 'Guest'}</p>
-                <p style={{ margin: 0, color: '#a3aed1', fontSize: 12, fontWeight: 500, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
-                  {plan === 'pro' ? (<><Star size={11} color="#f59e0b" fill="#f59e0b" /> Pro Member</>) : plan === 'annual' ? (<><Crown size={11} color="#7c3aed" fill="#7c3aed" /> Annual Pro</>) : user ? 'Free Plan' : 'Not logged in'}
+                <p style={{ margin: 0, color: '#f0f0f0', fontSize: 13, fontWeight: 600 }}>{user ? user.name : 'Guest'}</p>
+                <p style={{ margin: 0, color: '#6f6f6f', fontSize: 11, fontWeight: 500, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  {plan === 'pro' ? (<><Star size={10} color="#c8f751" fill="#c8f751" /> Pro Member</>) : plan === 'annual' ? (<><Crown size={10} color="#c8f751" fill="#c8f751" /> Annual Pro</>) : user ? 'Free Plan' : 'Not logged in'}
                 </p>
               </div>
             </div>
@@ -514,7 +491,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
               onClick={user ? onLogout : () => navigate("/login")}
               title={user ? "Sign Out" : "Sign In / Sign Up"}
             >
-              {user ? <LogOut size={18} /> : <LogIn size={18} />}
+              {user ? <LogOut size={16} /> : <LogIn size={16} />}
               <span className="logout-text">{user ? "Sign Out" : "Sign In / Sign Up"}</span>
             </button>
           </div>
@@ -522,9 +499,125 @@ function Shell({ user, plan = 'free', onLogout, children }) {
       </aside>
 
       {/* Main Content */}
-      <div className="main-content" onClick={() => { if (mobileMenuOpen) setMobileMenuOpen(false) }}>
+      <div
+        className={`main-content ${isDarkPage ? 'main-dark' : ''}`}
+        onClick={() => { if (mobileMenuOpen) setMobileMenuOpen(false); }}
+      >
         {children}
       </div>
+
+      {/* Bottom tab bar (mobile app style) */}
+      <nav className="bottom-nav" aria-label="Primary" ref={navRef}>
+        <div
+          className="bottom-nav-indicator"
+          ref={indicatorRef}
+          style={{
+            left: indicator.ready ? `${indicator.left}px` : 'auto',
+            width: indicator.ready ? `${indicator.width}px` : 0,
+            opacity: indicator.ready ? 1 : 0,
+          }}
+          aria-hidden="true"
+        />
+        {[
+          { id: "dashboard", label: "Home", path: "/dashboard", icon: <LayoutDashboard size={22} /> },
+          { id: "papers", label: "Papers", path: "/papers", icon: <FileText size={22} /> },
+          { id: "flashcards", label: "Cards", path: "/flashcards", icon: <Layers size={22} /> },
+          { id: "progress", label: "Progress", path: "/progress", icon: <TrendingUp size={22} /> },
+        ].map((item, i) => {
+          const isActive = currentId === item.id;
+          return (
+            <button
+              key={item.id}
+              ref={el => { itemRefs.current[i] = el; }}
+              className={`bottom-nav-item ${isActive ? 'active' : ''}`}
+              onClick={() => navigate(item.path)}
+            >
+              <span className="bn-icon">{item.icon}</span>
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+        <button
+          ref={el => { itemRefs.current[4] = el; }}
+          className={`bottom-nav-item ${moreOpen ? 'active' : ''}`}
+          onClick={() => setMoreOpen(v => !v)}
+          aria-label="More"
+        >
+          <span className="bn-icon"><MoreHorizontal size={22} /></span>
+          <span>More</span>
+        </button>
+      </nav>
+
+      {/* "More" bottom sheet */}
+      {moreOpen && (
+        <>
+          <div className="mobile-sheet-backdrop" onClick={() => setMoreOpen(false)} />
+          <div className="mobile-sheet" role="dialog" aria-modal="true">
+            <div className="mobile-sheet-handle" />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+              <span style={{ fontSize: 15, fontWeight: 700, color: '#f5f5f5' }}>Menu</span>
+              <button onClick={() => setMoreOpen(false)} style={{ background: 'transparent', border: 'none', color: '#8a8a8a', cursor: 'pointer', padding: 4 }} aria-label="Close"><X size={20} /></button>
+            </div>
+
+            {NAV_GROUPS.filter(g => g.label !== "Workspace").map(group => (
+              <div className="nav-group" key={group.label}>
+                <div className="nav-group-label">{group.label}</div>
+                {group.items.map(item => {
+                  const isActive = currentId === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      className={`nav-btn ${isActive ? 'active' : ''}`}
+                      onClick={() => navigate(item.path)}
+                    >
+                      <span className="icon-wrapper">{item.icon}</span>
+                      <span className="nav-label">
+                        {item.label}
+                        {item.badge && <span className="nav-badge">NEW</span>}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+
+            {user && plan === 'free' && (
+              <div className="upgrade-card">
+                <div>
+                  <div className="upgrade-card-title">Go Pro</div>
+                  <div className="upgrade-card-sub">₹199/mo · all papers</div>
+                </div>
+                <button className="upgrade-btn" onClick={() => navigate('/pricing')}>
+                  <Zap size={13} /> Upgrade
+                </button>
+              </div>
+            )}
+
+            <div className="sidebar-profile">
+              <div className="sidebar-profile-info">
+                <div style={{ position: 'relative', flexShrink: 0 }}>
+                  <div className={`profile-avatar ${user ? 'logged-in' : ''}`}>
+                    {user ? user.name?.[0]?.toUpperCase() : 'G'}
+                  </div>
+                </div>
+                <div className="sidebar-profile-text">
+                  <p style={{ margin: 0, color: '#f0f0f0', fontSize: 13, fontWeight: 600 }}>{user ? user.name : 'Guest'}</p>
+                  <p style={{ margin: 0, color: '#6f6f6f', fontSize: 11, fontWeight: 500, marginTop: 2 }}>
+                    {plan === 'pro' ? 'Pro Member' : plan === 'annual' ? 'Annual Pro' : user ? 'Free Plan' : 'Not logged in'}
+                  </p>
+                </div>
+              </div>
+              <button
+                className={`sidebar-logout ${user ? 'logged-in' : 'logged-out'}`}
+                onClick={user ? onLogout : () => navigate("/login")}
+              >
+                {user ? <LogOut size={16} /> : <LogIn size={16} />}
+                <span className="logout-text">{user ? "Sign Out" : "Sign In / Sign Up"}</span>
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -18,7 +18,7 @@ import {
 // ─── Small UI primitives ───────────────────────────────────────────────────────
 const inputStyle = {
   width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid #e2e8f0",
-  fontSize: 13, fontFamily: "'Sora',sans-serif", color: "#0f172a", outline: "none", background: "#fff",
+  fontSize: 13, fontFamily: "'Plus Jakarta Sans',sans-serif", color: "#0f172a", outline: "none", background: "#fff",
 };
 const labelStyle = { display: "block", fontSize: 11, fontWeight: 700, color: "#64748b", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" };
 
@@ -328,16 +328,16 @@ export default function AdminPage() {
   return (
     <div className="adm-page">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
         @keyframes spin { to { transform: rotate(360deg); } }
-        .adm-page { min-height: 100vh; background: #f8faff; font-family: 'Sora',sans-serif; display: flex; }
+        .adm-page { min-height: 100vh; background: #f8faff; font-family: 'Plus Jakarta Sans',sans-serif; display: flex; }
         * { box-sizing: border-box; }
         .adm-side { width: 236px; flex-shrink: 0; background: #fff; border-right: 1px solid #e2e8f0; padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
         .adm-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; }
         .adm-brand img { width: 34px; height: 34px; object-fit: contain; }
         .adm-brand b { font-size: 17px; color: #0f172a; letter-spacing: -0.4px; }
         .adm-brand small { display: block; font-size: 9px; font-weight: 700; color: #7c3aed; letter-spacing: 0.12em; text-transform: uppercase; }
-        .adm-nav { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: none; background: transparent; color: #64748b; font-family: 'Sora',sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; transition: all .15s; }
+        .adm-nav { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: none; background: transparent; color: #64748b; font-family: 'Plus Jakarta Sans',sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; transition: all .15s; }
         .adm-nav:hover { background: #f1f5f9; color: #0f172a; }
         .adm-nav.active { background: #2563eb; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,.22); }
         .adm-nav-count { margin-left: auto; font-size: 10px; background: #eef2f7; color: #64748b; border-radius: 99px; padding: 1px 7px; font-family: 'Space Mono',monospace; }
@@ -357,21 +357,21 @@ export default function AdminPage() {
         .adm-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap; }
         .adm-card-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; }
         .adm-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .adm-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px; border-radius: 10px; border: none; background: #2563eb; color: #fff; font-family: 'Sora',sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s; }
+        .adm-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px; border-radius: 10px; border: none; background: #2563eb; color: #fff; font-family: 'Plus Jakarta Sans',sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s; }
         .adm-primary:hover { background: #1d4ed8; }
         .adm-primary:disabled { opacity: .6; cursor: not-allowed; }
-        .adm-ghost { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; color: #475569; font-family: 'Sora',sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .adm-ghost { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; color: #475569; font-family: 'Plus Jakarta Sans',sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; }
         .adm-ghost:hover { border-color: #cbd5e1; background: #f8faff; }
         .adm-ghost:disabled { opacity: .6; cursor: not-allowed; }
         .adm-danger { border-color: #fecaca; color: #ef4444; }
         .adm-danger:hover { background: #fef2f2; border-color: #fca5a5; }
-        .adm-link { margin-top: 14px; background: none; border: none; color: #64748b; font-size: 12px; font-family: 'Sora',sans-serif; cursor: pointer; text-decoration: underline; }
+        .adm-link { margin-top: 14px; background: none; border: none; color: #64748b; font-size: 12px; font-family: 'Plus Jakarta Sans',sans-serif; cursor: pointer; text-decoration: underline; }
         .adm-icon-btn { background: none; border: none; color: #94a3b8; cursor: pointer; padding: 4px; border-radius: 6px; display: inline-flex; }
         .adm-icon-btn:hover { background: #f1f5f9; color: #0f172a; }
         .adm-icon-btn.danger:hover { background: #fef2f2; color: #ef4444; }
         .adm-search { display: flex; align-items: center; gap: 7px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 11px; background: #fff; }
-        .adm-search input { border: none; outline: none; font-family: 'Sora',sans-serif; font-size: 12px; color: #0f172a; width: 170px; background: transparent; }
-        .adm-select { padding: 8px 10px; border-radius: 10px; border: 1px solid #e2e8f0; font-family: 'Sora',sans-serif; font-size: 12px; color: #475569; background: #fff; outline: none; }
+        .adm-search input { border: none; outline: none; font-family: 'Plus Jakarta Sans',sans-serif; font-size: 12px; color: #0f172a; width: 170px; background: transparent; }
+        .adm-select { padding: 8px 10px; border-radius: 10px; border: 1px solid #e2e8f0; font-family: 'Plus Jakarta Sans',sans-serif; font-size: 12px; color: #475569; background: #fff; outline: none; }
         .adm-table { width: 100%; border-collapse: collapse; }
         .adm-table th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; font-weight: 700; padding: 10px 16px; background: #fbfdff; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
         .adm-table td { padding: 12px 16px; font-size: 12.5px; color: #334155; border-bottom: 1px solid #f6f8fb; vertical-align: middle; }
