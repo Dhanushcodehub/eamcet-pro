@@ -1,15 +1,27 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FileText, Timer, BookOpen, Lock, Zap } from "lucide-react";
 import { PAPER_SETS } from "../data/index.js";
+import { isPaperAvailable, cachedPaperOverrides, fetchPaperOverrides } from "../lib/adminStore.js";
 
 const FREE_PAPER_LIMIT = 3;
 
 function PapersPage({ sessions, onStart, plan = 'free', onUpgrade }) {
   const [filter, setFilter] = useState("All");
+  const [overrides, setOverrides] = useState(cachedPaperOverrides);
+
+  // Refresh the admin's live/hidden paper settings from the database.
+  useEffect(() => {
+    let alive = true;
+    fetchPaperOverrides()
+      .then((o) => { if (alive) setOverrides(o || {}); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
   const isPro = plan === 'pro' || plan === 'annual';
   const years = ["All", "2025", "2024", "2023", "2022", "2021", "2020"];
   const solved = new Set(sessions.map(s => s.paperId));
-  const filtered = filter === "All" ? PAPER_SETS : PAPER_SETS.filter(p => p.year === filter);
+  const visiblePapers = PAPER_SETS.filter((p) => isPaperAvailable(p, overrides));
+  const filtered = filter === "All" ? visiblePapers : visiblePapers.filter(p => p.year === filter);
 
   return (
     <main>

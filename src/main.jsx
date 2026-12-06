@@ -21,10 +21,22 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-window._firebaseDb = getFirestore(app);
-window._firebaseAuth = getAuth(app);
+// Initialize Firebase (only when configured, otherwise the app runs on mock data)
+if (firebaseConfig.apiKey) {
+  try {
+    const app = initializeApp(firebaseConfig);
+    window._firebaseDb = getFirestore(app);
+    window._firebaseAuth = getAuth(app);
+  } catch (err) {
+    console.warn("[Firebase] Init failed, falling back to mock data:", err?.message || err);
+    window._firebaseDb = null;
+    window._firebaseAuth = null;
+  }
+} else {
+  console.warn("[Firebase] No VITE_FIREBASE_API_KEY set — running with mock data.");
+  window._firebaseDb = null;
+  window._firebaseAuth = null;
+}
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

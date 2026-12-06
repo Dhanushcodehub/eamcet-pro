@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import SEO from '../components/SEO.jsx';
+import LeadForm from '../components/LeadForm.jsx';
 import {
   ArrowRight, CheckCircle2, BarChart3, Target,
   BookOpen, Trophy, Zap, BrainCircuit,
@@ -682,6 +683,8 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      <LeadForm />
 
       {/* --- CTA Section --- */}
       <section className="cta-section">

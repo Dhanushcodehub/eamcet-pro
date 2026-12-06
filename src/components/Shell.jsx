@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, TrendingUp, Trophy, BookOpen, Layers, Target, Menu, X, ChevronLeft, ChevronRight, LogOut, LogIn, Gift, CreditCard, Zap, Star, Crown } from "lucide-react";
+import { LayoutDashboard, FileText, TrendingUp, Trophy, BookOpen, Layers, Target, Menu, X, ChevronLeft, ChevronRight, LogOut, LogIn, Gift, CreditCard, Zap, Star, Crown, ShieldCheck } from "lucide-react";
 
 function Shell({ user, plan = 'free', onLogout, children }) {
   const navigate = useNavigate();
@@ -26,6 +26,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
   const extraNavItems = [
     { id: "pricing", label: "Pricing", path: "/pricing", icon: <CreditCard size={20} />, color: "#2563eb" },
     { id: "refer", label: "Refer & Earn", path: "/refer", icon: <Gift size={20} />, color: "#f59e0b", badge: true },
+    { id: "admin", label: "Admin", path: "/admin", icon: <ShieldCheck size={20} />, color: "#7c3aed" },
   ];
 
   const currentId = location.pathname.split("/")[1] || "dashboard";

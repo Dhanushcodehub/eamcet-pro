@@ -27,6 +27,7 @@ import PricingPage from "./pages/PricingPage.jsx";
 import ReferPage from "./pages/ReferPage.jsx";
 import VerifyPage from "./pages/VerifyPage.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import AdminPage from "./pages/AdminPage.jsx";
 
 // ─── Root App ──────────────────────────────────────────────────────────────────
 export default function App() {
@@ -44,6 +45,10 @@ export default function App() {
   // ── Auth persistence listener ─────────────────────────────────────────────
   useEffect(() => {
     console.log("[App] onAuthStateChanged active. Path:", window.location.pathname);
+    if (!window._firebaseAuth) {
+      setBootstrapping(false);
+      return;
+    }
     const unsubscribe = onAuthStateChanged(window._firebaseAuth, (firebaseUser) => {
       console.log("[App] onAuthStateChanged fired. User:", firebaseUser ? firebaseUser.email : "null");
       if (firebaseUser) {
@@ -76,6 +81,16 @@ export default function App() {
 
     db.get(`users/${user.uid}`)
       .then(d => {
+        // Make sure every account has a profile document so the admin console
+        // can list real signups (even before their first paper).
+        if (!d) {
+          db.update(`users/${user.uid}`, {
+            name: user.name,
+            email: user.email,
+            joinedAt: Date.now(),
+            plan: 'free',
+          }).catch(() => {});
+        }
         const remote = d?.sessions || [];
         if (remote.length > 0) {
           setSessions(prev => remote.length >= prev.length ? remote : prev);
@@ -225,6 +240,7 @@ export default function App() {
         </>} />
         <Route path="/pricing" element={<PricingPage user={user} plan={plan} onUpgrade={updatePlan} />} />
         <Route path="/refer" element={<ReferPage user={user} plan={plan} />} />
+        <Route path="/admin" element={<AdminPage />} />
         
         {/* Shell-wrapped routes */}
         <Route path="/*" element={
