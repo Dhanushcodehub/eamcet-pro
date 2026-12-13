@@ -12,6 +12,8 @@
 import { PAPER_SETS } from "./paperSets.js";
 
 // ── Question file imports (one per shift) ──────────────────
+import q_2026_may11_s1_urdu from "./questions/2026_may11_s1_urdu.js";
+import q_2026_may9_s2 from "./questions/2026_may9_s2.js";
 import q_2025_may2_s1 from "./questions/2025_may2_s1.js";
 import q_2025_may2_s2 from "./questions/2025_may2_s2.js";
 import q_2025_may3_s2 from "./questions/2025_may3_s2.js";
@@ -42,6 +44,8 @@ import q_2021_may16_s2 from "./questions/2021_may16_s2.js";
 
 // ── Assemble QUESTION_BANK keyed by paper id ───────────────
 export const QUESTION_BANK = {
+    "2026_may11_s1_urdu": q_2026_may11_s1_urdu,
+    "2026_may9_s2": q_2026_may9_s2,
     "2025_may2_s1": q_2025_may2_s1,
     "2025_may2_s2": q_2025_may2_s2,
     "2025_may3_s2": q_2025_may3_s2,

@@ -7,6 +7,31 @@
 
 export const PAPER_SETS = [
 
+    // ── 2026 Papers ──────────────────────────────────────────
+    {
+        id: "2026_may11_s1_urdu",
+        year: "2026",
+        label: "TG EAPCET 2026 – May 11th Morning Shift (Engineering Urdu)",
+        questions: 160,
+        duration: 180,
+        subjects: ["Mathematics", "Physics", "Chemistry"],
+        shift: "Morning",
+        date: "2026-05-11",
+        language: "Urdu",
+        available: true,
+    },
+    {
+        id: "2026_may9_s2",
+        year: "2026",
+        label: "TG EAPCET 2026 – May 9th Evening Shift (Engineering)",
+        questions: 160,
+        duration: 180,
+        subjects: ["Mathematics", "Physics", "Chemistry"],
+        shift: "Evening",
+        date: "2026-05-09",
+        available: true,
+    },
+
     // ── 2025 Papers ──────────────────────────────────────────
     {
         id: "2025_may2_s1",

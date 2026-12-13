@@ -28,7 +28,7 @@ function PapersPage({ sessions, onStart, plan = 'free', onUpgrade }) {
     return () => { alive = false; };
   }, []);
   const isPro = plan === 'pro' || plan === 'annual';
-  const years = ["All", "2025", "2024", "2023", "2022", "2021", "2020"];
+  const years = ["All", "2026", "2025", "2024", "2023", "2022", "2021", "2020"];
   const solved = new Set(sessions.map(s => s.paperId));
   const visiblePapers = PAPER_SETS.filter((p) => isPaperAvailable(p, overrides));
   const filtered = filter === "All" ? visiblePapers : visiblePapers.filter(p => p.year === filter);
