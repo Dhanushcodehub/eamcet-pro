@@ -165,7 +165,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
 
         .brand-logo {
           width: 34px; height: 34px; border-radius: 10px;
-          background: #c8f751;
+          background: #000000;
           overflow: hidden; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
         }
@@ -415,6 +415,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
       <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
         <div className="sidebar-header">
           <div className="brand-container">
+            <div className="brand-logo"><img src="/logo.png" alt="EAMCET Pro Logo" /></div>
             <span className="brand-text">EAMCET <span>Pro</span></span>
           </div>
 

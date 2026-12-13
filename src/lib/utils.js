@@ -16,6 +16,45 @@ export function localLoad(uid) {
   }
 }
 
+export function sessionKey(session) {
+  if (!session) return "";
+  return session.sessionId || [
+    session.paperId || "paper",
+    session.date || "date",
+    session.startedAt || session.completedAt || "time",
+  ].join("|");
+}
+
+/** Merge local and remote attempts without silently dropping offline work. */
+export function mergeSessions(remote = [], local = []) {
+  const merged = new Map();
+  [...remote, ...local].forEach((session) => {
+    const key = sessionKey(session);
+    if (key) merged.set(key, session);
+  });
+  return [...merged.values()].sort((a, b) => {
+    const aTime = a.completedAt || a.startedAt || a.date || "";
+    const bTime = b.completedAt || b.startedAt || b.date || "";
+    return String(aTime).localeCompare(String(bTime));
+  });
+}
+
+export function getActivePlan(profile, now = Date.now()) {
+  const expiresAt = getPlanExpiresAt(profile);
+  return expiresAt && expiresAt > now ? profile.plan : "free";
+}
+
+export function getPlanExpiresAt(profile) {
+  if (!profile || !["pro", "annual"].includes(profile.plan)) return null;
+  const asMillis = (value) => typeof value?.toMillis === "function" ? value.toMillis() : Number(value);
+  const updatedAt = asMillis(profile.planUpdatedAt);
+  const storedExpiry = asMillis(profile.planExpiresAt);
+  const fallbackExpiry = Number.isFinite(updatedAt)
+    ? updatedAt + (profile.plan === "annual" ? 365 : 30) * 86400000
+    : 0;
+  return storedExpiry || fallbackExpiry || null;
+}
+
 // ─── Date / Streak Utilities ───────────────────────────────────────────────────
 // ─── App / Marketing Domain Helpers ───────────────────────────────────────────
 // Industry-level split: marketing site at the root domain, the app at app.*

@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { getIdTokenResult, onAuthStateChanged, signOut } from "firebase/auth";
 import {
   LayoutDashboard, Users, Target, FileText, Plus, Search, Pencil, Trash2,
   Download, RefreshCw, X, Check, ArrowLeft, Crown, Ban, Phone, Mail,
@@ -11,9 +12,9 @@ import {
   fetchUsers, fetchLeads, saveUserRecord, deleteUserRecord,
   createLead, saveLeadRecord, deleteLeadRecord,
   fetchPaperOverrides, savePaperOverrides, isPaperAvailable,
-  verifyAdminCode, setAdminCode, isAdminEmail, exportCsv, isFirebaseConnected,
+  exportCsv, isFirebaseConnected,
   LEAD_STATUSES, LEAD_SOURCES, PLANS, ROLES, USER_STATUSES,
-  PRO_PRICE, ANNUAL_PRICE, ADMIN_SESSION_KEY,
+  PRO_PRICE, ANNUAL_PRICE,
 } from "../lib/adminStore.js";
 import {
   fetchNotifications, saveNotifications, newNotification,
@@ -71,36 +72,18 @@ function Stat({ icon, label, value, note, accent = "#2563eb" }) {
 }
 
 // ─── Lock screen ───────────────────────────────────────────────────────────────
-function AdminGate({ onUnlock }) {
+function AdminGate({ message }) {
   const navigate = useNavigate();
-  const [code, setCode] = useState("");
-  const [err, setErr] = useState("");
-
-  const submit = (e) => {
-    e.preventDefault();
-    if (verifyAdminCode(code)) {
-      try { localStorage.setItem(ADMIN_SESSION_KEY, "1"); } catch (_) {}
-      onUnlock();
-    } else {
-      setErr("Incorrect access code.");
-    }
-  };
 
   return (
     <div className="adm-page adm-gate-wrap">
-      <form className="adm-gate" onSubmit={submit}>
+      <div className="adm-gate">
         <div className="adm-gate-icon"><Lock size={24} /></div>
         <h1 style={{ margin: "0 0 6px", fontSize: 20, fontWeight: 700, color: "#0f172a" }}>Admin Access</h1>
-        <p style={{ margin: "0 0 20px", fontSize: 13, color: "#64748b" }}>Enter the admin access code to manage users, leads and papers.</p>
-        <input
-          type="password" value={code} autoFocus autoComplete="off"
-          onChange={(e) => { setCode(e.target.value); setErr(""); }}
-          placeholder="Access code" style={{ ...inputStyle, textAlign: "center", letterSpacing: "0.2em", marginBottom: 10 }}
-        />
-        {err && <p style={{ color: "#ef4444", fontSize: 12, margin: "0 0 12px", fontWeight: 600 }}>{err}</p>}
-        <button type="submit" className="adm-primary" style={{ width: "100%" }}>Unlock</button>
+        <p style={{ margin: "0 0 20px", fontSize: 13, color: "#64748b" }}>{message}</p>
+        <button type="button" className="adm-primary" style={{ width: "100%" }} onClick={() => navigate("/login")}>Sign in</button>
         <button type="button" className="adm-link" onClick={() => navigate("/")}>Back to site</button>
-      </form>
+      </div>
     </div>
   );
 }
@@ -108,9 +91,9 @@ function AdminGate({ onUnlock }) {
 // ─── Admin page ────────────────────────────────────────────────────────────────
 export default function AdminPage() {
   const navigate = useNavigate();
-  const [unlocked, setUnlocked] = useState(() => {
-    try { return localStorage.getItem(ADMIN_SESSION_KEY) === "1"; } catch (_) { return false; }
-  });
+  const [unlocked, setUnlocked] = useState(false);
+  const [authChecking, setAuthChecking] = useState(true);
+  const [authError, setAuthError] = useState("");
   const [tab, setTab] = useState("overview");
   const [toast, setToast] = useState("");
   const [users, setUsers] = useState([]);
@@ -125,7 +108,6 @@ export default function AdminPage() {
   const [leadFilter, setLeadFilter] = useState("All");
   const [userQuery, setUserQuery] = useState("");
   const [userFilter, setUserFilter] = useState("All");
-  const [settingsCode, setSettingsCode] = useState("");
   const [notifs, setNotifs] = useState([]);
   const [notifDraft, setNotifDraft] = useState(null);
 
@@ -137,10 +119,38 @@ export default function AdminPage() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Signed-in admins (VITE_ADMIN_EMAILS) skip the code screen.
   useEffect(() => {
-    const email = window._firebaseAuth?.currentUser?.email;
-    if (isAdminEmail(email)) setUnlocked(true);
+    const auth = window._firebaseAuth;
+    if (!auth) {
+      setAuthChecking(false);
+      setAuthError("Firebase authentication is not configured for this deployment.");
+      return undefined;
+    }
+    const checkAdmin = async (user) => {
+      setAuthChecking(true);
+      setUnlocked(false);
+      setAuthError("");
+      if (!user) {
+        setAuthChecking(false);
+        setAuthError("Sign in with an administrator account to continue.");
+        return;
+      }
+      try {
+        const token = await getIdTokenResult(user, true);
+        if (token.claims.admin !== true) {
+          setAuthError("This account does not have administrator access.");
+        } else {
+          setUnlocked(true);
+        }
+      } catch (error) {
+        console.error("[Admin] Could not verify admin claim:", error);
+        setAuthError("Could not verify administrator access. Please sign in again.");
+      } finally {
+        setAuthChecking(false);
+      }
+    };
+    const unsubscribe = onAuthStateChanged(auth, checkAdmin);
+    return () => unsubscribe();
   }, []);
 
   const loadAll = useCallback(async ({ silent = false } = {}) => {
@@ -373,7 +383,8 @@ export default function AdminPage() {
 
   const sentCount = notifs.filter((n) => n.published).length;
 
-  if (!unlocked) return <AdminGate onUnlock={() => setUnlocked(true)} />;
+  if (authChecking) return <AdminGate message="Verifying administrator access…" />;
+  if (!unlocked) return <AdminGate message={authError || "Administrator access is required."} />;
 
   const tabs = [
     { id: "overview", label: "Overview", icon: <LayoutDashboard size={18} /> },
@@ -477,7 +488,7 @@ export default function AdminPage() {
       {/* Sidebar */}
       <aside className="adm-side">
         <div className="adm-brand">
-          <img src="/favicon.png" alt="" />
+          <img src="/logo.png" alt="EAMCET Pro Logo" />
           <div>
             <b>EAMCET Pro</b>
             <small>Admin Console</small>
@@ -492,7 +503,7 @@ export default function AdminPage() {
         ))}
         <div style={{ height: 1, background: "#f1f5f9", margin: "10px 4px" }} />
         <button className="adm-nav" onClick={() => navigate("/dashboard")}><ArrowLeft size={18} /><span className="adm-nav-text">Back to app</span></button>
-        <button className="adm-nav" onClick={() => { try { localStorage.removeItem(ADMIN_SESSION_KEY); } catch (_) {} setUnlocked(false); }}>
+        <button className="adm-nav" onClick={() => { signOut(window._firebaseAuth).catch(() => {}); setUnlocked(false); }}>
           <LogOut size={18} /><span className="adm-nav-text">Lock console</span>
         </button>
       </aside>
@@ -871,28 +882,14 @@ export default function AdminPage() {
                 </div>
                 <div style={{ display: "grid", gap: 16, maxWidth: 620 }}>
                   <div className="adm-card">
-                    <div className="adm-card-head"><h3><Lock size={13} style={{ verticalAlign: -2 }} /> Admin access code</h3></div>
-                    <div style={{ padding: 18, display: "flex", gap: 10, alignItems: "flex-end", flexWrap: "wrap" }}>
-                      <div style={{ flex: 1, minWidth: 200 }}>
-                        <Field label="New access code">
-                          <input style={inputStyle} value={settingsCode} onChange={(e) => setSettingsCode(e.target.value)} placeholder="At least 6 characters" />
-                        </Field>
-                      </div>
-                      <button
-                        className="adm-primary"
-                        onClick={() => {
-                          if (settingsCode.trim().length < 6) { setToast("Use at least 6 characters"); return; }
-                          setAdminCode(settingsCode.trim());
-                          setSettingsCode("");
-                          setToast("Access code updated");
-                        }}
-                      >
-                        Update
-                      </button>
+                    <div className="adm-card-head"><h3><Lock size={13} style={{ verticalAlign: -2 }} /> Secure access</h3></div>
+                    <div style={{ padding: 18 }}>
+                      <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.7, color: "#475569" }}>
+                        This console is protected by a Firebase custom claim. Only accounts with <code>admin: true</code> can open it or access the protected Firestore collections.
+                      </p>
                     </div>
                     <p style={{ margin: 0, padding: "0 18px 16px", fontSize: 11.5, color: "#94a3b8" }}>
-                      This code is stored in this browser and only screens the console UI. For real protection, set{" "}
-                      <code>VITE_ADMIN_EMAILS</code> and lock down Firestore rules.
+                      Manage administrator claims with the repository's server-side setup script. Never use a client-exposed admin email list or browser access code.
                     </p>
                   </div>
 

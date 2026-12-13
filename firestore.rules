@@ -1,0 +1,114 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function validSessions() {
+      return !('sessions' in request.resource.data)
+        || (request.resource.data.sessions is list && request.resource.data.sessions.size() <= 500);
+    }
+
+    match /users/{userId} {
+      allow read: if owns(userId) || isAdmin();
+      allow create: if isAdmin()
+        || (owns(userId)
+          && request.resource.data.keys().hasOnly([
+            'name', 'email', 'joinedAt', 'sessions', 'referredBy',
+            'referralCredited', 'readNotifications'
+          ])
+          && validSessions());
+      allow update: if isAdmin()
+        || (owns(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'name', 'email', 'joinedAt', 'sessions', 'referredBy',
+            'referralCredited', 'readNotifications'
+          ])
+          && validSessions());
+      allow delete: if isAdmin();
+    }
+
+    // Leaderboard writes remain client-writable by design for this release.
+    match /leaderboard/{userId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        || (owns(userId)
+          && request.resource.data.keys().hasOnly([
+            'uid', 'name', 'streak', 'accuracy', 'papers', 'lastActive',
+            'updatedAt', 'referredBy'
+          ]));
+      allow update: if isAdmin()
+        || (owns(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'uid', 'name', 'streak', 'accuracy', 'papers', 'lastActive',
+            'updatedAt', 'referredBy'
+          ]));
+      allow delete: if isAdmin();
+    }
+
+    // Public lead capture is limited to exact fields and bounded sizes;
+    // only administrators can read, edit, or delete captured leads.
+    match /leads/{leadId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'email', 'phone', 'city', 'examYear', 'source', 'status',
+          'notes', 'followUp', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 160
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 30
+        && request.resource.data.city is string
+        && request.resource.data.city.size() <= 100
+        && request.resource.data.examYear is string
+        && request.resource.data.examYear.size() <= 10
+        && request.resource.data.source is string
+        && request.resource.data.source.size() <= 30
+        && request.resource.data.status == 'New'
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 1000;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /config/papers {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Published and draft notifications are read by the student app, but only
+    // admins may replace the notification list.
+    match /config/notifications {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Payment and coupon documents are server-only.
+    match /paymentOrders/{orderId} {
+      allow read, write: if false;
+    }
+
+    match /payments/{paymentId} {
+      allow read, write: if false;
+    }
+
+    match /couponRedemptions/{redemptionId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -3,11 +3,11 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   updateProfile,
+  sendEmailVerification,
+  sendPasswordResetEmail,
   GoogleAuthProvider,
   signInWithPopup,
-  signOut,
 } from "firebase/auth";
-import { Mail, ArrowLeft, CheckCircle2 } from "lucide-react";
 import GlobalStyles from "../components/GlobalStyles";
 import NotificationBar from "../components/NotificationBar";
 import Field from "../components/Field";
@@ -20,6 +20,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
   const [referralCode, setReferralCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
+  const [notice, setNotice] = useState("");
 
   // Referral tracking
   useEffect(() => {
@@ -40,39 +41,47 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
     if (mode === "signup" && !name) { setErr("Please enter your full name"); return; }
     if (pwd.length < 6) { setErr("Password must be at least 6 characters"); return; }
 
-    setLoading(true); setErr("");
+    setLoading(true); setErr(""); setNotice("");
 
     try {
-      if (window._firebaseAuth) {
-        let cred;
-        if (mode === "login") {
-          cred = await signInWithEmailAndPassword(window._firebaseAuth, email, pwd);
-          onLogin({
-            uid: cred.user.uid,
-            name: cred.user.displayName || email.split("@")[0],
-            email: cred.user.email,
-          });
-        } else {
-          // Signup Flow
-          if (referralCode.trim()) {
-            sessionStorage.setItem('eamcet_referral_code', referralCode.trim());
-          }
-          cred = await createUserWithEmailAndPassword(window._firebaseAuth, email, pwd);
-          await updateProfile(cred.user, { displayName: name });
-          
-          onLogin({
-            uid: cred.user.uid,
-            name: name || email.split("@")[0],
-            email: cred.user.email,
-          });
-          setPwd("");
+      if (!window._firebaseAuth) {
+        throw new Error("Authentication is not configured. Add the Firebase environment variables before using sign-in.");
+      }
+
+      let cred;
+      if (mode === "login") {
+        cred = await signInWithEmailAndPassword(window._firebaseAuth, email, pwd);
+        if (!cred.user.emailVerified && cred.user.providerData.some((provider) => provider.providerId === "password")) {
+          await sendEmailVerification(cred.user, {
+            url: `${window.location.origin}/verify`,
+            handleCodeInApp: true,
+          }).catch(() => {});
+          setNotice("Please verify your email first. We sent a fresh verification link.");
           setLoading(false);
           return;
         }
+        onLogin({
+          uid: cred.user.uid,
+          name: cred.user.displayName || email.split("@")[0],
+          email: cred.user.email,
+          emailVerified: cred.user.emailVerified,
+        });
       } else {
-        await new Promise(r => setTimeout(r, 900));
-        const uid = email.replace(/[^a-z0-9]/gi, "_");
-        onLogin({ uid, name: name || email.split("@")[0], email });
+        if (referralCode.trim()) sessionStorage.setItem('eamcet_referral_code', referralCode.trim());
+        cred = await createUserWithEmailAndPassword(window._firebaseAuth, email, pwd);
+        await updateProfile(cred.user, { displayName: name });
+        await sendEmailVerification(cred.user, {
+          url: `${window.location.origin}/verify`,
+          handleCodeInApp: true,
+        });
+        onLogin({
+          uid: cred.user.uid,
+          name: name || email.split("@")[0],
+          email: cred.user.email,
+          emailVerified: false,
+        });
+        setNotice("Account created. We sent a verification link to your email.");
+        setPwd("");
       }
     } catch (e) {
       console.error("[Auth Error]", e.code, e.message);
@@ -86,7 +95,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
         "auth/too-many-requests": "Too many failed login attempts. Please try again later.",
         "auth/network-request-failed": "Network error. Please check your internet connection."
       };
-      setErr(messages[e.code] || "Authentication failed. Please try again.");
+      setErr(messages[e.code] || e.message || "Authentication failed. Please try again.");
     }
     setLoading(false);
   };
@@ -112,8 +121,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
           }
         }
       } else {
-        await new Promise(r => setTimeout(r, 900));
-        onLogin({ uid: "mock_google_id", name: "Google User", email: "google@example.com" });
+        throw new Error("Authentication is not configured. Add the Firebase environment variables before using sign-in.");
       }
     } catch (e) {
       console.error("[Google Auth Error] code:", e.code, "message:", e.message);
@@ -125,7 +133,21 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
         "auth/network-request-failed": "Network error. Please check your internet connection.",
         "auth/account-exists-with-different-credential": "An account already exists with this email. Try signing in with email/password.",
       };
-      setErr(errorMessages[e.code] || `Error [${e.code || 'unknown'}]: ${e.message || 'Google Sign-In failed. Please try again.'}`);
+      setErr(errorMessages[e.code] || e.message || `Error [${e.code || 'unknown'}]: Google Sign-In failed. Please try again.`);
+      setLoading(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    if (!email) { setErr("Enter your email address first, then choose Forgot password."); return; }
+    setLoading(true); setErr(""); setNotice("");
+    try {
+      if (!window._firebaseAuth) throw new Error("Authentication is not configured.");
+      await sendPasswordResetEmail(window._firebaseAuth, email);
+      setNotice("Password reset email sent. Check your inbox and spam folder.");
+    } catch (e) {
+      setErr(e.code === "auth/user-not-found" ? "No account found for this email address." : e.message || "Could not send password reset email.");
+    } finally {
       setLoading(false);
     }
   };
@@ -142,7 +164,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
           {/* Logo */}
             <div style={{ textAlign: "center", marginBottom: 40 }}>
               <div style={{ display: "inline-flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-                <div style={{ width: 42, height: 42, borderRadius: 12, background: "#2563eb", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 800, color: "#ffffff" }}>E</div>
+                <img src="/logo.png" alt="EAMCET Pro Logo" style={{ width: 48, height: 42, borderRadius: 12, background: "#000000", objectFit: "contain" }} />
                 <span style={{ fontSize: 24, fontWeight: 800, color: "#171c1f", letterSpacing: -0.8 }}>EAMCET <span style={{ color: "#2563eb" }}>Pro</span></span>
               </div>
               <p style={{ color: "#43474d", fontSize: 13, margin: 0, fontWeight: 500, letterSpacing: 0.2 }}>The Curated Intelligence Practice Platform</p>
@@ -183,12 +205,18 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
                   hint={pwd && pwd.length < 6 ? "Minimum 6 characters required" : pwd.length >= 6 ? "Password looks good" : ""}
                   hintType={pwd.length >= 6 ? "success" : "error"}
                 />
+                {mode === "login" && (
+                  <button type="button" onClick={handlePasswordReset} style={{ border: 0, background: 'none', color: '#2563eb', cursor: 'pointer', padding: '4px 0', fontSize: 12, fontFamily: 'inherit' }}>
+                    Forgot password?
+                  </button>
+                )}
                 {mode === "signup" && (
                   <Field label="Referral Code (Optional)" value={referralCode} onChange={setReferralCode} placeholder="EAMCET-XXXXXX" />
                 )}
               </div>
 
               <NotificationBar message={err} type="error" onClose={() => setErr("")} />
+              <NotificationBar message={notice} type="success" onClose={() => setNotice("")} />
 
               <button type="submit" disabled={loading} className="btn-primary">
                 {loading ? "Optimizing..." : mode === "login" ? "Enter Dashboard →" : "Create Account →"}

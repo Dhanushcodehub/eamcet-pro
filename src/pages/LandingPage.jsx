@@ -256,7 +256,7 @@ export default function LandingPage() {
       <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
         <div className="nav-container">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }} onClick={() => window.scrollTo(0, 0)}>
-            <img src="/favicon.png" alt="EAMCET Pro Logo" style={{ width: 40, height: 40, objectFit: 'contain', flexShrink: 0 }} />
+            <img src="/logo.png" alt="EAMCET Pro Logo" style={{ width: 40, height: 40, objectFit: 'contain', background: '#000000', borderRadius: 10, flexShrink: 0 }} />
             <span className="sora-font" style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', letterSpacing: '-0.03em' }}>
               EAMCET<span style={{ color: '#2563eb' }}>Pro</span>
             </span>
@@ -288,7 +288,10 @@ export default function LandingPage() {
             style={{ position: 'fixed', inset: 0, background: 'rgba(255,255,255,0.98)', zIndex: 200, display: 'flex', flexDirection: 'column', padding: 24 }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 60 }}>
-              <span className="sora-font" style={{ fontSize: 24, fontWeight: 700 }}>EAMCET<span style={{ color: '#2563eb' }}>Pro</span></span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <img src="/logo.png" alt="EAMCET Pro Logo" style={{ width: 40, height: 40, objectFit: 'contain', background: '#000000', borderRadius: 10 }} />
+                <span className="sora-font" style={{ fontSize: 24, fontWeight: 700 }}>EAMCET<span style={{ color: '#2563eb' }}>Pro</span></span>
+              </div>
               <button onClick={() => setMobileMenuOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={32} /></button>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 24, fontSize: 24, fontWeight: 600 }}>
@@ -702,7 +705,7 @@ export default function LandingPage() {
       <footer className="footer">
         <div className="footer-content">
           <div className="footer-brand">
-            <h3 className="sora-font"><img src="/favicon.png" alt="EAMCET Pro Logo" style={{ width: 28, height: 28, objectFit: 'contain' }} /> EAMCET Pro</h3>
+            <h3 className="sora-font"><img src="/logo.png" alt="EAMCET Pro Logo" style={{ width: 28, height: 28, objectFit: 'contain', background: '#000000', borderRadius: 7 }} /> EAMCET Pro</h3>
             <p>The ultimate preparation companion for Telangana State Engineering, Agriculture & Medical Common Entrance Test.</p>
           </div>
 

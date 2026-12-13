@@ -27,7 +27,7 @@ Don't worry! This takes about 5 minutes. Follow these exact steps and you'll hav
 *This stores all the scores/leaderboard.*
 1. In the left sidebar, click **Build** -> **Firestore Database**.
 2. Click **Create database**.
-3. Choose **Start in test mode** (this is easiest for beginners as it's open for 30 days).
+3. Choose **Start in test mode** only for local setup. Before production, deploy the repository's `firestore.rules`; never leave the database in test mode.
 4. Click **Next** -> **Enable**.
 
 ---
@@ -57,3 +57,10 @@ Once you paste that code, I will:
 
 > [!TIP]
 > If you see an error like "configuration-not-found", it usually means you missed the **"Get Started"** button in Step 2. Just go back and make sure it's clicked!
+
+### Production-only setup
+
+- Create a Firebase service account and store its JSON as the Vercel `FIREBASE_SERVICE_ACCOUNT_JSON` environment variable.
+- Add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` to Vercel server environment variables.
+- Deploy `firestore.rules` and verify that browser clients cannot write `plan`, `planExpiresAt`, or payment fields.
+- Grant admin access only through the Firebase custom claim script documented in the README (`npm run admin:claim`). Do not configure a browser access code or `VITE_ADMIN_EMAILS`; those are not secure authorization mechanisms.

@@ -617,6 +617,7 @@ function ResultsView({
         <body>
           <div class="header">
             <div>
+              <img src="https://eamcetpro.tech/logo.png" alt="EAMCET Pro Logo" style="width:72px;height:48px;object-fit:contain;background:#000;border-radius:10px;margin-bottom:12px;">
               <h1 class="brand-title">EAMCET<span>Pro</span></h1>
               <p class="brand-subtitle">TG EAMCET College Predictor Report · eamcetpro.tech</p>
             </div>

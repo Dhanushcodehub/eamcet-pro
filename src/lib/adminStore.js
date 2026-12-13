@@ -7,8 +7,6 @@
 
 import { db } from "./firebase.js";
 
-export const ADMIN_SESSION_KEY = "eamcet_admin_unlocked";
-export const DEFAULT_ADMIN_CODE = "eamcet2026";
 const PAPER_CACHE_KEY = "eamcet_paper_overrides";
 
 export const LEAD_STATUSES = ["New", "Contacted", "Interested", "Converted", "Lost"];
@@ -163,38 +161,6 @@ export function isPaperAvailable(paper, overrides = cachedPaperOverrides()) {
   const override = overrides?.[paper.id];
   if (typeof override === "boolean") return override;
   return paper.available !== false;
-}
-
-// ─── Admin access ─────────────────────────────────────────────────────────────
-/**
- * The access code is a local UI gate, not server security. Real protection
- * must come from Firestore security rules / an admin claim.
- */
-export function verifyAdminCode(code) {
-  const stored = (() => {
-    try {
-      return localStorage.getItem("eamcet_admin_code") || DEFAULT_ADMIN_CODE;
-    } catch (_) {
-      return DEFAULT_ADMIN_CODE;
-    }
-  })();
-  return String(code || "").trim() === stored;
-}
-
-export function setAdminCode(code) {
-  try {
-    localStorage.setItem("eamcet_admin_code", String(code).trim());
-  } catch (_) {}
-}
-
-/** Emails listed in VITE_ADMIN_EMAILS can open the console without the code. */
-export function isAdminEmail(email) {
-  if (!email) return false;
-  const list = String(import.meta.env.VITE_ADMIN_EMAILS || "")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  return list.includes(String(email).trim().toLowerCase());
 }
 
 // ─── Export ───────────────────────────────────────────────────────────────────

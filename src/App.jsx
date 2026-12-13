@@ -1,33 +1,37 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 
 // ── Lib ─────────────────────────────────────────────────────────────────────────
 import { db } from "./lib/firebase.js";
-import { getTodayStr, calcStreak, calcAccuracy, localSave, localLoad, goToApp, goToMarketing } from "./lib/utils.js";
+import { getTodayStr, calcStreak, calcAccuracy, localSave, localLoad, mergeSessions, sessionKey, getActivePlan, getPlanExpiresAt, goToApp, goToMarketing } from "./lib/utils.js";
 
 // ── Components ───────────────────────────────────────────────────────────────────
 import Shell from "./components/Shell.jsx";
 import SEO from "./components/SEO.jsx";
 
 // ── Pages ────────────────────────────────────────────────────────────────────────
-import LandingPage from "./pages/LandingPage.jsx";
 import AuthPopup from "./components/AuthPopup.jsx";
-import AuthPage from "./pages/AuthPage.jsx";
-import Dashboard from "./pages/Dashboard.jsx";
-import PapersPage from "./pages/PapersPage.jsx";
-import ExamPage from "./pages/ExamPage.jsx";
-import AnalysisPage from "./pages/AnalysisPage.jsx";
-import ProgressPage from "./pages/ProgressPage.jsx";
-import LeaderboardPage from "./pages/LeaderboardPage.jsx";
-import SyllabusPage from "./pages/SyllabusPage.jsx";
-import FlashcardsPage from "./pages/FlashcardsPage.jsx";
-import PredictorPage from "./pages/PredictorPage.jsx";
-import PricingPage from "./pages/PricingPage.jsx";
-import ReferPage from "./pages/ReferPage.jsx";
-import VerifyPage from "./pages/VerifyPage.jsx";
-import NotFound from "./pages/NotFound.jsx";
-import AdminPage from "./pages/AdminPage.jsx";
+const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
+const AuthPage = lazy(() => import("./pages/AuthPage.jsx"));
+const Dashboard = lazy(() => import("./pages/Dashboard.jsx"));
+const PapersPage = lazy(() => import("./pages/PapersPage.jsx"));
+const ExamPage = lazy(() => import("./pages/ExamPage.jsx"));
+const AnalysisPage = lazy(() => import("./pages/AnalysisPage.jsx"));
+const ProgressPage = lazy(() => import("./pages/ProgressPage.jsx"));
+const LeaderboardPage = lazy(() => import("./pages/LeaderboardPage.jsx"));
+const SyllabusPage = lazy(() => import("./pages/SyllabusPage.jsx"));
+const FlashcardsPage = lazy(() => import("./pages/FlashcardsPage.jsx"));
+const PredictorPage = lazy(() => import("./pages/PredictorPage.jsx"));
+const PricingPage = lazy(() => import("./pages/PricingPage.jsx"));
+const ReferPage = lazy(() => import("./pages/ReferPage.jsx"));
+const VerifyPage = lazy(() => import("./pages/VerifyPage.jsx"));
+const NotFound = lazy(() => import("./pages/NotFound.jsx"));
+const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
+
+function PageFallback() {
+  return <div style={{ minHeight: "50vh", display: "grid", placeItems: "center", color: "#64748b", fontSize: 13 }}>Loading…</div>;
+}
 
 // ─── Root App ──────────────────────────────────────────────────────────────────
 export default function App() {
@@ -37,35 +41,70 @@ export default function App() {
   const [activePaper, setActivePaper] = useState(null);
   const [analysisData, setAnalysisData] = useState(null);
   const [sessions, setSessions]       = useState([]);
+  const sessionsRef = useRef([]);
   const [showAuthPopup, setShowAuthPopup] = useState(false);
   const [plan, setPlan]               = useState('free'); // 'free' | 'pro' | 'annual'
+  const [planExpiresAt, setPlanExpiresAt] = useState(null);
+
+  const loadUserData = async (currentUser) => {
+    const cached = localLoad(currentUser.uid);
+    const profile = await db.get(`users/${currentUser.uid}`);
+    const remote = Array.isArray(profile?.sessions) ? profile.sessions : [];
+    const merged = mergeSessions(remote, cached);
+    sessionsRef.current = merged;
+    setSessions(merged);
+    localSave(currentUser.uid, merged);
+    setPlan(getActivePlan(profile));
+    setPlanExpiresAt(getPlanExpiresAt(profile));
+
+    // Preserve profile/subscription fields while syncing offline attempts.
+    if (merged.length !== remote.length || merged.some((s, i) => sessionKey(s) !== sessionKey(remote[i]))) {
+      await db.update(`users/${currentUser.uid}`, { sessions: merged });
+    }
+    return profile;
+  };
 
   const handleRequireAuth = () => setShowAuthPopup(true);
 
   // ── Auth persistence listener ─────────────────────────────────────────────
   useEffect(() => {
-    console.log("[App] onAuthStateChanged active. Path:", window.location.pathname);
     if (!window._firebaseAuth) {
       setBootstrapping(false);
-      return;
+      return undefined;
     }
-    const unsubscribe = onAuthStateChanged(window._firebaseAuth, (firebaseUser) => {
-      console.log("[App] onAuthStateChanged fired. User:", firebaseUser ? firebaseUser.email : "null");
+    const unsubscribe = onAuthStateChanged(window._firebaseAuth, async (firebaseUser) => {
       if (firebaseUser) {
+        let profile = null;
+        try { profile = await db.get(`users/${firebaseUser.uid}`); } catch (_) {}
+        if (profile?.status === "suspended") {
+          await signOut(window._firebaseAuth).catch(() => {});
+          setUser(null);
+          sessionsRef.current = [];
+          setSessions([]);
+          setPlan('free');
+          setPlanExpiresAt(null);
+          setBootstrapping(false);
+          goToMarketing("/login?reason=suspended");
+          return;
+        }
+        const passwordProvider = firebaseUser.providerData.some((provider) => provider.providerId === "password");
+        const emailVerified = !passwordProvider || firebaseUser.emailVerified;
         setUser({
           uid:   firebaseUser.uid,
           name:  firebaseUser.displayName || firebaseUser.email?.split("@")[0] || "User",
           email: firebaseUser.email,
+          emailVerified,
         });
 
-        if (window.location.pathname === "/" || window.location.pathname === "/login") {
-          console.log("[App] Logged in, redirecting to app");
+        if (emailVerified && ["/", "/login", "/signup"].includes(window.location.pathname)) {
           goToApp("/dashboard");
         }
       } else {
-        console.log("[App] No user found.");
         setUser(null);
+        sessionsRef.current = [];
         setSessions([]);
+        setPlan('free');
+        setPlanExpiresAt(null);
       }
       setBootstrapping(false);
     });
@@ -74,12 +113,9 @@ export default function App() {
 
   // ── Load sessions + plan (localStorage first, then Firestore) ───────────────
   useEffect(() => {
-    if (!user) { setSessions([]); setPlan('free'); return; }
+    if (!user) { sessionsRef.current = []; setSessions([]); setPlan('free'); setPlanExpiresAt(null); return; }
 
-    const cached = localLoad(user.uid);
-    if (cached.length > 0) setSessions(cached);
-
-    db.get(`users/${user.uid}`)
+    loadUserData(user)
       .then(d => {
         // Make sure every account has a profile document so the admin console
         // can list real signups (even before their first paper).
@@ -88,43 +124,14 @@ export default function App() {
             name: user.name,
             email: user.email,
             joinedAt: Date.now(),
-            plan: 'free',
           }).catch(() => {});
         }
-        const remote = d?.sessions || [];
-        if (remote.length > 0) {
-          setSessions(prev => remote.length >= prev.length ? remote : prev);
-          localSave(user.uid, remote.length >= cached.length ? remote : cached);
-        }
-        // Load saved subscription plan and check expiration
-        if (d?.plan && d.plan !== 'free') {
-          const now = Date.now();
-          const pUpdate = d.planUpdatedAt || now;
-          // Calculate a fallback expiration if missing: 30 days for pro, 365 for annual
-          let pExpires = d.planExpiresAt;
-          if (!pExpires) {
-            pExpires = pUpdate + (d.plan === 'annual' ? 365 : 30) * 86400000;
-          }
-
-          if (now > pExpires) {
-            console.log(`[Subscription] Plan ${d.plan} expired. Reverting to free.`);
-            db.update(`users/${user.uid}`, { plan: 'free' });
-            setPlan('free');
-          } else {
-            setPlan(d.plan);
-          }
-        }
-        
         // Track unique referral if they just signed up using a URL
         if (!d?.referredBy) {
           const refCode = sessionStorage.getItem('eamcet_referral_code');
           const myCode = `EAMCET-${user.uid.slice(0, 8).toUpperCase()}`;
-          console.log(`[Referral Process] URL Code: ${refCode} | My Code: ${myCode}`);
-          
           if (refCode) {
-            if (refCode === myCode) {
-              console.log("[Referral Process] Blocked self-referral.");
-            } else {
+            if (refCode !== myCode) {
               Promise.all([
                 db.update(`users/${user.uid}`, { 
                   referredBy: refCode, 
@@ -134,52 +141,47 @@ export default function App() {
                 db.update(`leaderboard/${user.uid}`, {
                   referredBy: refCode
                 })
-              ]).then(() => console.log(`[Referral Process] Successfully linked referrer: ${refCode}`));
+              ]);
             }
             sessionStorage.removeItem('eamcet_referral_code');
           }
         } else {
-          console.log(`[Referral Process] Already referred by: ${d.referredBy}`);
         }
       })
       .catch(() => {/* localStorage already displayed */});
   }, [user]);
 
-  // ── Save plan to Firestore after successful payment ──────────────────────
-  const updatePlan = async (newPlan) => {
-    let expiresAt = null;
-    const now = Date.now();
-    if (newPlan === 'pro') {
-      expiresAt = now + 30 * 24 * 60 * 60 * 1000; // 30 days
-    } else if (newPlan === 'annual') {
-      expiresAt = now + 365 * 24 * 60 * 60 * 1000; // 365 days
-    }
-    
-    setPlan(newPlan);
-    if (user) {
-      try {
-        await db.update(`users/${user.uid}`, { 
-          plan: newPlan, 
-          planUpdatedAt: now,
-          ...(expiresAt && { planExpiresAt: expiresAt })
-        });
-      } catch (e) {
-        console.error('Failed to save plan:', e);
-      }
-    }
+  const refreshEntitlement = async () => {
+    if (!user) return;
+    const profile = await db.get(`users/${user.uid}`);
+    setPlan(getActivePlan(profile));
+    setPlanExpiresAt(getPlanExpiresAt(profile));
   };
+
+  useEffect(() => {
+    if (!planExpiresAt || planExpiresAt <= Date.now() || plan === 'free') return undefined;
+    const timer = window.setTimeout(() => {
+      setPlan('free');
+      setPlanExpiresAt(null);
+    }, planExpiresAt - Date.now() + 1);
+    return () => window.clearTimeout(timer);
+  }, [plan, planExpiresAt]);
 
   // ── Save session after exam ───────────────────────────────────────────────────
   const saveSession = async (rawSession) => {
-    const session = JSON.parse(JSON.stringify(rawSession)); // strips undefined values
-    let updated;
-    setSessions(prev => { updated = [...prev, session]; return updated; });
-    await Promise.resolve();
+    const session = {
+      ...JSON.parse(JSON.stringify(rawSession)),
+      sessionId: rawSession.sessionId || (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`),
+      completedAt: Date.now(),
+    };
+    const updated = mergeSessions(sessionsRef.current, [session]);
+    sessionsRef.current = updated;
+    setSessions(updated);
     localSave(user.uid, updated);
 
     try {
-      await db.set(`users/${user.uid}`, { sessions: updated });
-      await db.set(`leaderboard/${user.uid}`, {
+      await db.update(`users/${user.uid}`, { sessions: updated });
+      await db.update(`leaderboard/${user.uid}`, {
         uid:        user.uid,
         name:       user.name,
         streak:     calcStreak(updated),
@@ -224,21 +226,22 @@ export default function App() {
           goToApp("/login");
         }} 
       />
+      <Suspense fallback={<PageFallback />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<>
           <SEO title="Sign In to Your Account - EAMCET Pro" description="Securely log in to your EAMCET Pro account to access mock tests and analytics." path="/login" />
-          <AuthPage user={user} onLogin={u => { setUser(u); goToApp("/dashboard"); }} defaultMode="login" />
+          <AuthPage user={user} onLogin={u => { setUser(u); if (u.emailVerified) goToApp("/dashboard"); }} defaultMode="login" />
         </>} />
         <Route path="/signup" element={<>
           <SEO title="Create Your Account - EAMCET Pro" description="Join thousands of EAMCET aspirants. Create your free account and start practicing with official mock tests." path="/signup" />
-          <AuthPage user={user} onLogin={u => { setUser(u); goToApp("/dashboard"); }} defaultMode="signup" />
+          <AuthPage user={user} onLogin={u => { setUser(u); if (u.emailVerified) goToApp("/dashboard"); }} defaultMode="signup" />
         </>} />
         <Route path="/verify" element={<>
           <SEO title="Verify Email" description="Confirm your email address to activate your EAMCET Pro account." path="/verify" />
           <VerifyPage onVerified={(u) => { setUser(u); goToApp("/dashboard"); }} />
         </>} />
-        <Route path="/pricing" element={<PricingPage user={user} plan={plan} onUpgrade={updatePlan} />} />
+        <Route path="/pricing" element={<PricingPage user={user} plan={plan} onPaymentConfirmed={refreshEntitlement} />} />
         <Route path="/refer" element={<ReferPage user={user} plan={plan} />} />
         <Route path="/admin" element={<AdminPage />} />
         
@@ -283,7 +286,7 @@ export default function App() {
 
               <Route path="pricing" element={<>
                 <SEO title="Pricing" description="EAMCET Pro plans — Free, Pro at ₹199/month, and Annual." path="/pricing" />
-                <PricingPage user={user} plan={plan} onUpgrade={updatePlan} />
+                <PricingPage user={user} plan={plan} onPaymentConfirmed={refreshEntitlement} />
               </>} />
 
               <Route path="refer" element={<>
@@ -326,6 +329,7 @@ export default function App() {
           </>) : <Navigate to="/dashboard" replace />
         } />
       </Routes>
+      </Suspense>
     </>
   );
 }

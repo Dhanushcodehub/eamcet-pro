@@ -32,6 +32,8 @@ function PapersPage({ sessions, onStart, plan = 'free', onUpgrade }) {
   const solved = new Set(sessions.map(s => s.paperId));
   const visiblePapers = PAPER_SETS.filter((p) => isPaperAvailable(p, overrides));
   const filtered = filter === "All" ? visiblePapers : visiblePapers.filter(p => p.year === filter);
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const monthlyAttempts = sessions.filter(s => String(s.date || '').startsWith(currentMonth)).length;
 
   return (
     <main style={{ color: C.text, fontFamily: "'Plus Jakarta Sans',sans-serif" }}>
@@ -113,7 +115,7 @@ function PapersPage({ sessions, onStart, plan = 'free', onUpgrade }) {
           <div className="free-banner">
             <Lock size={13} color={C.lime} style={{ flexShrink: 0 }} />
             <span className="free-banner-text">
-              Free plan: {FREE_PAPER_LIMIT} papers/month
+              Free plan: {Math.min(monthlyAttempts, FREE_PAPER_LIMIT)}/{FREE_PAPER_LIMIT} papers this month
             </span>
             <button onClick={onUpgrade} className="unlock-btn">
               <Zap size={11} /> Unlock All
@@ -132,12 +134,12 @@ function PapersPage({ sessions, onStart, plan = 'free', onUpgrade }) {
       </div>
 
       <div className="papers-grid">
-        {filtered.map((paper, idx) => {
+        {filtered.map((paper) => {
           const done = solved.has(paper.id);
           const paperSessions = sessions.filter(s => s.paperId === paper.id);
           const best = paperSessions.length ? Math.max(...paperSessions.map(s => Math.round((s.correct / s.total) * 100))) : null;
-          // Gate after FREE_PAPER_LIMIT for free plan users
-          const isLocked = !isPro && idx >= FREE_PAPER_LIMIT;
+          // Free access is a monthly allowance, not a permanent first-three list.
+          const isLocked = !isPro && monthlyAttempts >= FREE_PAPER_LIMIT;
 
           return (
             <div key={paper.id} className={`paper-card ${isLocked ? 'locked' : ''}`} style={{ opacity: isLocked ? 0.85 : 1 }}>

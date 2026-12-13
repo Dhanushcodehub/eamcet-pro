@@ -2,12 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO.jsx';
 import { CheckCircle2, X, Zap, Shield, Gift, ChevronDown, ChevronUp, Tag, Star, Clock, Flame, Crown, PartyPopper } from 'lucide-react';
+import { apiPost } from '../lib/api.js';
 
 // ─── Razorpay Config ────────────────────────────────────────────────────────
-// Key ID is safe to use on the frontend (public).
-// Key Secret (0AeXhZ0QjKM93DD5qX8eA1oo) must ONLY be used server-side for
-// order creation & payment verification — never expose it in frontend code.
-const RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_live_SfLMuOtI3TqLxi';
+// The server returns the public Razorpay key together with a server-created
+// order. No payment amount or entitlement is trusted from this component.
 
 const VALID_COUPONS = {
   'EAMCET30': { discount: 30, label: '30% off', type: 'percent' },
@@ -118,7 +117,7 @@ const FAQS = [
   },
 ];
 
-export default function PricingPage({ user, plan, onUpgrade }) {
+export default function PricingPage({ user, plan, onPaymentConfirmed }) {
   const navigate = useNavigate();
   const [billing, setBilling] = useState('monthly');
   const [couponInput, setCouponInput] = useState('');
@@ -172,84 +171,61 @@ export default function PricingPage({ user, plan, onUpgrade }) {
     return basePrice;
   };
 
-  const initiatePayment = (planId) => {
+  const initiatePayment = async (planId) => {
     if (!user) { navigate('/login'); return; }
-
-    if (!rzpReady || !window.Razorpay) {
-      alert('Payment gateway is still loading. Please wait a moment and try again.');
-      return;
-    }
 
     const targetPlan = PLANS.find(p => p.ctaAction === planId);
     if (!targetPlan) return;
 
-    const isAnnual = planId === 'pay_annual';
+    const selectedPlan = planId === 'pay_annual' ? 'annual' : 'pro';
     const planLabel = targetPlan.name;
-    const baseAmount = isAnnual ? targetPlan.annualPrice : targetPlan.price;
-    const finalAmount = getDiscountedPrice(baseAmount);
-    const amountPaise = finalAmount * 100; // Razorpay expects paise
-
-    // If AKSHARA100 coupon makes it free, directly upgrade without payment
-    if (finalAmount === 0 && appliedCoupon?.code === 'AKSHARA100') {
-      const newPlan = isAnnual ? 'annual' : 'pro';
-      if (onUpgrade) onUpgrade(newPlan);
-      setPaymentSuccess({
-        paymentId: 'FREE-AKSHARA100',
-        plan: planLabel,
-        amount: 0,
-      });
-      return;
-    }
-
     setPayLoading(planId);
-
-    const options = {
-      key: RAZORPAY_KEY_ID,
-      amount: amountPaise,
-      currency: 'INR',
-      name: 'EAMCET Pro',
-      description: `${planLabel} Subscription${appliedCoupon ? ` (${appliedCoupon.code})` : ''}`,
-      // image: 'https://your-logo-url.png', // optional branding logo
-      prefill: {
-        name: user?.name || '',
-        email: user?.email || '',
-        contact: '', // add phone if available
-      },
-      notes: {
-        plan: isAnnual ? 'annual' : 'monthly',
-        coupon: appliedCoupon?.code || 'NONE',
-        user_id: user?.uid || '',
-        user_email: user?.email || '',
-      },
-      theme: {
-        color: '#2563eb',
-        hide_topbar: false,
-      },
-      // ─── Success Handler ───────────────────────────────────────────────────
-      // NOTE: In production, send razorpay_payment_id + razorpay_order_id +
-      // razorpay_signature to your backend and verify with Key Secret before
-      // granting Pro access. NEVER do this verification on the frontend.
-      handler: (response) => {
-        setPayLoading(null);
-        const newPlan = isAnnual ? 'annual' : 'pro';
-        // Persist plan to Firestore via App.jsx
-        if (onUpgrade) onUpgrade(newPlan);
-        setPaymentSuccess({
-          paymentId: response.razorpay_payment_id,
-          plan: planLabel,
-          amount: finalAmount,
-        });
-      },
-      // ─── Modal dismissed without payment ──────────────────────────────────
-      modal: {
-        ondismiss: () => {
-          setPayLoading(null);
-        },
-        animation: true,
-      },
-    };
-
     try {
+      const order = await apiPost('/api/payments/create-order', {
+        plan: selectedPlan,
+        coupon: appliedCoupon?.code || null,
+      });
+
+      if (order.free) {
+        await onPaymentConfirmed?.();
+        setPayLoading(null);
+        setPaymentSuccess({ paymentId: order.paymentId, plan: planLabel, amount: 0 });
+        return;
+      }
+
+      if (!rzpReady || !window.Razorpay) {
+        throw new Error('Payment gateway is still loading. Please wait a moment and try again.');
+      }
+
+      const options = {
+        key: order.keyId,
+        order_id: order.orderId,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'EAMCET Pro',
+        description: `${planLabel} Subscription${appliedCoupon ? ` (${appliedCoupon.code})` : ''}`,
+        image: `${window.location.origin}/logo.png`,
+        prefill: { name: user?.name || '', email: user?.email || '' },
+        theme: { color: '#2563eb', hide_topbar: false },
+        handler: async (response) => {
+          try {
+            const verified = await apiPost('/api/payments/verify', response);
+            await onPaymentConfirmed?.(verified.entitlement);
+            setPaymentSuccess({
+              paymentId: response.razorpay_payment_id,
+              plan: planLabel,
+              amount: order.amount / 100,
+            });
+          } catch (error) {
+            console.error('Payment verification failed:', error);
+            alert(`Payment received, but verification is still pending. Please do not pay again. ${error.message}`);
+          } finally {
+            setPayLoading(null);
+          }
+        },
+        modal: { ondismiss: () => setPayLoading(null), animation: true },
+      };
+
       const rzp = new window.Razorpay(options);
       // Listen for payment failure events
       rzp.on('payment.failed', (response) => {
@@ -262,7 +238,7 @@ export default function PricingPage({ user, plan, onUpgrade }) {
     } catch (e) {
       setPayLoading(null);
       console.error('Razorpay init error:', e);
-      alert('Could not open payment gateway. Please refresh and try again.');
+      alert(e.message || 'Could not open payment gateway. Please refresh and try again.');
     }
   };
 

@@ -6,7 +6,7 @@ import App from './App.jsx'
 
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { getAuth, getRedirectResult } from "firebase/auth";
+import { getAuth } from "firebase/auth";
 
 import { Analytics } from "@vercel/analytics/react"
 
@@ -21,19 +21,22 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
-// Initialize Firebase (only when configured, otherwise the app runs on mock data)
-if (firebaseConfig.apiKey) {
+// Firebase is required for production auth and persistence. Keep the app
+// renderable in an unconfigured local checkout without pretending mock auth
+// is production data.
+const requiredFirebaseKeys = ["apiKey", "authDomain", "projectId", "storageBucket", "messagingSenderId", "appId"];
+const hasFirebaseConfig = requiredFirebaseKeys.every((key) => Boolean(firebaseConfig[key]));
+if (hasFirebaseConfig) {
   try {
     const app = initializeApp(firebaseConfig);
     window._firebaseDb = getFirestore(app);
     window._firebaseAuth = getAuth(app);
   } catch (err) {
-    console.warn("[Firebase] Init failed, falling back to mock data:", err?.message || err);
+    console.warn("[Firebase] Init failed:", err?.message || err);
     window._firebaseDb = null;
     window._firebaseAuth = null;
   }
 } else {
-  console.warn("[Firebase] No VITE_FIREBASE_API_KEY set — running with mock data.");
   window._firebaseDb = null;
   window._firebaseAuth = null;
 }

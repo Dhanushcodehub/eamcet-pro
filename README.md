@@ -73,6 +73,15 @@
    VITE_FIREBASE_APP_ID=your_app_id
    ```
 
+   For production payments, configure these server-only variables in Vercel. Do not prefix them with `VITE_`:
+
+   ```env
+   RAZORPAY_KEY_ID=your_razorpay_key_id
+   RAZORPAY_KEY_SECRET=your_razorpay_key_secret
+   RAZORPAY_WEBHOOK_SECRET=your_razorpay_webhook_secret
+   FIREBASE_SERVICE_ACCOUNT_JSON={...service-account-json...}
+   ```
+
 4. **Start the development server**
 
    ```bash
@@ -91,8 +100,25 @@ If you're setting up Firebase for the first time, refer to the detailed [FIREBAS
 
 1. Go to the [Firebase Console](https://console.firebase.google.com/) and create a new project.
 2. Enable **Authentication** → turn on **Email/Password** and **Google** sign-in providers.
-3. Create a **Firestore Database** (start in test mode for development).
+3. Create a **Firestore Database** (test mode is acceptable only during local setup; deploy the included rules before production).
 4. Register a Web App and copy the `firebaseConfig` object into your `.env` file.
+5. Deploy [`firestore.rules`](./firestore.rules). Browser clients can write attempts and referral metadata only; paid-plan fields are server-only.
+
+### Admin console
+
+The `/admin` console is protected by a Firebase custom claim and by the deployed Firestore rules. There is no browser access code or client-side admin email allowlist. To grant access to a Firebase Auth user, set `FIREBASE_SERVICE_ACCOUNT_JSON` in a trusted local shell and run:
+
+```bash
+ADMIN_UID=the-firebase-user-uid npm run admin:claim -- the-firebase-user-uid grant
+```
+
+To revoke access, use `revoke` instead of `grant`. The command revokes refresh tokens, so the administrator must sign in again. Deploy `firestore.rules` after enabling the claim. Do not put the service account JSON or any admin secret in a `VITE_` variable.
+
+### Production payments
+
+Payment orders are created by `/api/payments/create-order` and plans are granted only after `/api/payments/verify` validates the Razorpay signature, order ownership, amount, currency, and captured status. The `/api/payments/webhook` endpoint provides a fallback for captured payments when a browser callback is interrupted; configure it in Razorpay with the same `RAZORPAY_WEBHOOK_SECRET`. Keep all Razorpay secrets and Firebase service-account JSON in Vercel server environment variables only. Never expose them in a `VITE_` variable or commit them to the repository.
+
+If a Razorpay secret was ever pasted into source code, logs, or a client-exposed environment file, rotate it in the Razorpay dashboard before deploying.
 
 ---
 
