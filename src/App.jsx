@@ -73,8 +73,10 @@ export default function App() {
     if (!window._firebaseAuth) {
       setBootstrapping(false);
       if (isAppHost() && window.location.pathname !== "/bridge") {
-        const path = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-        goToMarketing(path);
+        // Never expose a protected app route to the guest shell. Sending the
+        // same path to the marketing domain would render /dashboard there and
+        // open the guest sign-in modal over the app UI.
+        goToMarketing("/login");
       }
       return undefined;
     }
@@ -115,8 +117,9 @@ export default function App() {
         setPlan('free');
         setPlanExpiresAt(null);
         if (isAppHost() && window.location.pathname !== "/bridge") {
-          const path = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-          goToMarketing(path);
+          // A signed-out user must leave the app host entirely. Do not carry
+          // protected paths such as /dashboard to the public SPA.
+          goToMarketing("/login");
         }
       }
       setBootstrapping(false);
