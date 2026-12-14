@@ -5,7 +5,9 @@ export async function apiPost(path, payload) {
   const currentUser = auth?.currentUser;
   if (!currentUser) throw new Error("Please sign in before continuing.");
 
-  const token = await getIdToken(currentUser);
+  // Refresh the token so email_verified and newly issued custom claims are
+  // reflected immediately after the user completes verification.
+  const token = await getIdToken(currentUser, true);
   const response = await fetch(path, {
     method: "POST",
     headers: {
@@ -14,7 +16,9 @@ export async function apiPost(path, payload) {
     },
     body: JSON.stringify(payload),
   });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "The request could not be completed.");
+  const raw = await response.text();
+  let data = {};
+  try { data = raw ? JSON.parse(raw) : {}; } catch (_) {}
+  if (!response.ok) throw new Error(data.error || raw || "The request could not be completed.");
   return data;
 }

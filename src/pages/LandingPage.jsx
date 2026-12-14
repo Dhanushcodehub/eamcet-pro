@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import SEO from '../components/SEO.jsx';
 import LeadForm from '../components/LeadForm.jsx';
-import { appUrl } from '../lib/utils.js';
+import { marketingUrl } from '../lib/utils.js';
 import {
   ArrowRight, CheckCircle2, BarChart3, Target,
   BookOpen, Trophy, Zap, BrainCircuit,
@@ -22,7 +22,7 @@ function ExamCountdown() {
         <Clock size={16} color='#92400e' />
         <span style={{ fontWeight: 700, color: '#92400e', fontSize: 14 }}>TS EAMCET 2025 in approximately <span style={{ fontSize: 18, color: '#b45309' }}>{days}</span> days!</span>
         <span style={{ color: '#92400e', fontSize: 13 }}>—</span>
-        <a href={appUrl('/login')} style={{ fontWeight: 700, color: '#1d4ed8', fontSize: 13, textDecoration: 'underline' }}>Start your Pro trial now →</a>
+        <a href={marketingUrl('/login')} style={{ fontWeight: 700, color: '#1d4ed8', fontSize: 13, textDecoration: 'underline' }}>Start your Pro trial now →</a>
       </div>
     </div>
   );
@@ -268,8 +268,8 @@ export default function LandingPage() {
             <a href="#pricing" className="nav-link">Pricing</a>
             <a href="/predictor" className="nav-link">Rank Predictor</a>
             <Link to="/refer" className="nav-link" style={{ color: '#f59e0b', fontWeight: 700 }}>🎁 Refer & Earn</Link>
-            <a href={appUrl('/login')} className="btn btn-outline" style={{ marginLeft: 16, padding: '8px 20px', textDecoration: 'none', display: 'inline-block' }}>Sign In</a>
-            <a href={appUrl('/signup')} className="btn btn-primary" style={{ padding: '8px 20px', textDecoration: 'none', display: 'inline-block' }}>Start Free Trial</a>
+            <a href={marketingUrl('/login')} className="btn btn-outline" style={{ marginLeft: 16, padding: '8px 20px', textDecoration: 'none', display: 'inline-block' }}>Sign In</a>
+            <a href={marketingUrl('/signup')} className="btn btn-primary" style={{ padding: '8px 20px', textDecoration: 'none', display: 'inline-block' }}>Start Free Trial</a>
           </div>
 
           <button className="mobile-menu-btn" style={{ background: 'none', border: 'none', color: '#0f172a', cursor: 'pointer' }} onClick={() => setMobileMenuOpen(true)}>
@@ -300,8 +300,8 @@ export default function LandingPage() {
               <a href="#predictor" onClick={() => setMobileMenuOpen(false)} style={{ color: '#0f172a', textDecoration: 'none' }}>Rank Predictor</a>
             </div>
             <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <a href={appUrl('/login')} className="btn btn-outline" style={{ width: '100%', textDecoration: 'none', textAlign: 'center' }} onClick={() => setMobileMenuOpen(false)}>Sign In</a>
-              <a href={appUrl('/signup')} className="btn btn-primary" style={{ width: '100%', textDecoration: 'none', textAlign: 'center' }} onClick={() => setMobileMenuOpen(false)}>Get Started</a>
+              <a href={marketingUrl('/login')} className="btn btn-outline" style={{ width: '100%', textDecoration: 'none', textAlign: 'center' }} onClick={() => setMobileMenuOpen(false)}>Sign In</a>
+              <a href={marketingUrl('/signup')} className="btn btn-primary" style={{ width: '100%', textDecoration: 'none', textAlign: 'center' }} onClick={() => setMobileMenuOpen(false)}>Get Started</a>
             </div>
           </motion.div>
         )}
@@ -327,7 +327,7 @@ export default function LandingPage() {
               Practice PYQs, take real-time mock tests, analyze performance, and predict your rank & college — all in one modern platform.
             </motion.p>
             <motion.div variants={fadeInUp} className="hero-buttons">
-              <a href={appUrl('/signup')} className="btn btn-primary" style={{ padding: '16px 32px', fontSize: 16, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <a href={marketingUrl('/signup')} className="btn btn-primary" style={{ padding: '16px 32px', fontSize: 16, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 Start Free Mock Test <ArrowRight size={18} />
               </a>
               <a href="#features" style={{ textDecoration: 'none' }}>
@@ -633,7 +633,7 @@ export default function LandingPage() {
               <div style={{ fontSize: 48, fontWeight: 800, color: '#0f172a' }}>₹0</div>
               <div style={{ fontSize: 14, color: '#64748b', marginTop: 4 }}>3 papers/month · Basic features</div>
             </div>
-            <a href={appUrl('/login')} style={{ display: 'block', textAlign: 'center', padding: '13px 20px', border: '1.5px solid #e2e8f0', borderRadius: 12, color: '#475569', fontWeight: 700, fontSize: 14, textDecoration: 'none', fontFamily: 'Plus Jakarta Sans,sans-serif' }}>Get Started Free</a>
+            <a href={marketingUrl('/login')} style={{ display: 'block', textAlign: 'center', padding: '13px 20px', border: '1.5px solid #e2e8f0', borderRadius: 12, color: '#475569', fontWeight: 700, fontSize: 14, textDecoration: 'none', fontFamily: 'Plus Jakarta Sans,sans-serif' }}>Get Started Free</a>
             {['3 Papers / month', 'Basic stats', 'Syllabus viewer'].map((f,i) => <div key={i} style={{ display:'flex', alignItems:'center', gap:10, fontSize:14, color:'#0f172a' }}><CheckCircle2 size={16} color="#94a3b8" />{f}</div>)}
           </motion.div>
 
@@ -695,7 +695,7 @@ export default function LandingPage() {
         <div className="cta-content">
           <h2 style={{ fontSize: 'clamp(36px, 5vw, 48px)' }}>Ready to crack EAMCET?</h2>
           <p>Join over 10,000+ students predicting their success and mastering the exam.</p>
-          <a href={appUrl('/signup')} className="btn" style={{ background: 'white', color: '#2563eb', padding: '16px 36px', fontSize: 18, textDecoration: 'none', display: 'inline-block' }}>
+          <a href={marketingUrl('/signup')} className="btn" style={{ background: 'white', color: '#2563eb', padding: '16px 36px', fontSize: 18, textDecoration: 'none', display: 'inline-block' }}>
             Start Free Practice
           </a>
         </div>

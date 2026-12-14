@@ -4,6 +4,7 @@ import { applyActionCode } from "firebase/auth";
 import { CheckCircle2, XCircle, Loader2, ArrowRight } from "lucide-react";
 import GlobalStyles from "../components/GlobalStyles";
 import { goToApp } from "../lib/utils.js";
+import { handoffToApp } from "../lib/authBridge.js";
 
 export default function VerifyPage({ onVerified }) {
   const [params] = useSearchParams();
@@ -35,7 +36,8 @@ export default function VerifyPage({ onVerified }) {
         const currentUser = window._firebaseAuth.currentUser;
         if (currentUser) {
           await currentUser.reload();
-          if (onVerified) {
+          const handedOff = await handoffToApp();
+          if (!handedOff && onVerified) {
             onVerified({
               uid: currentUser.uid,
               name: currentUser.displayName || currentUser.email?.split("@")[0] || "User",
@@ -63,7 +65,7 @@ export default function VerifyPage({ onVerified }) {
       }, 1000);
       return () => clearInterval(timer);
     } else if (status === "success" && countdown === 0) {
-      goToApp("/dashboard");
+      if (window.location.hostname.startsWith("app.") || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") goToApp("/dashboard");
     }
   }, [status, countdown]);
 

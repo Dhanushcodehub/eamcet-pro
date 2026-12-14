@@ -11,6 +11,7 @@ import {
 import GlobalStyles from "../components/GlobalStyles";
 import NotificationBar from "../components/NotificationBar";
 import Field from "../components/Field";
+import { handoffToApp } from "../lib/authBridge.js";
 
 function AuthPage({ user, onLogin, defaultMode = "login" }) {
   const [mode, setMode] = useState(defaultMode); // "login" | "signup"
@@ -21,6 +22,11 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
   const [notice, setNotice] = useState("");
+
+  const completeAuthentication = async (payload) => {
+    const handedOff = await handoffToApp();
+    if (!handedOff) onLogin(payload);
+  };
 
   // Referral tracking
   useEffect(() => {
@@ -60,7 +66,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
           setLoading(false);
           return;
         }
-        onLogin({
+        await completeAuthentication({
           uid: cred.user.uid,
           name: cred.user.displayName || email.split("@")[0],
           email: cred.user.email,
@@ -108,10 +114,11 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
         provider.setCustomParameters({ prompt: 'select_account' });
         try {
           const cred = await signInWithPopup(window._firebaseAuth, provider);
-          onLogin({
+          await completeAuthentication({
             uid: cred.user.uid,
             name: cred.user.displayName || cred.user.email?.split("@")[0] || "User",
             email: cred.user.email,
+            emailVerified: true,
           });
         } catch (popupErr) {
           if (popupErr.code === "auth/popup-blocked" || popupErr.code === "auth/popup-closed-by-user") {

@@ -127,6 +127,7 @@ export default function PricingPage({ user, plan, onPaymentConfirmed }) {
   const [showOffers, setShowOffers] = useState(false);
   const [payLoading, setPayLoading] = useState(null);
   const [paymentSuccess, setPaymentSuccess] = useState(null); // { paymentId, plan }
+  const [paymentError, setPaymentError] = useState("");
   const [rzpReady, setRzpReady] = useState(false);
 
   // Load Razorpay checkout script dynamically
@@ -136,7 +137,10 @@ export default function PricingPage({ user, plan, onPaymentConfirmed }) {
     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
     script.async = true;
     script.onload = () => setRzpReady(true);
-    script.onerror = () => console.error('Razorpay SDK failed to load.');
+    script.onerror = () => {
+      console.error('Razorpay SDK failed to load.');
+      setPaymentError('Payment gateway could not load. Please disable blocking extensions or try again.');
+    };
     document.body.appendChild(script);
     return () => { try { document.body.removeChild(script); } catch (e) {} };
   }, []);
@@ -180,7 +184,16 @@ export default function PricingPage({ user, plan, onPaymentConfirmed }) {
     const selectedPlan = planId === 'pay_annual' ? 'annual' : 'pro';
     const planLabel = targetPlan.name;
     setPayLoading(planId);
+    setPaymentError('');
     try {
+      // Do not create a server order until the checkout SDK is available. This
+      // avoids orphaned Razorpay orders when a browser extension or network
+      // policy blocks checkout.js.
+      const displayedBasePrice = selectedPlan === 'annual' ? targetPlan.annualPrice : targetPlan.price;
+      const isFreeCoupon = getDiscountedPrice(displayedBasePrice) === 0;
+      if (!isFreeCoupon && (!rzpReady || !window.Razorpay)) {
+        throw new Error('Payment gateway is still loading. Please wait a moment and try again.');
+      }
       const order = await apiPost('/api/payments/create-order', {
         plan: selectedPlan,
         coupon: appliedCoupon?.code || null,
@@ -191,10 +204,6 @@ export default function PricingPage({ user, plan, onPaymentConfirmed }) {
         setPayLoading(null);
         setPaymentSuccess({ paymentId: order.paymentId, plan: planLabel, amount: 0 });
         return;
-      }
-
-      if (!rzpReady || !window.Razorpay) {
-        throw new Error('Payment gateway is still loading. Please wait a moment and try again.');
       }
 
       const options = {
@@ -218,7 +227,7 @@ export default function PricingPage({ user, plan, onPaymentConfirmed }) {
             });
           } catch (error) {
             console.error('Payment verification failed:', error);
-            alert(`Payment received, but verification is still pending. Please do not pay again. ${error.message}`);
+            setPaymentError(`Payment received, but verification is still pending. Please do not pay again. ${error.message}`);
           } finally {
             setPayLoading(null);
           }
@@ -232,13 +241,13 @@ export default function PricingPage({ user, plan, onPaymentConfirmed }) {
         setPayLoading(null);
         const err = response.error;
         console.error('Razorpay payment failed:', err);
-        alert(`❌ Payment Failed\n\nReason: ${err.description}\nCode: ${err.code}\n\nPlease try again or use a different payment method.`);
+        setPaymentError(`Payment failed${err?.description ? `: ${err.description}` : '. Please try again or use a different payment method.'}`);
       });
       rzp.open();
     } catch (e) {
       setPayLoading(null);
       console.error('Razorpay init error:', e);
-      alert(e.message || 'Could not open payment gateway. Please refresh and try again.');
+      setPaymentError(e.message || 'Could not open payment gateway. Please refresh and try again.');
     }
   };
 
@@ -356,6 +365,8 @@ export default function PricingPage({ user, plan, onPaymentConfirmed }) {
     .faq-item.open { border-color: #2563eb; box-shadow: 0 4px 14px rgba(37,99,235,0.08); }
     .faq-q { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; cursor: pointer; font-weight: 600; font-size: 16px; gap: 16px; }
     .faq-a { padding: 0 24px 20px; color: #475569; font-size: 15px; line-height: 1.7; }
+
+    .payment-error { max-width: 760px; margin: 22px auto 0; padding: 13px 16px; border: 1px solid #fecaca; border-radius: 12px; background: #fff1f2; color: #b91c1c; font-size: 13px; line-height: 1.5; display: flex; align-items: flex-start; gap: 10px; }
     
 
 
@@ -373,6 +384,14 @@ export default function PricingPage({ user, plan, onPaymentConfirmed }) {
         path="/pricing" 
       />
       <style dangerouslySetInnerHTML={{ __html: styles }} />
+
+      {paymentError && (
+        <div className="payment-error" role="alert">
+          <Shield size={17} style={{ flexShrink: 0, marginTop: 1 }} />
+          <span>{paymentError}</span>
+          <button onClick={() => setPaymentError('')} aria-label="Dismiss payment error" style={{ marginLeft: 'auto', border: 0, background: 'transparent', color: 'inherit', cursor: 'pointer', fontSize: 18, lineHeight: 1 }}>×</button>
+        </div>
+      )}
 
       {/* Hero */}
       <section className="pricing-hero">

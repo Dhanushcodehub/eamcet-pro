@@ -1,4 +1,11 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/**/*.js": {
+      "runtime": "nodejs24.x",
+      "maxDuration": 30
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",

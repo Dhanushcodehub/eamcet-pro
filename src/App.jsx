@@ -4,7 +4,8 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 
 // ── Lib ─────────────────────────────────────────────────────────────────────────
 import { db } from "./lib/firebase.js";
-import { getTodayStr, calcStreak, calcAccuracy, localSave, localLoad, mergeSessions, sessionKey, getActivePlan, getPlanExpiresAt, goToApp, goToMarketing } from "./lib/utils.js";
+import { getTodayStr, calcStreak, calcAccuracy, localSave, localLoad, mergeSessions, sessionKey, getActivePlan, getPlanExpiresAt, goToApp, goToMarketing, isAppHost } from "./lib/utils.js";
+import { handoffToApp } from "./lib/authBridge.js";
 
 // ── Components ───────────────────────────────────────────────────────────────────
 import Shell from "./components/Shell.jsx";
@@ -28,6 +29,7 @@ const ReferPage = lazy(() => import("./pages/ReferPage.jsx"));
 const VerifyPage = lazy(() => import("./pages/VerifyPage.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
+const AuthBridgePage = lazy(() => import("./pages/AuthBridgePage.jsx"));
 
 function PageFallback() {
   return <div style={{ minHeight: "50vh", display: "grid", placeItems: "center", color: "#64748b", fontSize: 13 }}>Loading…</div>;
@@ -70,6 +72,10 @@ export default function App() {
   useEffect(() => {
     if (!window._firebaseAuth) {
       setBootstrapping(false);
+      if (isAppHost() && window.location.pathname !== "/bridge") {
+        const path = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        goToMarketing(path);
+      }
       return undefined;
     }
     const unsubscribe = onAuthStateChanged(window._firebaseAuth, async (firebaseUser) => {
@@ -96,8 +102,11 @@ export default function App() {
           emailVerified,
         });
 
-        if (emailVerified && ["/", "/login", "/signup"].includes(window.location.pathname)) {
+        if (emailVerified && isAppHost() && ["/", "/login", "/signup"].includes(window.location.pathname)) {
           goToApp("/dashboard");
+        }
+        if (emailVerified && !isAppHost() && ["/pricing", "/refer", "/dashboard", "/papers", "/progress", "/flashcards", "/leaderboard", "/syllabus", "/predictor", "/admin"].includes(window.location.pathname)) {
+          handoffToApp().catch((error) => console.error("[Auth bridge] Could not open app:", error));
         }
       } else {
         setUser(null);
@@ -105,6 +114,10 @@ export default function App() {
         setSessions([]);
         setPlan('free');
         setPlanExpiresAt(null);
+        if (isAppHost() && window.location.pathname !== "/bridge") {
+          const path = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+          goToMarketing(path);
+        }
       }
       setBootstrapping(false);
     });
@@ -241,6 +254,7 @@ export default function App() {
           <SEO title="Verify Email" description="Confirm your email address to activate your EAMCET Pro account." path="/verify" />
           <VerifyPage onVerified={(u) => { setUser(u); goToApp("/dashboard"); }} />
         </>} />
+        <Route path="/bridge" element={<AuthBridgePage />} />
         <Route path="/pricing" element={<PricingPage user={user} plan={plan} onPaymentConfirmed={refreshEntitlement} />} />
         <Route path="/refer" element={<ReferPage user={user} plan={plan} />} />
         <Route path="/admin" element={<AdminPage />} />

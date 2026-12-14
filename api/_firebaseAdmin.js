@@ -54,6 +54,12 @@ export function onlyPost(req, res) {
   return true;
 }
 
+export function badRequest(message) {
+  const error = new Error(message);
+  error.statusCode = 400;
+  return error;
+}
+
 export function entitlementForPlan(plan, current = {}) {
   const now = Date.now();
   const duration = plan === "annual" ? 365 : 30;
