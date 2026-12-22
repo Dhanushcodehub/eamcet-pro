@@ -6,6 +6,7 @@ import {
   ArrowLeft, ChevronRight, Layout, Info
 } from "lucide-react";
 import { predictRank, CATEGORIES, CATEGORY_MULTIPLIERS, COLLEGES, CATEGORY_TO_KEY } from "../data/predictorData.js";
+import { MascotSticker } from "../components/MascotSticker.jsx";
 
 const C = {
   bg: "#0f0f0f",
@@ -146,6 +147,9 @@ function AnalysisPage({ data, plan = 'free', onUpgrade, onBack }) {
         style={{ padding: "32px", marginBottom: 24, position: "relative", overflow: "hidden" }}>
         
         <div style={{ position: "absolute", top: -50, right: -50, width: 200, height: 200, background: "rgba(200,247,81,0.06)", borderRadius: "50%", filter: "blur(40px)" }} />
+        <div style={{ position: "absolute", right: 18, bottom: 14, pointerEvents: "none", zIndex: 0 }}>
+          <MascotSticker name="results" size={120} alt="Eamy holding report card" />
+        </div>
         
         <div className="score-overview-flex" style={{ display: "flex", alignItems: "center", gap: 40, flexWrap: "wrap" }}>
           {/* Enhanced Score Ring */}

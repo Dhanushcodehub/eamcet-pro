@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { FileText, Timer, BookOpen, Lock, Zap, ArrowRight } from "lucide-react";
 import { PAPER_SETS } from "../data/index.js";
 import { isPaperAvailable, cachedPaperOverrides, fetchPaperOverrides } from "../lib/adminStore.js";
+import { cachedCustomPapers, fetchCustomPapers, mergePapers } from "../lib/papersStore.js";
 import { MascotSticker } from "../components/MascotSticker.jsx";
 
 const FREE_PAPER_LIMIT = 3;
@@ -19,19 +20,26 @@ const C = {
 function PapersPage({ sessions, onStart, plan = 'free', onUpgrade }) {
   const [filter, setFilter] = useState("All");
   const [overrides, setOverrides] = useState(cachedPaperOverrides);
+  const [customPapers, setCustomPapers] = useState(cachedCustomPapers);
 
-  // Refresh the admin's live/hidden paper settings from the database.
+  // Refresh the admin's live/hidden paper settings & custom PYQ papers from the database.
   useEffect(() => {
     let alive = true;
-    fetchPaperOverrides()
-      .then((o) => { if (alive) setOverrides(o || {}); })
+    Promise.all([fetchPaperOverrides(), fetchCustomPapers()])
+      .then(([o, c]) => {
+        if (!alive) return;
+        setOverrides(o || {});
+        setCustomPapers(Array.isArray(c) ? c : []);
+      })
       .catch(() => {});
     return () => { alive = false; };
   }, []);
   const isPro = plan === 'pro' || plan === 'annual';
-  const years = ["All", "2026", "2025", "2024", "2023", "2022", "2021", "2020"];
+  const allPapers = mergePapers(PAPER_SETS, customPapers);
+  const dynamicYears = [...new Set(allPapers.map((p) => String(p.year)))].sort((a, b) => Number(b) - Number(a));
+  const years = ["All", ...dynamicYears];
   const solved = new Set(sessions.map(s => s.paperId));
-  const visiblePapers = PAPER_SETS.filter((p) => isPaperAvailable(p, overrides));
+  const visiblePapers = allPapers.filter((p) => isPaperAvailable(p, overrides));
   const filtered = filter === "All" ? visiblePapers : visiblePapers.filter(p => p.year === filter);
   const currentMonth = new Date().toISOString().slice(0, 7);
   const monthlyAttempts = sessions.filter(s => String(s.date || '').startsWith(currentMonth)).length;
@@ -107,9 +115,9 @@ function PapersPage({ sessions, onStart, plan = 'free', onUpgrade }) {
       `}</style>
 
       {/* Header */}
-      <div className="eamy-hover-parent" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <MascotSticker name="papers" size={82} float alt="Eamy checking off exam papers" />
+      <div style={{ position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, marginBottom: 20, paddingRight: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, position: 'relative', zIndex: 1 }}>
+          <MascotSticker name="hero" size={72} alt="Eamy holding question paper" />
           <div>
             <h1 style={{ margin: "0 0 5px", color: C.text, fontSize: 23, fontWeight: 800, letterSpacing: -0.7 }}>Previous Year Papers</h1>
             <p style={{ margin: 0, color: C.muted, fontSize: 12.5 }}>Practice official TG EAMCET papers from past years</p>

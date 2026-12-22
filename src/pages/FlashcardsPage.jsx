@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { FLASHCARDS } from "../data/flashcards.js";
+import { cachedCustomFlashcards, fetchCustomFlashcards, mergeFlashcards } from "../lib/siteStore.js";
 import { MascotSticker } from "../components/MascotSticker.jsx";
 import {
   Atom, FlaskConical, Compass, ChevronLeft, ChevronRight,
@@ -32,8 +33,18 @@ function FlashcardsPage({ plan = 'free', onUpgrade }) {
   const [flipped, setFlipped]         = useState(false);
   const [known, setKnown]             = useState({});
   const [showGate, setShowGate]       = useState(false);
+  const [customDecks, setCustomDecks] = useState(cachedCustomFlashcards);
 
-  const chapters = FLASHCARDS[subject];
+  useEffect(() => {
+    let alive = true;
+    fetchCustomFlashcards()
+      .then((decks) => { if (alive && decks) setCustomDecks(decks); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  const allFlashcards = mergeFlashcards(FLASHCARDS, customDecks);
+  const chapters = allFlashcards[subject] || [];
   const chapter  = chapters[chapterIdx];
   const cards    = chapter?.cards || [];
   const card     = cards[cardIdx];
@@ -70,7 +81,7 @@ function FlashcardsPage({ plan = 'free', onUpgrade }) {
   };
 
   const handleChapterSelect = (i) => {
-    const half = Math.ceil(FLASHCARDS[subject].length / 2);
+    const half = Math.ceil((allFlashcards[subject] || []).length / 2);
     if (!isPro && i >= half) {
       setShowGate(true);
       return;
@@ -319,7 +330,7 @@ function FlashcardsPage({ plan = 'free', onUpgrade }) {
                   onClick={() => { setShowGate(false); if (onUpgrade) onUpgrade(); }}
                   style={{ width: '100%', padding: '13px 20px', background: C.lime, color: '#0b0b0b', border: 'none', borderRadius: 12, fontFamily: 'Plus Jakarta Sans,sans-serif', fontSize: 13.5, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, transition: 'all 0.2s' }}
                 >
-                  <Zap size={15} /> Upgrade to Pro — ₹199/month
+                  <Zap size={15} /> Upgrade to Pro — ₹99/month
                 </button>
                 <button
                   onClick={() => setShowGate(false)}
@@ -336,8 +347,8 @@ function FlashcardsPage({ plan = 'free', onUpgrade }) {
       {view === "selection" ? (
         <div className="fc-fade" style={{ width: "100%", maxWidth: 1100, margin: "0 auto", paddingBottom: 40 }}>
           {/* Header */}
-          <div className="eamy-hover-parent" style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 22, flexWrap: "wrap" }}>
-            <MascotSticker name="flashcards" size={88} float alt="Eamy juggling flashcards" />
+          <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 22, flexWrap: "wrap" }}>
+            <MascotSticker name="doubts" size={72} alt="Eamy raising hand for doubts and recall" />
             <div style={{ minWidth: 0, flex: 1 }}>
               <h1 style={{ margin: 0, color: C.text, fontSize: 23, fontWeight: 800, letterSpacing: -0.7 }}>
                 Flashcards

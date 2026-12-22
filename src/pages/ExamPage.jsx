@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { PenTool, Timer, Flag, Check, X, SkipForward, Zap, FileText } from "lucide-react";
 import { QUESTION_BANK } from "../data/index.js";
+import { fetchPaperQuestions } from "../lib/papersStore.js";
 
 const C = {
   bg: "#0f0f0f",
@@ -18,29 +19,8 @@ const C = {
 };
 
 function ExamPage({ paper, onSubmit, onExit }) {
-  const allQs = paper.subjects.flatMap(subj =>
-    (QUESTION_BANK[paper.id]?.[subj] || []).map(q => ({ ...q, subject: subj }))
-  );
-
-  // Guard: no questions yet
-  if (allQs.length === 0) {
-    return (
-      <main style={{ minHeight: "100vh", background: C.bg, fontFamily: "'Plus Jakarta Sans',sans-serif", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 32, textAlign: "center" }}>
-        <h1 style={{ position: 'absolute', width: '1px', height: '1px', padding: '0', margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', border: '0' }}>TS EAMCET Mock Test Practice - {paper.label}</h1>
-        <div style={{ width:64, height:64, borderRadius:18, background: C.limeDim, border: `1px solid ${C.limeBorder}`, display:'flex', alignItems:'center', justifyContent:'center', marginBottom:8 }}>
-          <FileText size={30} color={C.lime} />
-        </div>
-        <h2 style={{ margin: 0, color: C.text, fontSize: 22, fontWeight: 700 }}>Questions Coming Soon</h2>
-        <p style={{ margin: 0, color: C.muted, fontSize: 14, maxWidth: 380, lineHeight: 1.6 }}>
-          The question set for <strong style={{ color: C.text }}>{paper.label}</strong> hasn't been added yet. Check back later!
-        </p>
-        <button onClick={onExit} style={{ marginTop: 8, padding: "11px 28px", background: C.lime, border: "none", borderRadius: 10, color: "#0b0b0b", fontSize: 14, fontWeight: 800, cursor: "pointer", fontFamily: "'Plus Jakarta Sans',sans-serif" }}>
-          ← Back to Papers
-        </button>
-      </main>
-    );
-  }
-
+  const [remoteBank, setRemoteBank] = useState(() => (paper.custom ? null : QUESTION_BANK[paper.id] || null));
+  const [loadingBank, setLoadingBank] = useState(() => Boolean(paper.custom || !QUESTION_BANK[paper.id]));
   const [answers, setAnswers] = useState({});
   const [current, setCurrent] = useState(0);
   const [timeLeft, setTimeLeft] = useState(paper.duration * 60);
@@ -49,14 +29,23 @@ function ExamPage({ paper, onSubmit, onExit }) {
   const timerRef = useRef();
 
   useEffect(() => {
-    timerRef.current = setInterval(() => {
-      setTimeLeft(t => {
-        if (t <= 1) { clearInterval(timerRef.current); handleSubmit(); return 0; }
-        return t - 1;
+    let alive = true;
+    // Always check Firestore for custom/overridden questions so edits in /admin go live immediately.
+    fetchPaperQuestions(paper.id, QUESTION_BANK)
+      .then((bank) => {
+        if (!alive) return;
+        setRemoteBank(bank || QUESTION_BANK[paper.id] || null);
+      })
+      .finally(() => {
+        if (alive) setLoadingBank(false);
       });
-    }, 1000);
-    return () => clearInterval(timerRef.current);
-  }, []);
+    return () => { alive = false; };
+  }, [paper.id]);
+
+  const activeBank = remoteBank || QUESTION_BANK[paper.id] || {};
+  const allQs = paper.subjects.flatMap(subj =>
+    (activeBank[subj] || []).map(q => ({ ...q, subject: subj }))
+  );
 
   const handleSubmit = () => {
     clearInterval(timerRef.current);
@@ -78,6 +67,47 @@ function ExamPage({ paper, onSubmit, onExit }) {
       timeTaken: paper.duration * 60 - timeLeft, paperLabel: paper.label,
     });
   };
+
+  useEffect(() => {
+    if (allQs.length === 0) return undefined;
+    timerRef.current = setInterval(() => {
+      setTimeLeft(t => {
+        if (t <= 1) { clearInterval(timerRef.current); handleSubmit(); return 0; }
+        return t - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timerRef.current);
+  }, [allQs.length]);
+
+  // Loading remote questions for a custom/updated paper
+  if (loadingBank && allQs.length === 0) {
+    return (
+      <main style={{ minHeight: "100vh", background: C.bg, fontFamily: "'Plus Jakarta Sans',sans-serif", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, color: C.muted }}>
+        <div style={{ width: 32, height: 32, border: "3px solid #262626", borderTopColor: C.lime, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+        <style>{"@keyframes spin { to { transform: rotate(360deg); } }"}</style>
+        <span>Loading {paper.label}…</span>
+      </main>
+    );
+  }
+
+  // Guard: no questions yet
+  if (allQs.length === 0) {
+    return (
+      <main style={{ minHeight: "100vh", background: C.bg, fontFamily: "'Plus Jakarta Sans',sans-serif", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 32, textAlign: "center" }}>
+        <h1 style={{ position: 'absolute', width: '1px', height: '1px', padding: '0', margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', border: '0' }}>TS EAMCET Mock Test Practice - {paper.label}</h1>
+        <div style={{ width:64, height:64, borderRadius:18, background: C.limeDim, border: `1px solid ${C.limeBorder}`, display:'flex', alignItems:'center', justifyContent:'center', marginBottom:8 }}>
+          <FileText size={30} color={C.lime} />
+        </div>
+        <h2 style={{ margin: 0, color: C.text, fontSize: 22, fontWeight: 700 }}>Questions Coming Soon</h2>
+        <p style={{ margin: 0, color: C.muted, fontSize: 14, maxWidth: 380, lineHeight: 1.6 }}>
+          The question set for <strong style={{ color: C.text }}>{paper.label}</strong> hasn't been added yet. Check back later!
+        </p>
+        <button onClick={onExit} style={{ marginTop: 8, padding: "11px 28px", background: C.lime, border: "none", borderRadius: 10, color: "#0b0b0b", fontSize: 14, fontWeight: 800, cursor: "pointer", fontFamily: "'Plus Jakarta Sans',sans-serif" }}>
+          ← Back to Papers
+        </button>
+      </main>
+    );
+  }
 
   const q = allQs[current];
   const mins = Math.floor(timeLeft / 60);

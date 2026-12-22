@@ -233,9 +233,9 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
         `}</style>
 
         {/* Header */}
-        <div className="pg-fade pg-f1 eamy-hover-parent" style={{ marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
+        <div className="pg-fade pg-f1" style={{ marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <DoodleChart size={56} />
+            <DoodleChart size={48} />
             <div>
               <h1 style={{ margin: 0, fontSize: 23, fontWeight: 800, color: C.text, letterSpacing: -0.7 }}>Your Progress</h1>
               <p style={{ margin: "4px 0 0", color: C.muted, fontSize: 12.5 }}>
@@ -246,10 +246,10 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <MascotSticker name="streak" size={82} float alt="Eamy celebrating your streak" />
+            <MascotSticker name="profile" size={72} alt="Eamy giving thumbs up" />
             <div style={{ display: "flex", alignItems: "center", gap: 7, background: C.limeSoft, border: "1px solid rgba(200,247,81,0.25)", borderRadius: 99, padding: "6px 12px" }}>
               <Sparkles size={12} color={C.lime} />
-              <span style={{ fontSize: 11, color: C.lime, fontWeight: 700 }}>
+              <span style={{ fontSize: 11, color, fontWeight: 700 }}>
                 {totalPapers === 0 ? "Fresh start" : avgScore >= 70 ? "Strong form" : avgScore >= 50 ? "Building up" : "Push harder"}
               </span>
             </div>

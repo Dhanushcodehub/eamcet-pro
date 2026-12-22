@@ -19,22 +19,31 @@ service cloud.firestore {
         || (request.resource.data.sessions is list && request.resource.data.sessions.size() <= 500);
     }
 
+    function validPlannerTasks() {
+      return !('plannerTasks' in request.resource.data)
+        || (request.resource.data.plannerTasks is list && request.resource.data.plannerTasks.size() <= 200);
+    }
+
     match /users/{userId} {
       allow read: if owns(userId) || isAdmin();
       allow create: if isAdmin()
         || (owns(userId)
           && request.resource.data.keys().hasOnly([
             'name', 'email', 'joinedAt', 'sessions', 'referredBy',
-            'referralCredited', 'readNotifications'
+            'referralCredited', 'readNotifications',
+            'plannerTasks', 'pomoStats', 'workspaceTitle', 'videoProgress'
           ])
-          && validSessions());
+          && validSessions()
+          && validPlannerTasks());
       allow update: if isAdmin()
         || (owns(userId)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'name', 'email', 'joinedAt', 'sessions', 'referredBy',
-            'referralCredited', 'readNotifications'
+            'referralCredited', 'readNotifications',
+            'plannerTasks', 'pomoStats', 'workspaceTitle', 'videoProgress'
           ])
-          && validSessions());
+          && validSessions()
+          && validPlannerTasks());
       allow delete: if isAdmin();
     }
 
@@ -82,7 +91,59 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Public Contact Us messages — anyone can submit with bounded fields,
+    // only administrators can read, triage, or delete.
+    match /contacts/{contactId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'email', 'phone', 'category', 'subject', 'message',
+          'status', 'replyNote', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 0
+        && request.resource.data.email.size() <= 160
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 30
+        && request.resource.data.category is string
+        && request.resource.data.category.size() <= 60
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() <= 180
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 4000
+        && request.resource.data.status == 'Open'
+        && request.resource.data.replyNote is string
+        && request.resource.data.replyNote.size() <= 2000;
+      allow read, update, delete: if isAdmin();
+    }
+
     match /config/papers {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Metadata list of admin-created / edited PYQ papers.
+    match /config/customPapers {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Full question bank per custom/overridden paper (loaded on demand in ExamPage).
+    match /papers/{paperId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Admin-managed site configuration (announcement banner, coupons, pricing notes).
+    match /config/siteSettings {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Admin-managed custom flashcards merged with built-in decks.
+    match /config/flashcards {
       allow read: if true;
       allow write: if isAdmin();
     }
@@ -94,17 +155,60 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Payment and coupon documents are server-only.
+    // Chapter-wise YouTube playlists & topic videos are public to students
+    // and editable only by administrators from /admin.
+    match /config/videos {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Official PDF study materials & student-submitted resources.
+    // Approved resources are public; pending uploads require admin approval.
+    match /resources/{resourceId} {
+      allow read: if resource.data.status == 'approved'
+        || isAdmin()
+        || (signedIn() && resource.data.uploaderUid == request.auth.uid);
+      allow create: if isAdmin()
+        || (request.resource.data.status == 'pending'
+          && request.resource.data.isOfficial == false
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0
+          && request.resource.data.title.size() <= 140
+          && request.resource.data.fileUrl is string
+          && request.resource.data.fileUrl.size() > 0
+          && request.resource.data.fileUrl.size() <= 600);
+      allow update: if isAdmin()
+        || (resource.data.status == 'approved'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'views', 'downloads', 'likes', 'ratingsSum', 'ratingsCount'
+          ]));
+      allow delete: if isAdmin();
+    }
+
+    // Lightweight live-reader presence heartbeats for the Resource Library.
+    match /resourceReaders/{readerKey} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['resourceId', 'updatedAt'])
+        && request.resource.data.resourceId is string
+        && request.resource.data.resourceId.size() <= 80
+        && request.resource.data.updatedAt is number;
+      allow delete: if true;
+    }
+
+    // Payment and coupon documents are server-write-only; admins may inspect them.
     match /paymentOrders/{orderId} {
-      allow read, write: if false;
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     match /payments/{paymentId} {
-      allow read, write: if false;
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     match /couponRedemptions/{redemptionId} {
-      allow read, write: if false;
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     match /{document=**} {

@@ -116,16 +116,16 @@ function SyllabusPage() {
       `}</style>
 
       {/* Header */}
-      <div className="syl-fade eamy-hover-parent" style={{ marginBottom: 20, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
+      <div className="syl-fade" style={{ marginBottom: 20, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <DoodleRoadmap size={58} />
+          <DoodleRoadmap size={52} />
           <div>
-            <h1 style={{ margin: 0, fontSize: 23, fontWeight: 800, color: C.text, letterSpacing: -0.7 }}>Syllabus</h1>
+            <h1 style={{ margin: 0, fontSize: 23, fontWeight: 800, color: C.text, letterSpacing: -0.7 }}>Syllabus &amp; Courses</h1>
             <p style={{ margin: "4px 0 0", color: C.muted, fontSize: 12.5 }}>Complete TG EAPCET chapter-by-chapter breakdown</p>
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <MascotSticker name="hero" size={76} float alt="Eamy syllabus guide" />
+          <MascotSticker name="books" size={72} alt="Eamy carrying stack of books" />
           <div style={{ display: "flex", alignItems: "center", gap: 7, background: tint, border: `1px solid ${color}44`, borderRadius: 99, padding: "6px 12px" }}>
             <Sparkles size={12} color={color} />
             <span style={{ fontSize: 11, color, fontWeight: 700 }}>{topicCount} topics mapped</span>

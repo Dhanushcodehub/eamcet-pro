@@ -1,0 +1,103 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Length 2765 >>
+stream
+0.043 0.043 0.043 rg 0 742 595 100 re f
+0.784 0.969 0.318 rg 0 736 595 6 re f
+BT /F2 11 Tf 0.784 0.969 0.318 rg 40 806 Td (EAMCET PRO  |  PHYSICS FORMULA SHEET) Tj ET
+BT /F2 22 Tf 1 1 1 rg 40 776 Td (Physics Master Formula Sheet) Tj ET
+BT /F1 10.5 Tf 0.72 0.72 0.72 rg 40 755 Td (High-yield TS EAMCET Mechanics, Electromagnetism, Optics & Modern Physics) Tj ET
+0.94 0.97 0.87 rg 40 694 515 24 re f
+0.52 0.72 0.08 rg 40 694 5 24 re f
+BT /F2 12.5 Tf 0.08 0.12 0.05 rg 54 702 Td (1. Kinematics & Projectile Motion) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 672 Td (-  v = u + at,   s = ut + 0.5*a*t^2,   v^2 = u^2 + 2as) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 655 Td (-  Time of flight: T = \(2 u sin theta\) / g) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 638 Td (-  Maximum height: H = \(u^2 sin^2 theta\) / \(2g\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 621 Td (-  Horizontal range: R = \(u^2 sin 2theta\) / g  \(max at 45 deg\)) Tj ET
+0.94 0.97 0.87 rg 40 584 515 24 re f
+0.52 0.72 0.08 rg 40 584 5 24 re f
+BT /F2 12.5 Tf 0.08 0.12 0.05 rg 54 592 Td (2. Work, Energy & Power) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 562 Td (-  Work: W = F . d = F d cos theta) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 545 Td (-  Kinetic Energy: KE = 0.5 m v^2 = p^2 / \(2m\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 528 Td (-  Work-Energy Theorem: W_net = delta KE) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 511 Td (-  Power: P = dW/dt = F . v) Tj ET
+0.94 0.97 0.87 rg 40 474 515 24 re f
+0.52 0.72 0.08 rg 40 474 5 24 re f
+BT /F2 12.5 Tf 0.08 0.12 0.05 rg 54 482 Td (3. Rotational Motion & Gravitation) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 452 Td (-  Torque: tau = r x F = I * alpha) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 435 Td (-  Angular momentum: L = I * omega = m v r sin theta) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 418 Td (-  Escape velocity: v_e = sqrt\(2GM / R\) = sqrt\(2gR\) = 11.2 km/s) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 401 Td (-  Orbital velocity: v_o = sqrt\(GM / r\) = v_e / sqrt\(2\)) Tj ET
+0.94 0.97 0.87 rg 40 364 515 24 re f
+0.52 0.72 0.08 rg 40 364 5 24 re f
+BT /F2 12.5 Tf 0.08 0.12 0.05 rg 54 372 Td (4. Thermodynamics & Kinetic Theory) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 342 Td (-  First Law: dQ = dU + dW   where dW = P dV) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 325 Td (-  Carnot efficiency: eta = 1 - \(T_cold / T_hot\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 308 Td (-  RMS speed: v_rms = sqrt\(3RT / M\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 291 Td (-  Cp - Cv = R,   gamma = Cp / Cv) Tj ET
+0.88 0.90 0.92 RG 0.6 w 40 48 m 555 48 l S
+BT /F1 9 Tf 0.45 0.48 0.52 rg 40 32 Td (eamcetpro.tech  -  Free Study Resource for TS EAMCET Aspirants) Tj ET
+BT /F2 9 Tf 0.30 0.35 0.40 rg 500 32 Td (Page 1 / 2) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 3 0 R >>
+endobj
+5 0 obj
+<< /Length 1722 >>
+stream
+0.043 0.043 0.043 rg 0 742 595 100 re f
+0.784 0.969 0.318 rg 0 736 595 6 re f
+BT /F2 11 Tf 0.784 0.969 0.318 rg 40 806 Td (EAMCET PRO  |  PHYSICS FORMULA SHEET) Tj ET
+BT /F2 22 Tf 1 1 1 rg 40 776 Td (Physics Master Formula Sheet) Tj ET
+BT /F1 10.5 Tf 0.72 0.72 0.72 rg 40 755 Td (High-yield TS EAMCET Mechanics, Electromagnetism, Optics & Modern Physics) Tj ET
+0.94 0.97 0.87 rg 40 694 515 24 re f
+0.52 0.72 0.08 rg 40 694 5 24 re f
+BT /F2 12.5 Tf 0.08 0.12 0.05 rg 54 702 Td (5. Electrostatics & Current Electricity) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 672 Td (-  Coulomb force: F = k q1 q2 / r^2  \(k = 9 x 10^9 N m^2 / C^2\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 655 Td (-  Capacitor energy: U = 0.5 C V^2 = Q^2 / \(2C\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 638 Td (-  Ohm Law: V = I R,   Drift velocity: v_d = I / \(n e A\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 621 Td (-  Wheatstone bridge balance: P / Q = R / S) Tj ET
+0.94 0.97 0.87 rg 40 584 515 24 re f
+0.52 0.72 0.08 rg 40 584 5 24 re f
+BT /F2 12.5 Tf 0.08 0.12 0.05 rg 54 592 Td (6. Optics & Modern Physics) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 562 Td (-  Lens maker formula: 1/f = \(n - 1\)\(1/R1 - 1/R2\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 545 Td (-  YDSE fringe width: beta = lambda D / d) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 528 Td (-  Einstein photoelectric eq: h f = phi_0 + KE_max) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 511 Td (-  de Broglie wavelength: lambda = h / p = h / sqrt\(2 m KE\)) Tj ET
+0.88 0.90 0.92 RG 0.6 w 40 48 m 555 48 l S
+BT /F1 9 Tf 0.45 0.48 0.52 rg 40 32 Td (eamcetpro.tech  -  Free Study Resource for TS EAMCET Aspirants) Tj ET
+BT /F2 9 Tf 0.30 0.35 0.40 rg 500 32 Td (Page 2 / 2) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R] /Count 2 >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000002970 00000 n 
+0000003106 00000 n 
+0000004879 00000 n 
+0000005015 00000 n 
+0000005078 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+5127
+%%EOF

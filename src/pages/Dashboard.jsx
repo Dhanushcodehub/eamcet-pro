@@ -744,7 +744,7 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
               </div>
             </div>
             <div className="dash-hero-mascot">
-              <MascotSticker name="hero" size={162} style={{ height: "clamp(124px, 14vw, 168px)" }} alt="Eamy jumping with pencil and exam sheet" />
+              <MascotSticker name="dashboard" size={162} opacity={0.38} style={{ height: "clamp(124px, 14vw, 168px)" }} alt="Eamy waving beside dashboard" />
             </div>
           </div>
 
@@ -760,11 +760,11 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
             }} />
             <span className="dash-daily-badge">TODAY</span>
             <div className="dash-daily-mascot">
-              <MascotSticker name="papers" size={128} style={{ height: "clamp(108px, 9vw, 152px)" }} alt="Eamy checking off daily paper" />
+              <MascotSticker name="papers" size={128} opacity={0.38} style={{ height: "clamp(108px, 9vw, 152px)" }} alt="Eamy holding daily checklist" />
             </div>
             <div style={{ position: "relative", zIndex: 1 }}>
               <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", color: C.faint, marginBottom: 5 }}>
-                Daily challenge
+                Daily goals
               </div>
               <div style={{ fontSize: 15, fontWeight: 700, color: C.text, lineHeight: 1.3 }}>{todayPaper.label}</div>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 10, fontSize: 11.5, color: C.lime, fontWeight: 700 }}>
@@ -803,7 +803,7 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
                 borderRadius: 10, padding: "9px 14px", fontSize: 11.5, fontWeight: 800,
                 textDecoration: "none", whiteSpace: "nowrap", fontFamily: "'Plus Jakarta Sans',sans-serif",
               }}>
-                {isPro ? "Manage plan" : "₹199/mo"}
+                {isPro ? "Manage plan" : "₹99/mo"}
               </a>
             </div>
           </div>
@@ -811,20 +811,20 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
 
         {/* Stats */}
         <div className="dash-stats dash-fade">
-          <StatCard icon={<Flame size={15} />} value={streak} label="Day streak" note={streak >= 3 ? "On fire" : "Build it"} sticker={<MascotSticker name="streak" size={56} alt="Eamy high-fiving streak flame" />} />
-          <StatCard icon={<CheckCircle size={15} />} value={`${accuracy}%`} label="Accuracy" note={accuracy >= 70 ? "Excellent" : accuracy >= 50 ? "Good" : "Needs work"} sticker={<DoodleTarget size={48} />} />
-          <StatCard icon={<FileText size={15} />} value={totalPapers} label="Papers done" note={`${solvedToday} today`} sticker={<DoodleChart size={48} />} />
-          <StatCard icon={<Star size={15} />} value={`${bestScore}%`} label="Best score" note="All time" sticker={<DoodleTrophy size={48} />} />
+          <StatCard icon={<Flame size={15} />} value={streak} label="Day streak" note={streak >= 3 ? "On fire" : "Build it"} sticker={<MascotSticker name="streak" size={56} opacity={0.22} alt="Eamy high-fiving streak flame" />} />
+          <StatCard icon={<CheckCircle size={15} />} value={`${accuracy}%`} label="Accuracy" note={accuracy >= 70 ? "Excellent" : accuracy >= 50 ? "Good" : "Needs work"} sticker={<MascotSticker name="results" size={56} opacity={0.22} alt="Eamy showing report card" />} />
+          <StatCard icon={<FileText size={15} />} value={totalPapers} label="Papers done" note={`${solvedToday} today`} sticker={<MascotSticker name="hero" size={56} opacity={0.22} alt="Eamy holding practice paper" />} />
+          <StatCard icon={<Star size={15} />} value={`${bestScore}%`} label="Best score" note="All time" sticker={<MascotSticker name="podium" size={56} opacity={0.22} alt="Eamy standing on podium" />} />
         </div>
 
         {/* Plan + calendar */}
         <div className="dash-row dash-row-2 dash-fade">
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div className="dash-quickrows">
-              <QuickCard wide label="Plan" title="Roadmaps" sub="Chapter-wise syllabus plan" icon={<ArrowRight size={15} />} sticker={<DoodleRoadmap size={86} />} onClick={() => navigate("/syllabus")} />
+              <QuickCard wide label="Courses" title="Roadmaps" sub="Chapter-wise syllabus plan" icon={<ArrowRight size={15} />} sticker={<MascotSticker name="books" size={88} opacity={0.24} alt="Eamy carrying stack of books" />} onClick={() => navigate("/syllabus")} />
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                <QuickCard label="Learn" title="Flashcards" icon={<ArrowRight size={14} />} sticker={<MascotSticker name="flashcards" size={76} alt="Eamy juggling flashcards" />} onClick={() => navigate("/flashcards")} />
-                <QuickCard label="Practice" title="All papers" icon={<ArrowRight size={14} />} sticker={<MascotSticker name="papers" size={76} alt="Eamy practicing exam papers" />} onClick={() => navigate("/papers")} />
+                <QuickCard label="Learn" title="Flashcards" icon={<ArrowRight size={14} />} sticker={<MascotSticker name="flashcards" size={76} opacity={0.24} alt="Eamy juggling flashcards" />} onClick={() => navigate("/flashcards")} />
+                <QuickCard label="Practice" title="All papers" icon={<ArrowRight size={14} />} sticker={<MascotSticker name="papers" size={76} opacity={0.24} alt="Eamy practicing exam papers" />} onClick={() => navigate("/papers")} />
               </div>
             </div>
             <SubjectProgress sessions={sessions} />
@@ -846,12 +846,12 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
 
           <div className="dash-trend">
             {[
-              { label: "Papers", value: totalPapers, note: "completed", doodle: <DoodleChart size={44} />, href: "/papers" },
-              { label: "Streak", value: streak, note: "days in a row", doodle: <MascotSticker name="streak" size={50} alt="Streak mascot" />, href: "/progress" },
+              { label: "Study Planner", value: "To-Do", note: "Notion + Pomodoro", doodle: <MascotSticker name="papers" size={50} opacity={0.3} alt="Study Planner mascot" />, href: "/planner" },
+              { label: "Streak", value: streak, note: "days in a row", doodle: <MascotSticker name="streak" size={50} opacity={0.3} alt="Streak mascot" />, href: "/progress" },
               { label: "Predictor", value: "Rank", note: "estimate yours", doodle: <DoodleCrystal size={44} />, href: "/predictor" },
-              { label: "Leaderboard", value: "Rank", note: "see standings", doodle: <DoodleTrophy size={44} />, href: "/leaderboard" },
+              { label: "Leaderboard", value: "Rank", note: "see standings", doodle: <MascotSticker name="podium" size={50} opacity={0.3} alt="Leaderboard podium mascot" />, href: "/leaderboard" },
             ].map((item, i) => (
-              <a key={i} className="eamy-hover-parent" href={item.href} onClick={(e) => { e.preventDefault(); navigate(item.href); }} style={{
+              <a key={i} href={item.href} onClick={(e) => { e.preventDefault(); navigate(item.href); }} style={{
                 background: C.cardSoft, border: `1px solid ${C.border}`, borderRadius: 15,
                 padding: 14, textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
                 transition: "border-color 0.2s, transform 0.2s", minWidth: 0,
@@ -879,7 +879,7 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
           {sessions.length === 0 ? (
             <div style={{ textAlign: "center", padding: "24px 16px", background: C.cardSoft, border: "1px dashed #2c2c2c", borderRadius: 14 }}>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
-                <MascotSticker name="empty" size={114} float alt="Eamy waving with open notebook" />
+                <MascotSticker name="empty" size={96} opacity={0.4} alt="Eamy waving with open notebook" />
               </div>
               <p style={{ color: C.text, fontSize: 13.5, fontWeight: 700, margin: "0 0 4px" }}>No sessions yet</p>
               <p style={{ color: C.faint, fontSize: 11.5, margin: 0 }}>Start your first paper to see activity here</p>

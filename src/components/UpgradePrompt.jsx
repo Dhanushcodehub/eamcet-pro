@@ -166,7 +166,7 @@ export default function UpgradePrompt({ isOpen, onClose, feature = 'this feature
               onClick={() => { onClose(); navigate('/pricing'); }}
             >
               <Sparkles size={17} />
-              Upgrade to Pro — ₹199/month
+              Upgrade to Pro — ₹99/month
               <ArrowRight size={16} />
             </button>
 

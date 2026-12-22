@@ -138,9 +138,9 @@ function LeaderboardPage({ user, streak, accuracy, sessions }) {
       `}</style>
 
       {/* Header */}
-      <div className="eamy-hover-parent" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18, flexWrap: "wrap", gap: 12 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18, flexWrap: "wrap", gap: 12 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <DoodleTrophy size={56} />
+          <DoodleTrophy size={48} />
           <div>
             <h1 style={{ margin: 0, color: C.text, fontSize: 23, fontWeight: 800, letterSpacing: -0.7 }}>Leaderboard</h1>
             <p style={{ margin: "3px 0 0", color: C.muted, fontSize: 12.5 }}>Live performance rankings across the state.</p>
@@ -174,8 +174,8 @@ function LeaderboardPage({ user, streak, accuracy, sessions }) {
           border: "1px solid rgba(200,247,81,0.25)", borderRadius: 20, padding: 20,
           marginBottom: 20, position: "relative", overflow: "hidden",
         }}>
-          <div style={{ position: "absolute", top: -30, right: -20, opacity: 0.07, transform: "rotate(15deg)", pointerEvents: "none" }}>
-            <Crown size={140} color={C.lime} />
+          <div style={{ position: "absolute", top: 6, right: 10, pointerEvents: "none" }}>
+            <MascotSticker name="podium" size={116} alt="Eamy standing on 1st place podium" />
           </div>
 
           <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
@@ -215,7 +215,7 @@ function LeaderboardPage({ user, streak, accuracy, sessions }) {
           padding: 24, marginBottom: 20, textAlign: "center",
         }}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
-            <MascotSticker name="empty" size={104} float alt="Eamy waving to start your journey" />
+            <MascotSticker name="podium" size={96} alt="Eamy standing on podium" />
           </div>
           <h3 style={{ margin: "0 0 6px", color: C.text, fontSize: 15, fontWeight: 700 }}>Start your journey</h3>
           <p style={{ margin: 0, color: C.muted, fontSize: 12.5 }}>Complete your first paper to get ranked on the state leaderboard.</p>

@@ -65,7 +65,7 @@ export default function VerifyPage({ onVerified }) {
       }, 1000);
       return () => clearInterval(timer);
     } else if (status === "success" && countdown === 0) {
-      if (window.location.hostname.startsWith("app.") || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") goToApp("/dashboard");
+      if (window.location.hostname.startsWith("app.") || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") goToApp("/onboarding");
     }
   }, [status, countdown]);
 
@@ -94,7 +94,7 @@ export default function VerifyPage({ onVerified }) {
               Redirecting to dashboard in <strong style={{ color: "#2563eb" }}>{countdown}s</strong>...
             </div>
 
-            <button onClick={() => goToApp("/dashboard")} style={{ width: "100%", padding: "14px 20px", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: "#2563eb", color: "#fff", borderRadius: 12, border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", transition: "all 0.2s" }} onMouseOver={(e) => e.currentTarget.style.background = "#1d4ed8"} onMouseOut={(e) => e.currentTarget.style.background = "#2563eb"}>
+            <button onClick={() => goToApp("/onboarding")} style={{ width: "100%", padding: "14px 20px", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, background: "#2563eb", color: "#fff", borderRadius: 12, border: "none", fontSize: 15, fontWeight: 700, cursor: "pointer", transition: "all 0.2s" }} onMouseOver={(e) => e.currentTarget.style.background = "#1d4ed8"} onMouseOut={(e) => e.currentTarget.style.background = "#2563eb"}>
               Go to Dashboard <ArrowRight size={18} />
             </button>
           </div>

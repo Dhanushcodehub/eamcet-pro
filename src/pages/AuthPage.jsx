@@ -73,9 +73,9 @@ const AUTH_STYLES = `
     border-right: 1px solid #1e1e1e;
     display: flex; flex-direction: column; justify-content: space-between; gap: 30px;
   }
-  .ax-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; align-self: flex-start; }
-  .ax-brand img { height: 26px; width: auto; display: block; }
-  .ax-brand-name { font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700; letter-spacing: 0.005em; text-transform: uppercase; color: #f5f5f5; }
+  .ax-brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; align-self: flex-start; }
+  .ax-brand img { height: 24px; width: auto; display: block; }
+  .ax-brand-name { font-family: 'Anton', sans-serif; font-size: 24px; font-weight: 400; line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; color: #f5f5f5; }
   .ax-brand-name span { color: #c8f751; }
   .ax-headline { margin: 0 0 14px; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 800; color: #ffffff; }
   .ax-headline em { font-style: normal; color: #c8f751; }
@@ -124,6 +124,9 @@ const AUTH_STYLES = `
   .ax-google-btn:hover:not(:disabled) { background: #1a1a1a; border-color: #3a3a3a; transform: translateY(-1px); }
   .ax-google-btn:disabled { opacity: .6; cursor: not-allowed; }
   .ax-footnote { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 20px; color: #6f6f6f; font-size: 11.5px; text-align: center; }
+  .ax-legal-links { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 10px; color: #4f4f4f; font-size: 11.5px; }
+  .ax-legal-links a { color: #8a8a8a; text-decoration: none; font-weight: 600; }
+  .ax-legal-links a:hover { color: #c8f751; }
   .ax-otp-icon { width: 52px; height: 52px; border-radius: 15px; background: rgba(200,247,81,.1); border: 1px solid rgba(200,247,81,.25); color: #c8f751; display: grid; place-items: center; margin-bottom: 18px; }
   .ax-otp-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 18px 0; }
   .ax-otp-box { width: 100%; height: 58px; padding: 0; text-align: center; font-family: inherit; font-size: 22px; font-weight: 800; color: #f5f5f5; background: #0d0d0d; border: 1.5px solid #2a2a2a; border-radius: 13px; transition: all .16s ease; }
@@ -620,7 +623,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
               <li className="ax-feature"><span className="ax-feature-icon"><BarChart3 size={17} /></span> Instant score analysis</li>
               <li className="ax-feature"><span className="ax-feature-icon"><Target size={17} /></span> Rank predictor &amp; roadmaps</li>
             </ul>
-            <MascotSticker name="hero" size={146} className="ax-eamy-idle" alt="Eamy, the EAMCET Pro mascot" />
+            <MascotSticker name="hero" size={136} alt="Eamy, the EAMCET Pro mascot" />
           </div>
 
           <div className="ax-showcase-foot"><ShieldCheck size={14} /> Built for EAMCET aspirants across Telangana &amp; Andhra Pradesh</div>
@@ -632,7 +635,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
               <img src="/logo-white.png" alt="EAMCET Pro logo" />
               <span className="ax-brand-name">EAMCET<span>PRO</span></span>
             </a>
-            <MascotSticker name="hero" size={64} className="ax-mobile-eamy ax-eamy-idle" alt="Eamy, the EAMCET Pro mascot" />
+            <MascotSticker name="hero" size={56} className="ax-mobile-eamy" alt="Eamy, the EAMCET Pro mascot" />
           </div>
           {step === "otp" ? (
             <>
@@ -810,6 +813,11 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
               </button>
 
               <div className="ax-footnote"><Lock size={13} /> Secure sign-in • Your data stays private</div>
+              <div className="ax-legal-links">
+                <a href="/privacy">Privacy Policy</a>
+                <span>•</span>
+                <a href="/terms">Terms &amp; Conditions</a>
+              </div>
             </>
           )}
         </main>

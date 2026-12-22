@@ -1,10 +1,19 @@
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { createLead } from "../lib/adminStore.js";
+import { MascotSticker } from "./MascotSticker.jsx";
 
-const input = {
-  width: "100%", padding: "13px 14px", borderRadius: 12, border: "1px solid #e2e8f0",
-  fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 14, color: "#0f172a", outline: "none", background: "#fff",
+const inputStyle = {
+  width: "100%",
+  padding: "13px 14px",
+  borderRadius: 12,
+  border: "1px solid #272727",
+  fontFamily: "'Plus Jakarta Sans', sans-serif",
+  fontSize: 14,
+  color: "#f4f4f4",
+  outline: "none",
+  background: "#101010",
+  boxSizing: "border-box",
 };
 
 export default function LeadForm() {
@@ -41,56 +50,73 @@ export default function LeadForm() {
   };
 
   return (
-    <section id="guidance" style={{ padding: "80px 24px", background: "#f8faff" }}>
-      <div style={{ maxWidth: 980, margin: "0 auto", display: "flex", flexWrap: "wrap", gap: 40, alignItems: "center" }}>
+    <section id="guidance" style={{ padding: "88px 20px", background: "#0b0b0b", position: "relative", overflow: "hidden" }}>
+      <style>{`
+        .lf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+        .lf-input:focus { border-color: #c8f751 !important; }
+        @media (max-width: 480px) { .lf-two { grid-template-columns: 1fr; } }
+      `}</style>
+      <div style={{
+        position: "absolute", top: -120, left: "50%", transform: "translateX(-50%)",
+        width: 520, height: 520, borderRadius: "50%",
+        background: "radial-gradient(circle, rgba(200,247,81,0.09), transparent 70%)", pointerEvents: "none",
+      }} />
+
+      <div style={{ maxWidth: 1020, margin: "0 auto", display: "flex", flexWrap: "wrap", gap: 40, alignItems: "center", position: "relative", zIndex: 1 }}>
         <div style={{ flex: "1 1 320px" }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#2563eb", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 10 }}>
-            Free guidance
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(200,247,81,0.1)", border: "1px solid rgba(200,247,81,0.28)", color: "#c8f751", fontSize: 11.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", padding: "5px 12px", borderRadius: 99, marginBottom: 14 }}>
+            Free 1-on-1 Roadmap
           </div>
-          <h2 style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: "clamp(26px,4vw,36px)", color: "#0f172a", margin: "0 0 14px", letterSpacing: -0.8 }}>
-            Not sure where to start?
+          <h2 style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: "clamp(28px,4vw,38px)", color: "#f4f4f4", margin: "0 0 14px", letterSpacing: -0.9, lineHeight: 1.15, textAlign: "left" }}>
+            Get Your Personalized <span style={{ color: "#c8f751" }}>Rank Strategy</span>
           </h2>
-          <p style={{ fontSize: 16, color: "#64748b", lineHeight: 1.7, margin: 0 }}>
-            Leave your details and our counsellors will call you with a personalised study plan,
-            target college list and a free trial of the mock test platform.
+          <p style={{ fontSize: 15.5, color: "#8c8c8c", lineHeight: 1.7, margin: "0 0 22px" }}>
+            Share your details to unlock a tailored TG EAMCET study roadmap, target college cutoff sheet, and priority Pro trial access.
           </p>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <MascotSticker name="profile" size={76} alt="Eamy giving thumbs up" />
+            <div style={{ fontSize: 12.5, color: "#cfcfcf", lineHeight: 1.55 }}>
+              <strong style={{ color: "#c8f751", display: "block" }}>Zero spam guarantee</strong>
+              Only exam prep resources &amp; rank guidance.
+            </div>
+          </div>
         </div>
 
-        <div style={{ flex: "1 1 360px", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 20, padding: 26, boxShadow: "0 18px 40px rgba(15,23,42,0.06)" }}>
+        <div style={{ flex: "1 1 360px", background: "#191919", border: "1px solid #272727", borderRadius: 22, padding: 28, boxShadow: "0 24px 60px rgba(0,0,0,0.45)" }}>
           {status === "done" ? (
-            <div style={{ textAlign: "center", padding: "18px 0" }}>
-              <CheckCircle2 size={40} color="#10b981" style={{ marginBottom: 10 }} />
-              <h3 style={{ margin: "0 0 6px", fontSize: 17, color: "#0f172a" }}>Thanks, {form.name.split(" ")[0]}!</h3>
-              <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>We received your details and will reach out shortly.</p>
+            <div style={{ textAlign: "center", padding: "24px 0" }}>
+              <CheckCircle2 size={44} color="#c8f751" style={{ marginBottom: 12 }} />
+              <h3 style={{ margin: "0 0 6px", fontSize: 19, color: "#f4f4f4", fontWeight: 800 }}>You&apos;re on the list, {form.name.split(" ")[0]}!</h3>
+              <p style={{ margin: 0, fontSize: 13.5, color: "#8c8c8c", lineHeight: 1.6 }}>We received your details and will send your personalized EAMCET roadmap shortly.</p>
             </div>
           ) : (
-            <form onSubmit={submit} style={{ display: "grid", gap: 11 }}>
-              <input style={input} placeholder="Full name" value={form.name} onChange={set("name")} />
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 11 }}>
-                <input style={input} placeholder="Phone number" value={form.phone} onChange={set("phone")} />
-                <input style={input} placeholder="City" value={form.city} onChange={set("city")} />
+            <form onSubmit={submit} style={{ display: "grid", gap: 12 }}>
+              <input className="lf-input" style={inputStyle} placeholder="Full name" value={form.name} onChange={set("name")} />
+              <div className="lf-two">
+                <input className="lf-input" style={inputStyle} placeholder="Phone / WhatsApp" value={form.phone} onChange={set("phone")} />
+                <input className="lf-input" style={inputStyle} placeholder="City (e.g. Hyderabad)" value={form.city} onChange={set("city")} />
               </div>
-              <input style={input} type="email" placeholder="Email address" value={form.email} onChange={set("email")} />
-              <select style={input} value={form.examYear} onChange={set("examYear")}>
-                <option value="2026">EAMCET 2026</option>
-                <option value="2027">EAMCET 2027</option>
-                <option value="2028">EAMCET 2028</option>
+              <input className="lf-input" style={inputStyle} type="email" placeholder="Email address" value={form.email} onChange={set("email")} />
+              <select className="lf-input" style={inputStyle} value={form.examYear} onChange={set("examYear")}>
+                <option value="2026">Target: TS EAMCET 2026</option>
+                <option value="2027">Target: TS EAMCET 2027</option>
+                <option value="2028">Target: TS EAMCET 2028</option>
               </select>
-              {error && <p style={{ margin: 0, color: "#ef4444", fontSize: 12, fontWeight: 600 }}>{error}</p>}
+              {error && <p style={{ margin: 0, color: "#f87171", fontSize: 12, fontWeight: 600 }}>{error}</p>}
               <button
                 type="submit"
                 disabled={status === "saving"}
                 style={{
                   display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8,
-                  padding: "14px 20px", borderRadius: 12, border: "none", background: "#2563eb", color: "#fff",
-                  fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 14, fontWeight: 700, cursor: status === "saving" ? "wait" : "pointer",
-                  opacity: status === "saving" ? 0.75 : 1,
+                  padding: "14px 20px", borderRadius: 12, border: "none", background: "#c8f751", color: "#0b0b0b",
+                  fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 14.5, fontWeight: 800,
+                  cursor: status === "saving" ? "wait" : "pointer", opacity: status === "saving" ? 0.75 : 1,
                 }}
               >
-                {status === "saving" ? <><Loader2 size={16} /> Sending…</> : <>Get my free study plan <ArrowRight size={16} /></>}
+                {status === "saving" ? <><Loader2 size={16} /> Sending…</> : <>Get My Free Study Plan <ArrowRight size={16} /></>}
               </button>
-              <p style={{ margin: 0, fontSize: 11, color: "#94a3b8", textAlign: "center" }}>
-                No spam. We only use this to contact you about your preparation.
+              <p style={{ margin: 0, fontSize: 11, color: "#6f6f6f", textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
+                <ShieldCheck size={13} color="#c8f751" /> 100% Free · Takes 15 seconds
               </p>
             </form>
           )}

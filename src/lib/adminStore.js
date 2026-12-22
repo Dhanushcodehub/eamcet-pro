@@ -15,8 +15,8 @@ export const PLANS = ["free", "pro", "annual"];
 export const ROLES = ["student", "admin"];
 export const USER_STATUSES = ["active", "suspended"];
 
-export const PRO_PRICE = 199;
-export const ANNUAL_PRICE = 1499;
+export const PRO_PRICE = 99;
+export const ANNUAL_PRICE = 699;
 
 const toDateStr = (value) => {
   if (!value) return "";
@@ -32,9 +32,9 @@ export function isFirebaseConnected() {
 
 // ─── Users ─────────────────────────────────────────────────────────────────────
 /** Real accounts: `users/*` documents merged with `leaderboard/*` stats. */
-export async function fetchUsers() {
+export async function fetchUsers({ throwOnError = false } = {}) {
   const [userDocs, boardDocs] = await Promise.all([
-    db.getCollection("users").catch(() => []),
+    throwOnError ? db.getCollection("users") : db.getCollection("users").catch(() => []),
     db.getCollection("leaderboard").catch(() => []),
   ]);
 
@@ -46,11 +46,22 @@ export async function fetchUsers() {
     .map((x) => {
       const name = x.name || x.displayName || (x.email ? String(x.email).split("@")[0] : "Student");
       const joinedRaw = x.joinedAt || x.createdAt || x.updatedAt || 0;
+      const rawPlan = x.plan || "free";
+      const planExpiresAt = x.planExpiresAt ? Number(x.planExpiresAt) : null;
+      const isExpired = rawPlan !== "free" && planExpiresAt !== null && planExpiresAt <= Date.now();
+      const effectivePlan = isExpired ? "free" : rawPlan;
+      const lastPaymentId = x.lastPaymentId || x.paymentId || "";
+      const hasVerifiedPayment = Boolean(lastPaymentId && !String(lastPaymentId).startsWith("FREE-"));
       return {
         id: x.id,
         name,
         email: x.email || "",
-        plan: x.plan || "free",
+        plan: effectivePlan,
+        rawPlan,
+        isExpired,
+        planExpiresAt,
+        lastPaymentId,
+        hasVerifiedPayment,
         role: x.role || "student",
         status: x.status || "active",
         papers: Array.isArray(x.sessions) ? x.sessions.length : Number(x.papers || 0),
@@ -96,8 +107,8 @@ function normalizeLead(doc) {
   };
 }
 
-export async function fetchLeads() {
-  const docs = await db.getCollection("leads").catch(() => []);
+export async function fetchLeads({ throwOnError = false } = {}) {
+  const docs = throwOnError ? await db.getCollection("leads") : await db.getCollection("leads").catch(() => []);
   return docs.map(normalizeLead).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
 }
 

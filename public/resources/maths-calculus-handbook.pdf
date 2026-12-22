@@ -1,0 +1,96 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Length 3046 >>
+stream
+0.043 0.043 0.043 rg 0 742 595 100 re f
+0.784 0.969 0.318 rg 0 736 595 6 re f
+BT /F2 11 Tf 0.784 0.969 0.318 rg 40 806 Td (EAMCET PRO  |  MATHEMATICS HANDBOOK) Tj ET
+BT /F2 22 Tf 1 1 1 rg 40 776 Td (Mathematics Calculus & Vectors) Tj ET
+BT /F1 10.5 Tf 0.72 0.72 0.72 rg 40 755 Td (Rapid-revision identities, derivatives, integrals, matrices & probability) Tj ET
+0.94 0.97 0.87 rg 40 694 515 24 re f
+0.52 0.72 0.08 rg 40 694 5 24 re f
+BT /F2 12.5 Tf 0.08 0.12 0.05 rg 54 702 Td (1. Standard Limits \(Frequent PYQs\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 672 Td (-  lim \(x->0\) sin\(x\)/x = 1,   lim \(x->0\) tan\(x\)/x = 1) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 655 Td (-  lim \(x->0\) \(e^x - 1\)/x = 1,   lim \(x->0\) \(a^x - 1\)/x = ln\(a\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 638 Td (-  lim \(x->0\) \(1 + x\)^\(1/x\) = e) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 621 Td (-  lim \(x->inf\) \(1 + k/x\)^x = e^k) Tj ET
+0.94 0.97 0.87 rg 40 584 515 24 re f
+0.52 0.72 0.08 rg 40 584 5 24 re f
+BT /F2 12.5 Tf 0.08 0.12 0.05 rg 54 592 Td (2. Differentiation Core Rules) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 562 Td (-  d/dx \(x^n\) = n x^\(n-1\),   d/dx \(e^x\) = e^x,   d/dx \(ln x\) = 1/x) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 545 Td (-  d/dx \(sin x\) = cos x,   d/dx \(cos x\) = -sin x,   d/dx \(tan x\) = sec^2 x) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 528 Td (-  d/dx \(sin^-1 x\) = 1 / sqrt\(1 - x^2\),   d/dx \(tan^-1 x\) = 1 / \(1 + x^2\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 511 Td (-  Chain rule: d/dx f\(g\(x\)\) = f prime\(g\(x\)\) * g prime\(x\)) Tj ET
+0.94 0.97 0.87 rg 40 474 515 24 re f
+0.52 0.72 0.08 rg 40 474 5 24 re f
+BT /F2 12.5 Tf 0.08 0.12 0.05 rg 54 482 Td (3. Integration & Definite Properties) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 452 Td (-  Integral \(1/\(x^2 + a^2\)\) dx = \(1/a\) tan^-1\(x/a\) + C) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 435 Td (-  Integral e^x [f\(x\) + f prime\(x\)] dx = e^x f\(x\) + C) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 418 Td (-  King property: int_0^a f\(x\) dx = int_0^a f\(a - x\) dx) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 401 Td (-  Even/Odd: int_-a^a f\(x\) dx = 0 if odd, 2 int_0^a f\(x\) dx if even) Tj ET
+0.94 0.97 0.87 rg 40 364 515 24 re f
+0.52 0.72 0.08 rg 40 364 5 24 re f
+BT /F2 12.5 Tf 0.08 0.12 0.05 rg 54 372 Td (4. Matrices & Determinants) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 342 Td (-  det\(A B\) = det\(A\) det\(B\),   det\(k A\) = k^n det\(A\)  \(n x n matrix\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 325 Td (-  A \(adj A\) = \(adj A\) A = det\(A\) I) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 308 Td (-  det\(adj A\) = det\(A\)^\(n-1\),   A^-1 = \(adj A\) / det\(A\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 291 Td (-  Cayley-Hamilton: every square matrix satisfies its characteristic eq) Tj ET
+0.88 0.90 0.92 RG 0.6 w 40 48 m 555 48 l S
+BT /F1 9 Tf 0.45 0.48 0.52 rg 40 32 Td (eamcetpro.tech  -  Free Study Resource for TS EAMCET Aspirants) Tj ET
+BT /F2 9 Tf 0.30 0.35 0.40 rg 500 32 Td (Page 1 / 2) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 3 0 R >>
+endobj
+5 0 obj
+<< /Length 1205 >>
+stream
+0.043 0.043 0.043 rg 0 742 595 100 re f
+0.784 0.969 0.318 rg 0 736 595 6 re f
+BT /F2 11 Tf 0.784 0.969 0.318 rg 40 806 Td (EAMCET PRO  |  MATHEMATICS HANDBOOK) Tj ET
+BT /F2 22 Tf 1 1 1 rg 40 776 Td (Mathematics Calculus & Vectors) Tj ET
+BT /F1 10.5 Tf 0.72 0.72 0.72 rg 40 755 Td (Rapid-revision identities, derivatives, integrals, matrices & probability) Tj ET
+0.94 0.97 0.87 rg 40 694 515 24 re f
+0.52 0.72 0.08 rg 40 694 5 24 re f
+BT /F2 12.5 Tf 0.08 0.12 0.05 rg 54 702 Td (5. Vectors & 3D Geometry) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 672 Td (-  Dot product: a . b = |a| |b| cos theta  \(zero if perpendicular\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 655 Td (-  Cross product: |a x b| = |a| |b| sin theta  \(area of parallelogram\)) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 638 Td (-  Scalar triple product [a b c] = volume of parallelepiped) Tj ET
+BT /F1 10.5 Tf 0.15 0.17 0.20 rg 52 621 Td (-  Distance of point from plane: |Ax1 + By1 + Cz1 + D| / sqrt\(A^2+B^2+C^2\)) Tj ET
+0.88 0.90 0.92 RG 0.6 w 40 48 m 555 48 l S
+BT /F1 9 Tf 0.45 0.48 0.52 rg 40 32 Td (eamcetpro.tech  -  Free Study Resource for TS EAMCET Aspirants) Tj ET
+BT /F2 9 Tf 0.30 0.35 0.40 rg 500 32 Td (Page 2 / 2) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 7 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R] /Count 2 >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000003251 00000 n 
+0000003387 00000 n 
+0000004643 00000 n 
+0000004779 00000 n 
+0000004842 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+4891
+%%EOF

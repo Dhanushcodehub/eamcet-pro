@@ -1301,7 +1301,7 @@ function RankTab({ score, setScore, rankCat, setRankCat, rankResult, onPredict, 
           </div>
         ) : (
           <div style={{ background: "#141414", border: "2px dashed #272727", borderRadius: 20, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "50px 40px", gap: 14, textAlign: "center", minHeight: 400 }}>
-            <MascotSticker name="empty" size={126} float alt="Eamy ready to predict your rank" />
+            <MascotSticker name="results" size={112} alt="Eamy ready to show your predicted rank" />
             <div>
               <div style={{ color: "#f4f4f4", fontSize: 16, fontWeight: 700, marginBottom: 6 }}>Ready to predict?</div>
               <div style={{ color: "#8c8c8c", fontSize: 13, maxWidth: 280, lineHeight: 1.6 }}>Enter your score to see your estimated rank across all categories.</div>

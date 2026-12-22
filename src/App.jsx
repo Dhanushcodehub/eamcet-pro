@@ -10,6 +10,7 @@ import { handoffToApp } from "./lib/authBridge.js";
 // ── Components ───────────────────────────────────────────────────────────────────
 import Shell from "./components/Shell.jsx";
 import SEO from "./components/SEO.jsx";
+import { MascotSticker } from "./components/MascotSticker.jsx";
 
 // ── Pages ────────────────────────────────────────────────────────────────────────
 const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
@@ -22,6 +23,9 @@ const ProgressPage = lazy(() => import("./pages/ProgressPage.jsx"));
 const LeaderboardPage = lazy(() => import("./pages/LeaderboardPage.jsx"));
 const SyllabusPage = lazy(() => import("./pages/SyllabusPage.jsx"));
 const FlashcardsPage = lazy(() => import("./pages/FlashcardsPage.jsx"));
+const PlannerPage = lazy(() => import("./pages/PlannerPage.jsx"));
+const VideoTimelinePage = lazy(() => import("./pages/VideoTimelinePage.jsx"));
+const ResourcesPage = lazy(() => import("./pages/ResourcesPage.jsx"));
 const PredictorPage = lazy(() => import("./pages/PredictorPage.jsx"));
 const PricingPage = lazy(() => import("./pages/PricingPage.jsx"));
 const ReferPage = lazy(() => import("./pages/ReferPage.jsx"));
@@ -30,9 +34,20 @@ const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 const AuthBridgePage = lazy(() => import("./pages/AuthBridgePage.jsx"));
 const LogoutPage = lazy(() => import("./pages/LogoutPage.jsx"));
+const LegalPage = lazy(() => import("./pages/LegalPage.jsx"));
+const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
+const OnboardingPage = lazy(() => import("./pages/OnboardingPage.jsx"));
+const ComingSoonPage = lazy(() => import("./pages/ComingSoonPage.jsx"));
 
 function PageFallback() {
-  return <div style={{ minHeight: "50vh", display: "grid", placeItems: "center", color: "#64748b", fontSize: 13 }}>Loading…</div>;
+  return (
+    <div style={{ minHeight: "60vh", background: "#0f0f0f", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, padding: 20, color: "#8c8c8c", fontSize: 13, fontFamily: "'Plus Jakarta Sans',sans-serif" }}>
+      <MascotSticker name="loading" size={92} alt="Eamy running to load page" />
+      <div style={{ width: 28, height: 28, border: "3px solid #262626", borderTopColor: "#c8f751", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+      <span>Loading…</span>
+      <style>{"@keyframes spin { to { transform: rotate(360deg); } }"}</style>
+    </div>
+  );
 }
 
 // ─── Root App ──────────────────────────────────────────────────────────────────
@@ -46,6 +61,18 @@ export default function App() {
   const sessionsRef = useRef([]);
   const [plan, setPlan]               = useState('free'); // 'free' | 'pro' | 'annual'
   const [planExpiresAt, setPlanExpiresAt] = useState(null);
+  const [isOnline, setIsOnline]       = useState(() => typeof navigator !== "undefined" ? navigator.onLine : true);
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
 
   const loadUserData = async (currentUser) => {
     const cached = localLoad(currentUser.uid);
@@ -75,17 +102,14 @@ export default function App() {
   useEffect(() => {
     if (!window._firebaseAuth) {
       setBootstrapping(false);
-      if (isAppHost() && window.location.pathname !== "/bridge") {
-        // Never expose a protected app route to the guest shell. Sending the
-        // same path to the marketing domain would render /dashboard there and
-        // open the guest sign-in modal over the app UI.
+      if (isAppHost() && !IS_LOCAL_DEV && window.location.pathname !== "/bridge") {
+        // Never expose a protected app route to the guest shell on app.eamcetpro.tech.
         goToMarketing("/login");
       }
       return undefined;
     }
-    const unsubscribe = onAuthStateChanged(window._firebaseAuth, (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(window._firebaseAuth, async (firebaseUser) => {
       if (firebaseUser) {
-        const profilePromise = db.get(`users/${firebaseUser.uid}`).catch(() => null);
         const passwordProvider = firebaseUser.providerData.some((provider) => provider.providerId === "password");
         const emailVerified = !passwordProvider || firebaseUser.emailVerified;
         setUser({
@@ -95,22 +119,31 @@ export default function App() {
           emailVerified,
         });
 
-        // Suspension check runs in the background so it does not delay sign-in.
-        profilePromise.then(async (profile) => {
-          if (profile?.status === "suspended") {
-            await signOut(window._firebaseAuth).catch(() => {});
-            setUser(null);
-            sessionsRef.current = [];
-            setSessions([]);
-            setPlan('free');
-            setPlanExpiresAt(null);
-            setBootstrapping(false);
-            goToMarketing("/login?reason=suspended");
-          }
-        });
+        let profile = null;
+        try { profile = await db.get(`users/${firebaseUser.uid}`); } catch (_) { profile = null; }
 
-        if (emailVerified && isAppHost() && ["/", "/login", "/signup"].includes(window.location.pathname)) {
-          goToApp("/dashboard");
+        if (profile?.status === "suspended") {
+          await signOut(window._firebaseAuth).catch(() => {});
+          setUser(null);
+          sessionsRef.current = [];
+          setSessions([]);
+          setPlan('free');
+          setPlanExpiresAt(null);
+          setBootstrapping(false);
+          goToMarketing("/login?reason=suspended");
+          return;
+        }
+
+        // Decide where a freshly signed-in user should land.
+        const onboardingChoice = profile?.onboardingChoice;
+        const appDestination = !onboardingChoice
+          ? "/onboarding"
+          : onboardingChoice === "ap"
+            ? "/coming-soon"
+            : "/dashboard";
+
+        if (emailVerified && isAppHost() && (IS_LOCAL_DEV ? ["/login", "/signup"] : ["/", "/login", "/signup"]).includes(window.location.pathname)) {
+          goToApp(appDestination);
         }
         if (emailVerified && !isAppHost() && ["/login", "/signup", "/pricing", "/refer", "/dashboard", "/papers", "/progress", "/flashcards", "/leaderboard", "/syllabus", "/predictor", "/admin"].includes(window.location.pathname)) {
           handoffToApp().catch((error) => console.error("[Auth bridge] Could not open app:", error));
@@ -124,9 +157,20 @@ export default function App() {
         if (isAppHost() && window.location.pathname !== "/bridge") {
           // A signed-out user must leave the app host entirely. Clear the
           // marketing session too, so sign-in is required again.
-          if (IS_LOCAL_DEV) {
-            const path = window.location.pathname;
-            if (path !== "/logout" && path !== "/login" && path !== "/signup" && path !== "/verify") navigate("/login");
+          const path = window.location.pathname;
+          const isPublicOrSelfGated =
+            path === "/privacy" ||
+            path === "/terms" ||
+            path === "/refund-policy" ||
+            path === "/shipping-policy" ||
+            path === "/contact" ||
+            path === "/admin";
+          if (isPublicOrSelfGated) {
+            // Public legal/contact pages and self-gated /admin stay open so AdminGate renders its own login screen.
+          } else if (IS_LOCAL_DEV) {
+            // In local dev, allow viewing the public Home page and guest-accessible pages directly.
+            const publicLocalPaths = ["/", "/logout", "/login", "/signup", "/verify", "/contact", "/admin", "/pricing", "/refer", "/predictor", "/planner", "/videos", "/resources", "/syllabus", "/papers", "/flashcards", "/leaderboard"];
+            if (!publicLocalPaths.includes(path)) navigate("/login");
           } else {
             goToMarketing("/logout");
           }
@@ -247,9 +291,10 @@ export default function App() {
   // ── Bootstrapping spinner ─────────────────────────────────────────────────────
   if (bootstrapping) {
     return (
-      <div style={{ minHeight: "100vh", background: "#f8faff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ minHeight: "100vh", background: "#0f0f0f", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: 20, fontFamily: "'Plus Jakarta Sans',sans-serif" }}>
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-        <div style={{ width: 40, height: 40, border: "3px solid rgba(37,99,235,0.1)", borderTop: "3px solid #2563eb", borderRadius: "50%", animation: "spin 1s linear infinite" }} />
+        <MascotSticker name="loading" size={108} alt="Eamy sprinting to load EAMCET Pro" />
+        <div style={{ width: 34, height: 34, border: "3px solid #262626", borderTop: "3px solid #c8f751", borderRadius: "50%", animation: "spin 0.9s linear infinite" }} />
       </div>
     );
   }
@@ -257,16 +302,34 @@ export default function App() {
   // ── Main App Render ─────────────────────────────────────────────────────────
   return (
     <>
+      {!isOnline && (
+        <div role="status" style={{
+          position: "fixed", bottom: 16, right: 16, left: 16, maxWidth: 380, marginLeft: "auto", zIndex: 9999,
+          background: "#191919", border: "1px solid rgba(248,113,113,0.45)", borderRadius: 16, padding: "12px 14px",
+          display: "flex", alignItems: "center", gap: 12, boxShadow: "0 16px 40px rgba(0,0,0,0.65)",
+          fontFamily: "'Plus Jakarta Sans',sans-serif",
+        }}>
+          <MascotSticker name="offline" size={56} alt="Eamy looking at disconnected Wi-Fi" />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: "#f4f4f4" }}>No internet connection</div>
+            <div style={{ fontSize: 11.5, color: "#8c8c8c", marginTop: 2 }}>Check your network to sync progress.</div>
+          </div>
+          <button onClick={() => window.location.reload()} style={{
+            background: "#c8f751", color: "#0b0b0b", border: 0, borderRadius: 9,
+            padding: "7px 11px", fontSize: 11.5, fontWeight: 800, cursor: "pointer", flexShrink: 0,
+          }}>Retry</button>
+        </div>
+      )}
       <Suspense fallback={<PageFallback />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<>
           <SEO title="Sign In to Your Account - EAMCET Pro" description="Securely log in to your EAMCET Pro account to access mock tests and analytics." path="/login" />
-          <AuthPage user={user} onLogin={u => { setUser(u); if (u.emailVerified) goToApp("/dashboard"); }} defaultMode="login" />
+          <AuthPage user={user} onLogin={u => { setUser(u); if (u.emailVerified) goToApp("/onboarding"); }} defaultMode="login" />
         </>} />
         <Route path="/signup" element={<>
           <SEO title="Create Your Account - EAMCET Pro" description="Join thousands of EAMCET aspirants. Create your free account and start practicing with official mock tests." path="/signup" />
-          <AuthPage user={user} onLogin={u => { setUser(u); if (u.emailVerified) goToApp("/dashboard"); }} defaultMode="signup" />
+          <AuthPage user={user} onLogin={u => { setUser(u); if (u.emailVerified) goToApp("/onboarding"); }} defaultMode="signup" />
         </>} />
         <Route path="/verify" element={<>
           <SEO title="Verify Email" description="Confirm your email address to activate your EAMCET Pro account." path="/verify" />
@@ -274,6 +337,13 @@ export default function App() {
         </>} />
         <Route path="/bridge" element={<AuthBridgePage />} />
         <Route path="/logout" element={<LogoutPage />} />
+        <Route path="/privacy" element={<LegalPage type="privacy" />} />
+        <Route path="/terms" element={<LegalPage type="terms" />} />
+        <Route path="/refund-policy" element={<LegalPage type="refunds" />} />
+        <Route path="/shipping-policy" element={<LegalPage type="shipping" />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/onboarding" element={<OnboardingPage user={user} />} />
+        <Route path="/coming-soon" element={<ComingSoonPage user={user} />} />
         <Route path="/pricing" element={<PricingPage user={user} plan={plan} onPaymentConfirmed={refreshEntitlement} />} />
         <Route path="/refer" element={<ReferPage user={user} plan={plan} />} />
         <Route path="/admin" element={<AdminPage />} />
@@ -285,6 +355,21 @@ export default function App() {
               <Route path="dashboard" element={<>
                 <SEO title="Dashboard" description="Your EAMCET Pro dashboard." path="/dashboard" />
                 <Dashboard user={user} plan={plan} streak={streak} accuracy={accuracy} totalPapers={totalPapers} sessions={sessions} onStartPaper={p => { if(!user) { handleRequireAuth(); return; } setActivePaper(p); navigate("/exam"); }} onRequireAuth={handleRequireAuth} />
+              </>} />
+
+              <Route path="planner" element={<>
+                <SEO title="Study Planner & Pomodoro" description="Notion-style EAMCET to-do workspace and Pomodoro focus timer." path="/planner" />
+                <PlannerPage user={user} />
+              </>} />
+
+              <Route path="videos" element={<>
+                <SEO title="Video Lectures Timeline" description="Chapter-wise YouTube playlists and important topic videos for TS EAMCET." path="/videos" />
+                <VideoTimelinePage user={user} />
+              </>} />
+
+              <Route path="resources" element={<>
+                <SEO title="Resource PDF Library" description="Free formula sheets, short notes, and community-shared TS EAMCET PDFs." path="/resources" />
+                <ResourcesPage user={user} />
               </>} />
 
               <Route path="papers" element={<>
@@ -318,7 +403,7 @@ export default function App() {
               </>} />
 
               <Route path="pricing" element={<>
-                <SEO title="Pricing" description="EAMCET Pro plans — Free, Pro at ₹199/month, and Annual." path="/pricing" />
+                <SEO title="Pricing" description="EAMCET Pro plans — Free, Pro at ₹99/month, and Pro Annual at ₹699/year." path="/pricing" />
                 <PricingPage user={user} plan={plan} onPaymentConfirmed={refreshEntitlement} />
               </>} />
 

@@ -1,13 +1,17 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, TrendingUp, Trophy, BookOpen, Layers, Target, Menu, X, ChevronLeft, ChevronRight, LogOut, LogIn, Zap, Star, Crown, MoreHorizontal } from "lucide-react";
-import { MascotStyles, DoodleRocket } from "./MascotSticker.jsx";
+import { LayoutDashboard, FileText, TrendingUp, Trophy, BookOpen, Layers, Target, CheckSquare, PlaySquare, FolderOpen, Menu, X, ChevronLeft, ChevronRight, LogOut, LogIn, Zap, Star, Crown, MoreHorizontal } from "lucide-react";
+import { MascotStyles, MascotSticker, DoodleRocket } from "./MascotSticker.jsx";
+import { cachedSiteSettings, fetchSiteSettings } from "../lib/siteStore.js";
 
 const NAV_GROUPS = [
   {
     label: "Workspace",
     items: [
       { id: "dashboard", label: "Dashboard", path: "/dashboard", icon: <LayoutDashboard size={19} /> },
+      { id: "planner", label: "Study Planner", path: "/planner", icon: <CheckSquare size={19} />, badge: true },
+      { id: "videos", label: "Video Lectures", path: "/videos", icon: <PlaySquare size={19} />, badge: true },
+      { id: "resources", label: "Resources / PDFs", path: "/resources", icon: <FolderOpen size={19} />, badge: true },
       { id: "papers", label: "Papers", path: "/papers", icon: <FileText size={19} /> },
       { id: "flashcards", label: "Flashcards", path: "/flashcards", icon: <Layers size={19} /> },
       { id: "progress", label: "Progress", path: "/progress", icon: <TrendingUp size={19} /> },
@@ -29,6 +33,14 @@ function Shell({ user, plan = 'free', onLogout, children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [siteSettings, setSiteSettings] = useState(cachedSiteSettings);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    fetchSiteSettings().then((s) => { if (alive && s) setSiteSettings(s); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
   const navRef = useRef(null);
   const itemRefs = useRef([]);
   const indicatorRef = useRef(null);
@@ -120,7 +132,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [currentId]);
-  const isDarkPage = ["dashboard", "papers", "flashcards", "progress", "predictor", "syllabus", "leaderboard"].includes(currentId);
+  const isDarkPage = ["dashboard", "planner", "videos", "papers", "flashcards", "progress", "predictor", "syllabus", "leaderboard"].includes(currentId);
 
   return (
     <div className="app-layout">
@@ -163,17 +175,17 @@ function Shell({ user, plan = 'free', onLogout, children }) {
           height: 42px;
         }
 
-        .brand-container { display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap; }
+        .brand-container { display: flex; align-items: center; gap: 9px; overflow: hidden; white-space: nowrap; }
 
         .brand-logo {
-          width: 38px; height: 34px; border-radius: 10px;
+          width: auto; height: 24px; border-radius: 0;
           background: transparent;
-          overflow: hidden; flex-shrink: 0;
+          overflow: visible; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
         }
-        .brand-logo img { width: 100%; height: auto; max-height: 28px; object-fit: contain; display: block; }
+        .brand-logo img { width: auto; height: 24px; object-fit: contain; display: block; }
 
-        .brand-text { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #f5f5f5; letter-spacing: 0.005em; text-transform: uppercase; transition: opacity 0.3s ease; }
+        .brand-text { font-family: 'Anton', sans-serif; font-size: 24px; font-weight: 400; line-height: 1; color: #f5f5f5; letter-spacing: 0.03em; text-transform: uppercase; transition: opacity 0.3s ease; display: inline-flex; align-items: center; }
         .brand-text span { color: #c8f751; }
 
         .desktop-toggle {
@@ -462,7 +474,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
               <DoodleRocket size={38} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="upgrade-card-title">Go Pro</div>
-                <div className="upgrade-card-sub">₹199/mo · all papers</div>
+                <div className="upgrade-card-sub">₹99/mo · all papers</div>
               </div>
               <button className="upgrade-btn" onClick={() => navigate('/pricing')}>
                 <Zap size={13} /> Upgrade
@@ -482,11 +494,14 @@ function Shell({ user, plan = 'free', onLogout, children }) {
                   </div>
                 )}
               </div>
-              <div className="sidebar-profile-text">
+              <div className="sidebar-profile-text" style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ margin: 0, color: '#f0f0f0', fontSize: 13, fontWeight: 600 }}>{user ? user.name : 'Guest'}</p>
                 <p style={{ margin: 0, color: '#6f6f6f', fontSize: 11, fontWeight: 500, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
                   {plan === 'pro' ? (<><Star size={10} color="#c8f751" fill="#c8f751" /> Pro Member</>) : plan === 'annual' ? (<><Crown size={10} color="#c8f751" fill="#c8f751" /> Annual Pro</>) : user ? 'Free Plan' : 'Not logged in'}
                 </p>
+              </div>
+              <div className="sidebar-profile-text" style={{ flexShrink: 0 }}>
+                <MascotSticker name="profile" size={34} alt="Eamy thumbs up" />
               </div>
             </div>
 
@@ -507,6 +522,34 @@ function Shell({ user, plan = 'free', onLogout, children }) {
         className={`main-content ${isDarkPage ? 'main-dark' : ''}`}
         onClick={() => { if (mobileMenuOpen) setMobileMenuOpen(false); }}
       >
+        {siteSettings?.announcementEnabled && siteSettings?.announcementText && !bannerDismissed && (
+          <div style={{
+            display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap",
+            background: "rgba(200,247,81,0.1)", border: "1px solid rgba(200,247,81,0.3)", borderRadius: 12,
+            padding: "9px 14px", marginBottom: 14, color: "#f4f4f4", fontSize: 12.5, fontWeight: 600,
+          }}>
+            <span>{siteSettings.announcementText}</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              {siteSettings.announcementLink && (
+                <button
+                  type="button"
+                  onClick={() => navigate(siteSettings.announcementLink)}
+                  style={{ background: "#c8f751", color: "#0b0b0b", border: "none", borderRadius: 99, padding: "4px 11px", fontSize: 11, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" }}
+                >
+                  Open →
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setBannerDismissed(true)}
+                aria-label="Dismiss announcement"
+                style={{ background: "none", border: "none", color: "#a3a3a3", cursor: "pointer", display: "flex", padding: 2 }}
+              >
+                <X size={15} />
+              </button>
+            </div>
+          </div>
+        )}
         {children}
       </div>
 
@@ -589,7 +632,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
               <div className="upgrade-card">
                 <div>
                   <div className="upgrade-card-title">Go Pro</div>
-                  <div className="upgrade-card-sub">₹199/mo · all papers</div>
+                  <div className="upgrade-card-sub">₹99/mo · all papers</div>
                 </div>
                 <button className="upgrade-btn" onClick={() => navigate('/pricing')}>
                   <Zap size={13} /> Upgrade
