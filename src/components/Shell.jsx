@@ -132,7 +132,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [currentId]);
-  const isDarkPage = ["dashboard", "planner", "videos", "papers", "flashcards", "progress", "predictor", "syllabus", "leaderboard"].includes(currentId);
+  const isDarkPage = ["dashboard", "planner", "videos", "papers", "flashcards", "progress", "predictor", "syllabus", "leaderboard", "resources"].includes(currentId);
 
   return (
     <div className="app-layout">
