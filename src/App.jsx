@@ -109,7 +109,7 @@ export default function App() {
         if (emailVerified && isAppHost() && ["/", "/login", "/signup"].includes(window.location.pathname)) {
           goToApp("/dashboard");
         }
-        if (emailVerified && !isAppHost() && ["/pricing", "/refer", "/dashboard", "/papers", "/progress", "/flashcards", "/leaderboard", "/syllabus", "/predictor", "/admin"].includes(window.location.pathname)) {
+        if (emailVerified && !isAppHost() && ["/login", "/signup", "/pricing", "/refer", "/dashboard", "/papers", "/progress", "/flashcards", "/leaderboard", "/syllabus", "/predictor", "/admin"].includes(window.location.pathname)) {
           handoffToApp().catch((error) => console.error("[Auth bridge] Could not open app:", error));
         }
       } else {
