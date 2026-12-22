@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { LayoutDashboard, FileText, TrendingUp, Trophy, BookOpen, Layers, Target, Menu, X, ChevronLeft, ChevronRight, LogOut, LogIn, Zap, Star, Crown, MoreHorizontal } from "lucide-react";
+import { MascotStyles, DoodleRocket } from "./MascotSticker.jsx";
 
 const NAV_GROUPS = [
   {
@@ -123,6 +124,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
 
   return (
     <div className="app-layout">
+      <MascotStyles />
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
         ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -164,12 +166,12 @@ function Shell({ user, plan = 'free', onLogout, children }) {
         .brand-container { display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap; }
 
         .brand-logo {
-          width: 34px; height: 34px; border-radius: 10px;
-          background: #000000;
+          width: 38px; height: 34px; border-radius: 10px;
+          background: transparent;
           overflow: hidden; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
         }
-        .brand-logo img { width: 22px; height: 22px; object-fit: contain; display: block; }
+        .brand-logo img { width: 100%; height: auto; max-height: 28px; object-fit: contain; display: block; }
 
         .brand-text { font-size: 17px; font-weight: 800; color: #f5f5f5; letter-spacing: -0.6px; transition: opacity 0.3s ease; }
         .brand-text span { color: #c8f751; }
@@ -415,7 +417,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
       <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
         <div className="sidebar-header">
           <div className="brand-container">
-            <div className="brand-logo"><img src="/logo.png" alt="EAMCET Pro Logo" /></div>
+            <div className="brand-logo"><img src="/logo-white.png" alt="EAMCET Pro Logo" /></div>
             <span className="brand-text">EAMCET <span>Pro</span></span>
           </div>
 
@@ -456,8 +458,9 @@ function Shell({ user, plan = 'free', onLogout, children }) {
 
           {/* Upgrade banner — only for free users */}
           {user && plan === 'free' && (
-            <div className="upgrade-card">
-              <div>
+            <div className="upgrade-card eamy-hover-parent" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <DoodleRocket size={38} />
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="upgrade-card-title">Go Pro</div>
                 <div className="upgrade-card-sub">₹199/mo · all papers</div>
               </div>

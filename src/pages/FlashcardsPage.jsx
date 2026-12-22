@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { FLASHCARDS } from "../data/flashcards.js";
+import { MascotSticker } from "../components/MascotSticker.jsx";
 import {
   Atom, FlaskConical, Compass, ChevronLeft, ChevronRight,
   RotateCcw, Check, BookOpen, Brain, Trophy, Layers, Play, Lock, Zap,
@@ -335,15 +336,8 @@ function FlashcardsPage({ plan = 'free', onUpgrade }) {
       {view === "selection" ? (
         <div className="fc-fade" style={{ width: "100%", maxWidth: 1100, margin: "0 auto", paddingBottom: 40 }}>
           {/* Header */}
-          <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 22, flexWrap: "wrap" }}>
-            <div style={{
-              width: 46, height: 46, borderRadius: 14, flexShrink: 0,
-              background: `linear-gradient(145deg, ${C.lime}, #a6e02e)`,
-              display: "flex", alignItems: "center", justifyContent: "center", color: "#0b0b0b",
-              boxShadow: "0 10px 26px -10px rgba(200,247,81,0.6)",
-            }}>
-              <Brain size={23} />
-            </div>
+          <div className="eamy-hover-parent" style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 22, flexWrap: "wrap" }}>
+            <MascotSticker name="flashcards" size={88} float alt="Eamy juggling flashcards" />
             <div style={{ minWidth: 0, flex: 1 }}>
               <h1 style={{ margin: 0, color: C.text, fontSize: 23, fontWeight: 800, letterSpacing: -0.7 }}>
                 Flashcards

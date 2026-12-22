@@ -6,12 +6,27 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
   GoogleAuthProvider,
-  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
 } from "firebase/auth";
 import GlobalStyles from "../components/GlobalStyles";
 import NotificationBar from "../components/NotificationBar";
 import Field from "../components/Field";
 import { handoffToApp } from "../lib/authBridge.js";
+import { MascotSticker, MascotStyles } from "../components/MascotSticker.jsx";
+
+function googleAuthErrorMessage(e) {
+  const messages = {
+    "auth/operation-not-allowed": "Google Sign-In is not enabled for this app. Please use email sign-in or try again later.",
+    "auth/unauthorized-domain": `This domain (${window.location.hostname}) is not allowed for sign-in. Please contact support.`,
+    "auth/invalid-api-key": "Authentication service is not configured correctly. Please contact support.",
+    "auth/network-request-failed": "Network error. Please check your internet connection and try again.",
+    "auth/account-exists-with-different-credential": "An account already exists with this email. Please sign in with email and password.",
+    "auth/web-storage-unsupported": "Your browser blocks the storage needed for Google sign-in. Enable cookies/site data or use another browser.",
+    "auth/operation-not-supported-in-this-environment": "Google sign-in needs a secure HTTPS connection. Open the site over HTTPS and try again.",
+  };
+  return messages[e?.code] || e?.message || "Google Sign-In failed. Please try again.";
+}
 
 function AuthPage({ user, onLogin, defaultMode = "login" }) {
   const [mode, setMode] = useState(defaultMode); // "login" | "signup"
@@ -27,6 +42,30 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
     const handedOff = await handoffToApp();
     if (!handedOff) onLogin(payload);
   };
+
+  // Complete the Google redirect sign-in when Google sends the user back.
+  useEffect(() => {
+    const auth = window._firebaseAuth;
+    if (!auth) return undefined;
+    let active = true;
+    setLoading(true);
+    getRedirectResult(auth)
+      .then(async (result) => {
+        if (!result?.user || !active) return;
+        await completeAuthentication({
+          uid: result.user.uid,
+          name: result.user.displayName || result.user.email?.split("@")[0] || "User",
+          email: result.user.email,
+          emailVerified: true,
+        });
+      })
+      .catch((e) => {
+        console.error("[Google Auth Redirect Error] code:", e.code, "message:", e.message);
+        if (active) setErr(googleAuthErrorMessage(e));
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   // Referral tracking
   useEffect(() => {
@@ -109,38 +148,16 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
   const handleGoogleLogin = async () => {
     setLoading(true); setErr("");
     try {
-      if (window._firebaseAuth) {
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        try {
-          const cred = await signInWithPopup(window._firebaseAuth, provider);
-          await completeAuthentication({
-            uid: cred.user.uid,
-            name: cred.user.displayName || cred.user.email?.split("@")[0] || "User",
-            email: cred.user.email,
-            emailVerified: true,
-          });
-        } catch (popupErr) {
-          if (popupErr.code === "auth/popup-blocked" || popupErr.code === "auth/popup-closed-by-user") {
-            setErr("Google pop-up was blocked or closed. Please allow pop-ups for this site or try again.");
-          } else {
-            throw popupErr;
-          }
-        }
-      } else {
+      if (!window._firebaseAuth) {
         throw new Error("Authentication is not configured. Add the Firebase environment variables before using sign-in.");
       }
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      // Redirect sign-in: Google opens as a full page, then returns here.
+      await signInWithRedirect(window._firebaseAuth, provider);
     } catch (e) {
       console.error("[Google Auth Error] code:", e.code, "message:", e.message);
-      const errorMessages = {
-        "auth/operation-not-allowed": "Google Sign-In is not enabled. Go to Firebase Console → Authentication → Sign-in method → Google → Enable it.",
-        "auth/unauthorized-domain": `Domain not authorized. Add '${window.location.hostname}' to Firebase Console → Authentication → Settings → Authorized Domains.`,
-        "auth/cancelled-popup-request": "Sign-in was cancelled. Please try again.",
-        "auth/invalid-api-key": "Firebase API key is invalid. Check your .env file.",
-        "auth/network-request-failed": "Network error. Please check your internet connection.",
-        "auth/account-exists-with-different-credential": "An account already exists with this email. Try signing in with email/password.",
-      };
-      setErr(errorMessages[e.code] || e.message || `Error [${e.code || 'unknown'}]: Google Sign-In failed. Please try again.`);
+      setErr(googleAuthErrorMessage(e));
       setLoading(false);
     }
   };
@@ -162,6 +179,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
   return (
     <div className="auth-container">
       <GlobalStyles />
+      <MascotStyles />
       {/* Decorative circles */}
       <div className="auth-decorative" style={{ position: "absolute", top: "-100px", right: "-100px", width: 400, height: 400, borderRadius: "50%", border: "1.5px solid rgba(0, 21, 42, 0.05)", pointerEvents: "none" }} />
       <div className="auth-decorative" style={{ position: "absolute", bottom: "-150px", left: "-100px", width: 500, height: 500, borderRadius: "50%", border: "1.5px solid rgba(0, 21, 42, 0.05)", pointerEvents: "none" }} />
@@ -169,9 +187,12 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
       <div className="auth-card" style={{ position: "relative", overflow: "hidden" }}>
         <>
           {/* Logo */}
-            <div style={{ textAlign: "center", marginBottom: 40 }}>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-                <img src="/logo.png" alt="EAMCET Pro Logo" style={{ width: 48, height: 42, borderRadius: 12, background: "#000000", objectFit: "contain" }} />
+            <div style={{ textAlign: "center", marginBottom: 32 }}>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
+                <MascotSticker name="hero" size={88} float alt="Eamy welcoming you" />
+              </div>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                <img src="/logo-black.png" alt="EAMCET Pro Logo" style={{ height: 28, width: "auto", objectFit: "contain", display: "block" }} />
                 <span style={{ fontSize: 24, fontWeight: 800, color: "#171c1f", letterSpacing: -0.8 }}>EAMCET <span style={{ color: "#2563eb" }}>Pro</span></span>
               </div>
               <p style={{ color: "#43474d", fontSize: 13, margin: 0, fontWeight: 500, letterSpacing: 0.2 }}>The Curated Intelligence Practice Platform</p>

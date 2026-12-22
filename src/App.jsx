@@ -12,7 +12,6 @@ import Shell from "./components/Shell.jsx";
 import SEO from "./components/SEO.jsx";
 
 // ── Pages ────────────────────────────────────────────────────────────────────────
-import AuthPopup from "./components/AuthPopup.jsx";
 const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
 const AuthPage = lazy(() => import("./pages/AuthPage.jsx"));
 const Dashboard = lazy(() => import("./pages/Dashboard.jsx"));
@@ -44,7 +43,6 @@ export default function App() {
   const [analysisData, setAnalysisData] = useState(null);
   const [sessions, setSessions]       = useState([]);
   const sessionsRef = useRef([]);
-  const [showAuthPopup, setShowAuthPopup] = useState(false);
   const [plan, setPlan]               = useState('free'); // 'free' | 'pro' | 'annual'
   const [planExpiresAt, setPlanExpiresAt] = useState(null);
 
@@ -66,7 +64,11 @@ export default function App() {
     return profile;
   };
 
-  const handleRequireAuth = () => setShowAuthPopup(true);
+  // Guests go to the full sign-up page, never a sign-up pop-up.
+  const handleRequireAuth = () => {
+    if (isAppHost()) goToMarketing("/signup");
+    else navigate("/signup");
+  };
 
   // ── Auth persistence listener ─────────────────────────────────────────────
   useEffect(() => {
@@ -234,14 +236,6 @@ export default function App() {
   // ── Main App Render ─────────────────────────────────────────────────────────
   return (
     <>
-      <AuthPopup 
-        isOpen={showAuthPopup} 
-        onClose={() => setShowAuthPopup(false)} 
-        onLogin={() => {
-          setShowAuthPopup(false);
-          goToApp("/login");
-        }} 
-      />
       <Suspense fallback={<PageFallback />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />

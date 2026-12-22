@@ -8,6 +8,7 @@ import {
   AlertCircle, Building2, MapPin, Award, TrendingDown, Info,
   ArrowLeft, SlidersHorizontal, Search, X, BookOpen, Download,
 } from "lucide-react";
+import { MascotSticker, DoodleCrystal } from "../components/MascotSticker.jsx";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -617,7 +618,7 @@ function ResultsView({
         <body>
           <div class="header">
             <div>
-              <img src="https://eamcetpro.tech/logo.png" alt="EAMCET Pro Logo" style="width:72px;height:48px;object-fit:contain;background:#000;border-radius:10px;margin-bottom:12px;">
+              <img src="${window.location.origin}/logo-black.png" alt="EAMCET Pro Logo" style="height:36px;width:auto;object-fit:contain;display:block;margin-bottom:10px;">
               <h1 class="brand-title">EAMCET<span>Pro</span></h1>
               <p class="brand-subtitle">TG EAMCET College Predictor Report · eamcetpro.tech</p>
             </div>
@@ -1077,9 +1078,7 @@ function CollegeForm({
       }}>
         {/* Header */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 28 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 13, background: "rgba(200,247,81,0.10)", border: "1px solid rgba(200,247,81,0.30)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <GraduationCap size={22} color="#c8f751" />
-          </div>
+          <DoodleCrystal size={54} />
           <div>
             <div style={{ color: "#f4f4f4", fontSize: 16, fontWeight: 700 }}>Eligibility Matcher</div>
             <div style={{ color: "#8c8c8c", fontSize: 12 }}>Exact 2024 closing ranks by caste, region & gender</div>
@@ -1299,13 +1298,11 @@ function RankTab({ score, setScore, rankCat, setRankCat, rankResult, onPredict, 
             </button>
           </div>
         ) : (
-          <div style={{ background: "#141414", border: "2px dashed #272727", borderRadius: 20, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "60px 40px", gap: 16, textAlign: "center", minHeight: 400 }}>
-            <div style={{ width: 64, height: 64, borderRadius: "50%", background: "#191919", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(0,0,0,0.03)" }}>
-              <TrendingDown size={32} color="#4a4a4a" />
-            </div>
+          <div style={{ background: "#141414", border: "2px dashed #272727", borderRadius: 20, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "50px 40px", gap: 14, textAlign: "center", minHeight: 400 }}>
+            <MascotSticker name="empty" size={126} float alt="Eamy ready to predict your rank" />
             <div>
-              <div style={{ color: "#8c8c8c", fontSize: 16, fontWeight: 600, marginBottom: 8 }}>Ready to predict?</div>
-              <div style={{ color: "#6f6f6f", fontSize: 13, maxWidth: 280, lineHeight: 1.6 }}>Enter your score to see your estimated rank across all categories.</div>
+              <div style={{ color: "#f4f4f4", fontSize: 16, fontWeight: 700, marginBottom: 6 }}>Ready to predict?</div>
+              <div style={{ color: "#8c8c8c", fontSize: 13, maxWidth: 280, lineHeight: 1.6 }}>Enter your score to see your estimated rank across all categories.</div>
             </div>
           </div>
         )}

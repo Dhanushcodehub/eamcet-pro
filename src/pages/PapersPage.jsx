@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { FileText, Timer, BookOpen, Lock, Zap, ArrowRight } from "lucide-react";
 import { PAPER_SETS } from "../data/index.js";
 import { isPaperAvailable, cachedPaperOverrides, fetchPaperOverrides } from "../lib/adminStore.js";
+import { MascotSticker } from "../components/MascotSticker.jsx";
 
 const FREE_PAPER_LIMIT = 3;
 
@@ -106,10 +107,13 @@ function PapersPage({ sessions, onStart, plan = 'free', onUpgrade }) {
       `}</style>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
-        <div>
-          <h1 style={{ margin: "0 0 5px", color: C.text, fontSize: 23, fontWeight: 800, letterSpacing: -0.7 }}>Previous Year Papers</h1>
-          <p style={{ margin: 0, color: C.muted, fontSize: 12.5 }}>Practice official TG EAMCET papers from past years</p>
+      <div className="eamy-hover-parent" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, marginBottom: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <MascotSticker name="papers" size={82} float alt="Eamy checking off exam papers" />
+          <div>
+            <h1 style={{ margin: "0 0 5px", color: C.text, fontSize: 23, fontWeight: 800, letterSpacing: -0.7 }}>Previous Year Papers</h1>
+            <p style={{ margin: 0, color: C.muted, fontSize: 12.5 }}>Practice official TG EAMCET papers from past years</p>
+          </div>
         </div>
         {!isPro && (
           <div className="free-banner">

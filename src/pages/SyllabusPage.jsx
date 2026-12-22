@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Atom, FlaskConical, Compass, BookOpen, Layers, Sparkles, CheckCircle2 } from "lucide-react";
+import { MascotSticker, DoodleRoadmap } from "../components/MascotSticker.jsx";
 
 const C = {
   card: "#191919",
@@ -115,19 +116,20 @@ function SyllabusPage() {
       `}</style>
 
       {/* Header */}
-      <div className="syl-fade" style={{ marginBottom: 20, display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 13, background: C.lime, color: "#0b0b0b", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <BookOpen size={22} />
-          </div>
+      <div className="syl-fade eamy-hover-parent" style={{ marginBottom: 20, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <DoodleRoadmap size={58} />
           <div>
             <h1 style={{ margin: 0, fontSize: 23, fontWeight: 800, color: C.text, letterSpacing: -0.7 }}>Syllabus</h1>
             <p style={{ margin: "4px 0 0", color: C.muted, fontSize: 12.5 }}>Complete TG EAPCET chapter-by-chapter breakdown</p>
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 7, background: tint, border: `1px solid ${color}44`, borderRadius: 99, padding: "6px 12px" }}>
-          <Sparkles size={12} color={color} />
-          <span style={{ fontSize: 11, color, fontWeight: 700 }}>{topicCount} topics mapped</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <MascotSticker name="hero" size={76} float alt="Eamy syllabus guide" />
+          <div style={{ display: "flex", alignItems: "center", gap: 7, background: tint, border: `1px solid ${color}44`, borderRadius: 99, padding: "6px 12px" }}>
+            <Sparkles size={12} color={color} />
+            <span style={{ fontSize: 11, color, fontWeight: 700 }}>{topicCount} topics mapped</span>
+          </div>
         </div>
       </div>
 

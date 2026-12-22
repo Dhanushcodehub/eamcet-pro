@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import SEO from '../components/SEO.jsx';
 import LeadForm from '../components/LeadForm.jsx';
+import { MascotSticker, MascotStyles } from '../components/MascotSticker.jsx';
 import { marketingUrl } from '../lib/utils.js';
 import {
   ArrowRight, CheckCircle2, BarChart3, Target,
@@ -251,12 +252,13 @@ export default function LandingPage() {
         path="/" 
       />
       <style dangerouslySetInnerHTML={{ __html: styles }} />
+      <MascotStyles />
 
       {/* --- Navbar --- */}
       <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
         <div className="nav-container">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }} onClick={() => window.scrollTo(0, 0)}>
-            <img src="/logo.png" alt="EAMCET Pro Logo" style={{ width: 40, height: 40, objectFit: 'contain', background: '#000000', borderRadius: 10, flexShrink: 0 }} />
+            <img src="/logo-black.png" alt="EAMCET Pro Logo" style={{ height: 28, width: 'auto', objectFit: 'contain', flexShrink: 0, display: 'block' }} />
             <span className="sora-font" style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', letterSpacing: '-0.03em' }}>
               EAMCET<span style={{ color: '#2563eb' }}>Pro</span>
             </span>
@@ -289,7 +291,7 @@ export default function LandingPage() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 60 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <img src="/logo.png" alt="EAMCET Pro Logo" style={{ width: 40, height: 40, objectFit: 'contain', background: '#000000', borderRadius: 10 }} />
+                <img src="/logo-black.png" alt="EAMCET Pro Logo" style={{ height: 30, width: 'auto', objectFit: 'contain', display: 'block' }} />
                 <span className="sora-font" style={{ fontSize: 24, fontWeight: 700 }}>EAMCET<span style={{ color: '#2563eb' }}>Pro</span></span>
               </div>
               <button onClick={() => setMobileMenuOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={32} /></button>
@@ -692,7 +694,10 @@ export default function LandingPage() {
 
       {/* --- CTA Section --- */}
       <section className="cta-section">
-        <div className="cta-content">
+        <div className="cta-content eamy-hover-parent">
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 18 }}>
+            <MascotSticker name="streak" size={132} float alt="Eamy cheering you on" />
+          </div>
           <h2 style={{ fontSize: 'clamp(36px, 5vw, 48px)' }}>Ready to crack EAMCET?</h2>
           <p>Join over 10,000+ students predicting their success and mastering the exam.</p>
           <a href={marketingUrl('/signup')} className="btn" style={{ background: 'white', color: '#2563eb', padding: '16px 36px', fontSize: 18, textDecoration: 'none', display: 'inline-block' }}>
@@ -705,7 +710,7 @@ export default function LandingPage() {
       <footer className="footer">
         <div className="footer-content">
           <div className="footer-brand">
-            <h3 className="sora-font"><img src="/logo.png" alt="EAMCET Pro Logo" style={{ width: 28, height: 28, objectFit: 'contain', background: '#000000', borderRadius: 7 }} /> EAMCET Pro</h3>
+            <h3 className="sora-font"><img src="/logo-white.png" alt="EAMCET Pro Logo" style={{ height: 24, width: 'auto', objectFit: 'contain', display: 'block' }} /> EAMCET Pro</h3>
             <p>The ultimate preparation companion for Telangana State Engineering, Agriculture & Medical Common Entrance Test.</p>
           </div>
 

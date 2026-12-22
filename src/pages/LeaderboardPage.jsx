@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { collection, onSnapshot } from "firebase/firestore";
 import { Flame, Trophy, Target, Zap, User, TrendingUp, Medal, Crown, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { getTodayStr } from "../lib/utils.js";
+import { MascotSticker, DoodleTrophy } from "../components/MascotSticker.jsx";
 
 import { FAKE_STUDENTS } from "../data/mockLeaderboard.js";
 
@@ -137,11 +138,9 @@ function LeaderboardPage({ user, streak, accuracy, sessions }) {
       `}</style>
 
       {/* Header */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18, flexWrap: "wrap", gap: 12 }}>
+      <div className="eamy-hover-parent" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18, flexWrap: "wrap", gap: 12 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 13, background: C.lime, color: "#0b0b0b", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <Trophy size={22} />
-          </div>
+          <DoodleTrophy size={56} />
           <div>
             <h1 style={{ margin: 0, color: C.text, fontSize: 23, fontWeight: 800, letterSpacing: -0.7 }}>Leaderboard</h1>
             <p style={{ margin: "3px 0 0", color: C.muted, fontSize: 12.5 }}>Live performance rankings across the state.</p>
@@ -215,8 +214,8 @@ function LeaderboardPage({ user, streak, accuracy, sessions }) {
           background: C.cardSoft, border: "1px dashed #333", borderRadius: 20,
           padding: 24, marginBottom: 20, textAlign: "center",
         }}>
-          <div style={{ display: "inline-flex", padding: 11, borderRadius: "50%", background: "#232323", marginBottom: 10 }}>
-            <TrendingUp size={20} color={C.lime} />
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
+            <MascotSticker name="empty" size={104} float alt="Eamy waving to start your journey" />
           </div>
           <h3 style={{ margin: "0 0 6px", color: C.text, fontSize: 15, fontWeight: 700 }}>Start your journey</h3>
           <p style={{ margin: 0, color: C.muted, fontSize: 12.5 }}>Complete your first paper to get ranked on the state leaderboard.</p>

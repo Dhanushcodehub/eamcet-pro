@@ -10,6 +10,10 @@ import { getTodayStr } from "../lib/utils.js";
 import {
   fetchNotifications, activeNotifications, getReadIds, setReadIds,
 } from "../lib/notificationsStore.js";
+import {
+  MascotSticker, DoodleRoadmap, DoodleTrophy, DoodleTarget,
+  DoodleChart, DoodleRocket, DoodleCrystal,
+} from "../components/MascotSticker.jsx";
 
 const C = {
   page: "#0f0f0f",
@@ -32,34 +36,51 @@ function Eyebrow({ children, color = C.lime }) {
   );
 }
 
-function StatCard({ icon, value, label, note }) {
+function StatCard({ icon, value, label, note, sticker }) {
   return (
-    <div className="dash-stat">
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+    <div className="dash-stat" style={{ position: "relative", overflow: "hidden" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, position: "relative", zIndex: 1 }}>
         <div style={{
           width: 32, height: 32, borderRadius: 9, background: "#222",
           display: "flex", alignItems: "center", justifyContent: "center", color: C.lime,
         }}>{icon}</div>
         <span style={{ fontSize: 10, color: C.faint, fontWeight: 600 }}>{note}</span>
       </div>
-      <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 26, fontWeight: 700, color: C.text, lineHeight: 1 }}>{value}</div>
-      <div style={{ fontSize: 11.5, color: C.muted, marginTop: 6, fontWeight: 500 }}>{label}</div>
+      <div style={{ position: "relative", zIndex: 1, fontFamily: "'Space Grotesk',sans-serif", fontSize: 26, fontWeight: 700, color: C.text, lineHeight: 1 }}>{value}</div>
+      <div style={{ position: "relative", zIndex: 1, fontSize: 11.5, color: C.muted, marginTop: 6, fontWeight: 500 }}>{label}</div>
+      {sticker && (
+        <div style={{ position: "absolute", right: 8, bottom: 6, pointerEvents: "none" }}>
+          {sticker}
+        </div>
+      )}
     </div>
   );
 }
 
-function QuickCard({ label, title, sub, icon, onClick, accent = C.lime, wide = false }) {
+function QuickCard({ label, title, sub, icon, sticker, onClick, accent = C.lime, wide = false }) {
   return (
-    <button className={`dash-quick ${wide ? "wide" : ""}`} onClick={onClick}>
-      <div>
+    <button className={`dash-quick ${wide ? "wide" : ""}`} onClick={onClick} style={{ position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "relative", zIndex: 1 }}>
         <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", color: C.faint, marginBottom: 6 }}>{label}</div>
         <div style={{ fontSize: 20, fontWeight: 800, color: C.text, letterSpacing: -0.6, lineHeight: 1.1 }}>{title}</div>
-        {sub && <div style={{ fontSize: 11, color: C.muted, marginTop: 7 }}>{sub}</div>}
+        {sub && <div style={{ fontSize: 11, color: C.muted, marginTop: 7, maxWidth: 150 }}>{sub}</div>}
+        {sticker && (
+          <div style={{
+            width: 30, height: 30, borderRadius: 99, background: accent, color: "#0b0b0b",
+            display: "inline-flex", alignItems: "center", justifyContent: "center", marginTop: 14,
+          }}>{icon}</div>
+        )}
       </div>
-      <div style={{
-        width: 40, height: 40, borderRadius: 12, background: accent, color: "#0b0b0b",
-        display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-      }}>{icon}</div>
+      {sticker ? (
+        <div style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", marginRight: -4, marginBottom: -4 }}>
+          {sticker}
+        </div>
+      ) : (
+        <div style={{
+          width: 40, height: 40, borderRadius: 12, background: accent, color: "#0b0b0b",
+          display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+        }}>{icon}</div>
+      )}
     </button>
   );
 }
@@ -616,11 +637,8 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
             background: "#191919", padding: 34, borderRadius: 22, textAlign: "center",
             maxWidth: 380, border: "1px solid #2b2b2b", boxShadow: "0 24px 60px rgba(0,0,0,0.55)",
           }}>
-            <div style={{
-              width: 52, height: 52, borderRadius: 15, background: C.lime, color: "#0b0b0b",
-              display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px",
-            }}>
-              <Lock size={24} />
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
+              <MascotSticker name="empty" size={112} float alt="Eamy welcoming you to sign in" />
             </div>
             <h2 style={{ fontSize: 20, fontWeight: 800, color: C.text, margin: "0 0 8px", letterSpacing: -0.4 }}>Sign in to unlock</h2>
             <p style={{ color: C.muted, fontSize: 13, lineHeight: 1.6, margin: "0 0 24px" }}>
@@ -668,19 +686,20 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
         {/* Hero row */}
         <div className="dash-row dash-row-3 dash-fade">
           <div className="dash-card" style={{
-            position: "relative", overflow: "hidden", padding: "26px 26px 24px",
+            position: "relative", overflow: "hidden", padding: "24px 26px 22px",
             background: "linear-gradient(140deg, #1e1e1e 0%, #151515 62%, #101010 100%)",
+            display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap",
           }}>
             <div style={{
-              position: "absolute", top: -70, right: -40, width: 230, height: 230, borderRadius: "50%",
-              background: "radial-gradient(circle, rgba(200,247,81,0.16), transparent 70%)", pointerEvents: "none",
+              position: "absolute", top: -70, right: -40, width: 250, height: 250, borderRadius: "50%",
+              background: "radial-gradient(circle, rgba(200,247,81,0.18), transparent 70%)", pointerEvents: "none",
             }} />
-            <div style={{ position: "relative" }}>
+            <div style={{ position: "relative", flex: "1 1 250px", zIndex: 1 }}>
               <Eyebrow>TG EAPCET · Practice series</Eyebrow>
-              <h2 className="hero-title" style={{ margin: "0 0 10px", fontSize: 27, fontWeight: 800, lineHeight: 1.16, letterSpacing: -1, color: C.text, maxWidth: 400 }}>
+              <h2 className="hero-title" style={{ margin: "0 0 10px", fontSize: 27, fontWeight: 800, lineHeight: 1.16, letterSpacing: -1, color: C.text, maxWidth: 380 }}>
                 Score higher with <span style={{ color: C.lime }}>real exam papers</span>
               </h2>
-              <p style={{ margin: "0 0 16px", color: C.muted, fontSize: 12.5, lineHeight: 1.6, maxWidth: 400 }}>
+              <p style={{ margin: "0 0 16px", color: C.muted, fontSize: 12.5, lineHeight: 1.6, maxWidth: 380 }}>
                 Full-length previous year papers with instant analysis, so every attempt shows you what to fix next.
               </p>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
@@ -699,18 +718,19 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
                 )}
               </div>
             </div>
+            <div style={{ position: "relative", zIndex: 1, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto" }}>
+              <MascotSticker name="hero" size={162} float alt="Eamy jumping with pencil and exam sheet" />
+            </div>
           </div>
 
           <button className="dash-card" onClick={() => onStartPaper(todayPaper)} style={{
             padding: 20, cursor: "pointer", textAlign: "left", fontFamily: "'Plus Jakarta Sans',sans-serif",
-            display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 16,
-            background: "linear-gradient(155deg, #1c1c1c, #121212)",
+            display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12,
+            background: "linear-gradient(155deg, #1c1c1c, #121212)", position: "relative", overflow: "hidden",
           }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-              <div style={{ width: 42, height: 42, borderRadius: 13, background: C.lime, color: "#0b0b0b", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <FileText size={20} />
-              </div>
-              <span style={{ fontSize: 10, color: C.faint, fontWeight: 700, letterSpacing: 0.6 }}>TODAY</span>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
+              <MascotSticker name="papers" size={78} alt="Eamy checking off daily paper" />
+              <span style={{ fontSize: 10, color: C.lime, fontWeight: 800, letterSpacing: 0.8, background: "rgba(200,247,81,0.1)", border: "1px solid rgba(200,247,81,0.22)", borderRadius: 99, padding: "3px 9px" }}>TODAY</span>
             </div>
             <div>
               <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", color: C.faint, marginBottom: 5 }}>
@@ -724,23 +744,29 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
           </button>
 
           <div className="dash-card" style={{
-            padding: 20, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 16,
+            padding: 20, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 14,
             background: isPro ? "linear-gradient(155deg, #1b2110, #121212)" : "linear-gradient(155deg, #1f1f1f, #121212)",
+            position: "relative", overflow: "hidden",
           }}>
-            <div>
-              <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", color: C.faint, marginBottom: 6 }}>
-                {isPro ? "Membership" : "Buy Pro"}
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+              <div>
+                <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", color: C.faint, marginBottom: 6 }}>
+                  {isPro ? "Membership" : "Buy Pro"}
+                </div>
+                <div style={{ fontSize: 16, fontWeight: 800, color: C.text, lineHeight: 1.25 }}>
+                  {isPro ? (plan === "annual" ? "Annual Pro active" : "Pro plan active") : "Unlock every paper"}
+                </div>
+                <p style={{ margin: "6px 0 0", fontSize: 11.5, color: C.muted, lineHeight: 1.5 }}>
+                  {isPro ? "All mock tests and analytics unlocked." : "All 27 papers, deep analytics and rank predictor."}
+                </p>
               </div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: C.text, lineHeight: 1.25 }}>
-                {isPro ? (plan === "annual" ? "Annual Pro active" : "Pro plan active") : "Unlock every paper"}
+              <div style={{ flexShrink: 0 }}>
+                <DoodleRocket size={60} />
               </div>
-              <p style={{ margin: "6px 0 0", fontSize: 11.5, color: C.muted, lineHeight: 1.5 }}>
-                {isPro ? "All mock tests and analytics unlocked." : "All 27 papers, deep analytics and rank predictor."}
-              </p>
             </div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-              <div style={{ width: 44, height: 44, borderRadius: 13, background: isPro ? "#2a3513" : C.lime, color: isPro ? C.lime : "#0b0b0b", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <Zap size={20} />
+              <div style={{ width: 38, height: 38, borderRadius: 12, background: isPro ? "#2a3513" : C.lime, color: isPro ? C.lime : "#0b0b0b", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <Zap size={18} />
               </div>
               <a href="/pricing" onClick={(e) => { e.preventDefault(); navigate("/pricing"); }} style={{
                 background: isPro ? "#232323" : "#f4f4f4", color: isPro ? C.text : "#0b0b0b",
@@ -755,20 +781,20 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
 
         {/* Stats */}
         <div className="dash-stats dash-fade">
-          <StatCard icon={<Flame size={15} />} value={streak} label="Day streak" note={streak >= 3 ? "On fire" : "Build it"} />
-          <StatCard icon={<CheckCircle size={15} />} value={`${accuracy}%`} label="Accuracy" note={accuracy >= 70 ? "Excellent" : accuracy >= 50 ? "Good" : "Needs work"} />
-          <StatCard icon={<FileText size={15} />} value={totalPapers} label="Papers done" note={`${solvedToday} today`} />
-          <StatCard icon={<Star size={15} />} value={`${bestScore}%`} label="Best score" note="All time" />
+          <StatCard icon={<Flame size={15} />} value={streak} label="Day streak" note={streak >= 3 ? "On fire" : "Build it"} sticker={<MascotSticker name="streak" size={56} alt="Eamy high-fiving streak flame" />} />
+          <StatCard icon={<CheckCircle size={15} />} value={`${accuracy}%`} label="Accuracy" note={accuracy >= 70 ? "Excellent" : accuracy >= 50 ? "Good" : "Needs work"} sticker={<DoodleTarget size={48} />} />
+          <StatCard icon={<FileText size={15} />} value={totalPapers} label="Papers done" note={`${solvedToday} today`} sticker={<DoodleChart size={48} />} />
+          <StatCard icon={<Star size={15} />} value={`${bestScore}%`} label="Best score" note="All time" sticker={<DoodleTrophy size={48} />} />
         </div>
 
         {/* Plan + calendar */}
         <div className="dash-row dash-row-2 dash-fade">
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div className="dash-quickrows">
-              <QuickCard wide label="Plan" title="Roadmaps" sub="Chapter-wise syllabus plan" icon={<Compass size={20} />} onClick={() => navigate("/syllabus")} />
+              <QuickCard wide label="Plan" title="Roadmaps" sub="Chapter-wise syllabus plan" icon={<ArrowRight size={15} />} sticker={<DoodleRoadmap size={86} />} onClick={() => navigate("/syllabus")} />
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                <QuickCard label="Learn" title="Flashcards" icon={<Layers size={19} />} onClick={() => navigate("/flashcards")} />
-                <QuickCard label="Practice" title="All papers" icon={<FileText size={19} />} onClick={() => navigate("/papers")} />
+                <QuickCard label="Learn" title="Flashcards" icon={<ArrowRight size={14} />} sticker={<MascotSticker name="flashcards" size={76} alt="Eamy juggling flashcards" />} onClick={() => navigate("/flashcards")} />
+                <QuickCard label="Practice" title="All papers" icon={<ArrowRight size={14} />} sticker={<MascotSticker name="papers" size={76} alt="Eamy practicing exam papers" />} onClick={() => navigate("/papers")} />
               </div>
             </div>
             <SubjectProgress sessions={sessions} />
@@ -790,24 +816,22 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
 
           <div className="dash-trend">
             {[
-              { label: "Papers", value: totalPapers, note: "completed", icon: <FileText size={16} />, href: "/papers" },
-              { label: "Streak", value: streak, note: "days in a row", icon: <Flame size={16} />, href: "/progress" },
-              { label: "Predictor", value: "Rank", note: "estimate yours", icon: <Target size={16} />, href: "/predictor" },
-              { label: "Leaderboard", value: "Rank", note: "see standings", icon: <Trophy size={16} />, href: "/leaderboard" },
+              { label: "Papers", value: totalPapers, note: "completed", doodle: <DoodleChart size={44} />, href: "/papers" },
+              { label: "Streak", value: streak, note: "days in a row", doodle: <MascotSticker name="streak" size={50} alt="Streak mascot" />, href: "/progress" },
+              { label: "Predictor", value: "Rank", note: "estimate yours", doodle: <DoodleCrystal size={44} />, href: "/predictor" },
+              { label: "Leaderboard", value: "Rank", note: "see standings", doodle: <DoodleTrophy size={44} />, href: "/leaderboard" },
             ].map((item, i) => (
-              <a key={i} href={item.href} onClick={(e) => { e.preventDefault(); navigate(item.href); }} style={{
+              <a key={i} className="eamy-hover-parent" href={item.href} onClick={(e) => { e.preventDefault(); navigate(item.href); }} style={{
                 background: C.cardSoft, border: `1px solid ${C.border}`, borderRadius: 15,
-                padding: 13, textDecoration: "none", display: "flex", flexDirection: "column", gap: 8,
+                padding: 14, textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
                 transition: "border-color 0.2s, transform 0.2s", minWidth: 0,
               }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ width: 28, height: 28, borderRadius: 8, background: "#232323", color: C.lime, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    {item.icon}
-                  </span>
-                  <span style={{ fontSize: 11.5, fontWeight: 700, color: C.text }}>{item.label}</span>
+                <div>
+                  <span style={{ fontSize: 11.5, fontWeight: 700, color: C.text, display: "block", marginBottom: 4 }}>{item.label}</span>
+                  <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 18, fontWeight: 700, color: C.lime, lineHeight: 1.1 }}>{item.value}</div>
+                  <div style={{ fontSize: 10.5, color: C.faint, marginTop: 3 }}>{item.note}</div>
                 </div>
-                <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 15, fontWeight: 700, color: C.lime }}>{item.value}</div>
-                <div style={{ fontSize: 10.5, color: C.faint }}>{item.note}</div>
+                <div style={{ flexShrink: 0 }}>{item.doodle}</div>
               </a>
             ))}
           </div>
@@ -823,12 +847,12 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
           </div>
 
           {sessions.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "26px 16px", background: C.cardSoft, border: "1px dashed #2c2c2c", borderRadius: 14 }}>
-              <div style={{ width: 40, height: 40, borderRadius: 11, background: "#232323", color: C.lime, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 10px" }}>
-                <FileText size={18} />
+            <div style={{ textAlign: "center", padding: "24px 16px", background: C.cardSoft, border: "1px dashed #2c2c2c", borderRadius: 14 }}>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
+                <MascotSticker name="empty" size={114} float alt="Eamy waving with open notebook" />
               </div>
-              <p style={{ color: C.muted, fontSize: 12, margin: "0 0 3px" }}>No sessions yet</p>
-              <p style={{ color: C.faint, fontSize: 11, margin: 0 }}>Start your first paper to see activity here</p>
+              <p style={{ color: C.text, fontSize: 13.5, fontWeight: 700, margin: "0 0 4px" }}>No sessions yet</p>
+              <p style={{ color: C.faint, fontSize: 11.5, margin: 0 }}>Start your first paper to see activity here</p>
             </div>
           ) : (
             sessions.slice(-5).reverse().map((s, i) => {
