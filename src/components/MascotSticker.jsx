@@ -15,7 +15,6 @@ export function MascotSticker({
   name = "hero",
   alt = "Eamy — EAMCET Pro mascot",
   size = 120,
-  float = false,
   tilt = 0,
   className = "",
   style = {},
@@ -26,57 +25,38 @@ export function MascotSticker({
       src={src}
       alt={alt}
       draggable={false}
-      className={`eamy-sticker ${float ? "eamy-float" : ""} ${className}`}
+      className={`eamy-sticker ${className}`}
       style={{
         height: size,
         width: "auto",
         objectFit: "contain",
         display: "block",
         userSelect: "none",
+        pointerEvents: "none",
+        opacity: 0.45,
         transform: tilt ? `rotate(${tilt}deg)` : undefined,
         filter: "drop-shadow(0 12px 22px rgba(0, 0, 0, 0.45))",
-        transition: "transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.28s ease",
         ...style,
       }}
     />
   );
 }
 
-// Inject shared interactive sticker animation styles once
+// Stickers stay still in every view: no float, hover or press movement.
 export function MascotStyles() {
   return (
     <style>{`
-      @keyframes eamyFloat {
-        0%, 100% { transform: translateY(0px) rotate(var(--eamy-rot, 0deg)); }
-        50% { transform: translateY(-7px) rotate(calc(var(--eamy-rot, 0deg) + 2deg)); }
+      .eamy-sticker,
+      .doodle-sticker {
+        animation: none !important;
+        transition: none !important;
+        pointer-events: none;
       }
-      @keyframes eamyWiggle {
-        0%, 100% { transform: rotate(0deg) scale(1); }
-        25% { transform: rotate(-5deg) scale(1.06); }
-        75% { transform: rotate(5deg) scale(1.06); }
-      }
-      .eamy-float {
-        animation: eamyFloat 3.6s ease-in-out infinite;
-      }
-      .eamy-card-hover:hover .eamy-sticker,
-      .dash-quick:hover .eamy-sticker,
-      .dash-stat:hover .eamy-sticker,
-      .dash-card:hover .eamy-sticker,
-      .eamy-hover-parent:hover .eamy-sticker {
-        transform: translateY(-5px) scale(1.08) rotate(-3deg);
-        filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.55));
-      }
-      .eamy-sticker:active {
-        transform: scale(0.95) rotate(2deg) !important;
+      .eamy-sticker {
+        transform: none !important;
       }
       .doodle-sticker {
         filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4));
-        transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-      }
-      .dash-quick:hover .doodle-sticker,
-      .dash-stat:hover .doodle-sticker,
-      .eamy-hover-parent:hover .doodle-sticker {
-        transform: translateY(-4px) scale(1.1) rotate(-4deg);
       }
     `}</style>
   );
