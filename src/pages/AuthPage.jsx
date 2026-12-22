@@ -37,6 +37,9 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
   const [notice, setNotice] = useState("");
+  const [checkingRedirect, setCheckingRedirect] = useState(() => {
+    try { return sessionStorage.getItem("eamcet_google_redirect") === "1"; } catch (_) { return false; }
+  });
 
   const completeAuthentication = async (payload) => {
     try {
@@ -51,7 +54,10 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
   // Complete the Google redirect sign-in when Google sends the user back.
   useEffect(() => {
     const auth = window._firebaseAuth;
-    if (!auth) return undefined;
+    if (!auth) {
+      setCheckingRedirect(false);
+      return undefined;
+    }
     let active = true;
     setLoading(true);
     getRedirectResult(auth)
@@ -68,7 +74,10 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
         console.error("[Google Auth Redirect Error] code:", e.code, "message:", e.message);
         if (active) setErr(googleAuthErrorMessage(e));
       })
-      .finally(() => { if (active) setLoading(false); });
+      .finally(() => {
+        try { sessionStorage.removeItem("eamcet_google_redirect"); } catch (_) {}
+        if (active) { setLoading(false); setCheckingRedirect(false); }
+      });
     return () => { active = false; };
   }, []);
 
@@ -158,9 +167,11 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
       }
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
+      try { sessionStorage.setItem("eamcet_google_redirect", "1"); } catch (_) {}
       // Redirect sign-in: Google opens as a full page, then returns here.
       await signInWithRedirect(window._firebaseAuth, provider);
     } catch (e) {
+      try { sessionStorage.removeItem("eamcet_google_redirect"); } catch (_) {}
       console.error("[Google Auth Error] code:", e.code, "message:", e.message);
       setErr(googleAuthErrorMessage(e));
       setLoading(false);
@@ -180,6 +191,20 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
       setLoading(false);
     }
   };
+
+  if (checkingRedirect) {
+    return (
+      <div className="auth-container">
+        <GlobalStyles />
+        <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", textAlign: "center", color: "#43474d" }}>
+          <div>
+            <div style={{ width: 36, height: 36, border: "3px solid rgba(37,99,235,0.15)", borderTop: "3px solid #2563eb", borderRadius: "50%", margin: "0 auto 14px", animation: "spin 0.8s linear infinite" }} />
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>Signing you in…</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-container">

@@ -29,6 +29,7 @@ const VerifyPage = lazy(() => import("./pages/VerifyPage.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
 const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 const AuthBridgePage = lazy(() => import("./pages/AuthBridgePage.jsx"));
+const LogoutPage = lazy(() => import("./pages/LogoutPage.jsx"));
 
 function PageFallback() {
   return <div style={{ minHeight: "50vh", display: "grid", placeItems: "center", color: "#64748b", fontSize: 13 }}>Loading…</div>;
@@ -82,21 +83,9 @@ export default function App() {
       }
       return undefined;
     }
-    const unsubscribe = onAuthStateChanged(window._firebaseAuth, async (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(window._firebaseAuth, (firebaseUser) => {
       if (firebaseUser) {
-        let profile = null;
-        try { profile = await db.get(`users/${firebaseUser.uid}`); } catch (_) {}
-        if (profile?.status === "suspended") {
-          await signOut(window._firebaseAuth).catch(() => {});
-          setUser(null);
-          sessionsRef.current = [];
-          setSessions([]);
-          setPlan('free');
-          setPlanExpiresAt(null);
-          setBootstrapping(false);
-          goToMarketing("/login?reason=suspended");
-          return;
-        }
+        const profilePromise = db.get(`users/${firebaseUser.uid}`).catch(() => null);
         const passwordProvider = firebaseUser.providerData.some((provider) => provider.providerId === "password");
         const emailVerified = !passwordProvider || firebaseUser.emailVerified;
         setUser({
@@ -104,6 +93,20 @@ export default function App() {
           name:  firebaseUser.displayName || firebaseUser.email?.split("@")[0] || "User",
           email: firebaseUser.email,
           emailVerified,
+        });
+
+        // Suspension check runs in the background so it does not delay sign-in.
+        profilePromise.then(async (profile) => {
+          if (profile?.status === "suspended") {
+            await signOut(window._firebaseAuth).catch(() => {});
+            setUser(null);
+            sessionsRef.current = [];
+            setSessions([]);
+            setPlan('free');
+            setPlanExpiresAt(null);
+            setBootstrapping(false);
+            goToMarketing("/login?reason=suspended");
+          }
         });
 
         if (emailVerified && isAppHost() && ["/", "/login", "/signup"].includes(window.location.pathname)) {
@@ -119,9 +122,9 @@ export default function App() {
         setPlan('free');
         setPlanExpiresAt(null);
         if (isAppHost() && window.location.pathname !== "/bridge") {
-          // A signed-out user must leave the app host entirely. Do not carry
-          // protected paths such as /dashboard to the public SPA.
-          goToMarketing("/login");
+          // A signed-out user must leave the app host entirely. Clear the
+          // marketing session too, so sign-in is required again.
+          goToMarketing("/logout");
         }
       }
       setBootstrapping(false);
@@ -226,9 +229,10 @@ export default function App() {
   };
 
   const handleLogout = async () => {
-    if (window._firebaseAuth) await signOut(window._firebaseAuth);
+    if (window._firebaseAuth) await signOut(window._firebaseAuth).catch(() => {});
+    sessionStorage.removeItem("eamcet_google_redirect");
     setUser(null);
-    goToMarketing("/");
+    goToMarketing("/logout");
   };
 
   const streak     = calcStreak(sessions);
@@ -264,6 +268,7 @@ export default function App() {
           <VerifyPage onVerified={(u) => { setUser(u); goToApp("/dashboard"); }} />
         </>} />
         <Route path="/bridge" element={<AuthBridgePage />} />
+        <Route path="/logout" element={<LogoutPage />} />
         <Route path="/pricing" element={<PricingPage user={user} plan={plan} onPaymentConfirmed={refreshEntitlement} />} />
         <Route path="/refer" element={<ReferPage user={user} plan={plan} />} />
         <Route path="/admin" element={<AdminPage />} />

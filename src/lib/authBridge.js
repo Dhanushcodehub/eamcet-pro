@@ -12,7 +12,8 @@ async function requestHandoffCode() {
   const user = window._firebaseAuth?.currentUser;
   if (!user) throw new Error("Please sign in before opening the app.");
 
-  const token = await getIdToken(user, true);
+  // The token is fresh right after sign-in; do not spend a round trip on a forced refresh.
+  const token = await getIdToken(user);
   const response = await fetch("/api/auth/bridge", {
     method: "POST",
     headers: {
