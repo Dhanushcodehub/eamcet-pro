@@ -32,17 +32,24 @@ import { MascotSticker, MascotStyles } from "../components/MascotSticker.jsx";
 const EMPTY_OTP = ["", "", "", "", "", ""];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function scrollAuthTop() {
+  if (typeof window !== "undefined" && window.innerWidth <= 900) window.scrollTo(0, 0);
+}
+
 const AUTH_STYLES = `
   @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
   .ax-page {
     box-sizing: border-box;
-    min-height: 100vh; width: 100%; background: #0a0a0a; color: #f5f5f5;
+    min-height: 100vh; min-height: 100dvh; width: 100%; background: #0a0a0a; color: #f5f5f5;
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     display: flex; align-items: center; justify-content: center;
     padding: 32px 24px; position: relative; overflow: hidden;
   }
   .ax-page *, .ax-page *::before, .ax-page *::after { box-sizing: border-box; }
+  .ax-page button, .ax-page a, .ax-page input {
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
   .ax-glow { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
   .ax-glow-one { width: 460px; height: 460px; background: rgba(200,247,81,.16); top: -160px; left: -140px; }
   .ax-glow-two { width: 520px; height: 520px; background: rgba(125,211,252,.10); bottom: -220px; right: -160px; }
@@ -78,7 +85,7 @@ const AUTH_STYLES = `
   .ax-feature-icon { width: 34px; height: 34px; border-radius: 10px; background: rgba(200,247,81,.1); border: 1px solid rgba(200,247,81,.2); color: #c8f751; display: grid; place-items: center; flex-shrink: 0; }
   .ax-showcase-foot { display: flex; align-items: center; gap: 8px; color: #6f6f6f; font-size: 12px; font-weight: 500; }
   .ax-panel { padding: 44px 40px; background: #101010; display: flex; flex-direction: column; justify-content: center; }
-  .ax-mobile-brand { display: none; }
+  .ax-mobile-top { display: none; }
   .ax-title { margin: 0 0 6px; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; }
   .ax-sub { margin: 0 0 26px; color: #8f8f8f; font-size: 14px; line-height: 1.55; }
   .ax-sub strong { color: #f5f5f5; font-weight: 700; }
@@ -130,17 +137,102 @@ const AUTH_STYLES = `
   @keyframes axSpin { to { transform: rotate(360deg); } }
   .ax-loading { min-height: 100vh; display: grid; place-items: center; text-align: center; color: #9a9a9a; font-size: 14px; font-weight: 600; }
 
-  @media (max-width: 900px) {
-    .ax-shell { grid-template-columns: 1fr; max-width: 460px; border-radius: 24px; }
-    .ax-showcase { display: none; }
-    .ax-panel { padding: 34px 26px; }
-    .ax-mobile-brand { display: inline-flex; align-items: center; gap: 9px; align-self: flex-start; margin-bottom: 24px; text-decoration: none; }
-    .ax-mobile-brand img { height: 24px; width: auto; display: block; }
+  @media (hover: none) {
+    .ax-btn-primary:hover:not(:disabled),
+    .ax-google-btn:hover:not(:disabled) { transform: none; }
+    .ax-btn-primary:active:not(:disabled),
+    .ax-google-btn:active:not(:disabled) { transform: scale(.985); }
   }
-  @media (max-width: 480px) {
-    .ax-page { padding: 0; align-items: stretch; }
-    .ax-shell { max-width: none; min-height: 100vh; border: 0; border-radius: 0; box-shadow: none; }
-    .ax-panel { padding: 34px 22px; justify-content: flex-start; }
+
+  @media (max-width: 900px) {
+    .ax-page { padding: 28px 18px; }
+    .ax-shell { grid-template-columns: 1fr; max-width: 440px; border-radius: 26px; }
+    .ax-showcase { display: none; }
+    .ax-panel { padding: 30px 26px 32px; }
+    .ax-mobile-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 26px;
+    }
+    .ax-mobile-brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; }
+    .ax-mobile-brand img { height: 25px; width: auto; display: block; }
+    .ax-mobile-brand .ax-brand-name { font-size: 19px; }
+    .ax-mobile-eamy { height: 64px; width: auto; flex-shrink: 0; }
+  }
+
+  @media (max-width: 640px) {
+    .ax-page {
+      padding: 0; align-items: stretch; display: block;
+      min-height: 100vh; min-height: 100dvh; overflow: hidden;
+    }
+    .ax-shell {
+      display: block; max-width: none; min-height: 100vh; min-height: 100dvh;
+      background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible;
+    }
+    .ax-panel {
+      width: 100%; max-width: 440px; margin: 0 auto; justify-content: flex-start;
+      padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px calc(env(safe-area-inset-bottom, 0px) + 30px);
+      background: transparent;
+    }
+
+    .ax-glow { filter: blur(70px); }
+    .ax-glow-one { width: 320px; height: 320px; top: -170px; left: -120px; background: rgba(200,247,81,.2); }
+    .ax-glow-two { display: none; }
+    .ax-grid-lines {
+      background-size: 36px 36px;
+      -webkit-mask-image: linear-gradient(to bottom, black, transparent 52%);
+      mask-image: linear-gradient(to bottom, black, transparent 52%);
+    }
+
+    .ax-mobile-top { margin-bottom: 22px; }
+    .ax-mobile-brand img { height: 26px; }
+    .ax-mobile-eamy { height: 62px; margin-right: -4px; }
+
+    .ax-title { font-size: 30px; line-height: 1.1; margin-bottom: 8px; }
+    .ax-sub { font-size: 14.5px; margin-bottom: 22px; }
+
+    .ax-tabs { padding: 4px; border-radius: 16px; margin-bottom: 20px; gap: 4px; }
+    .ax-tab { min-height: 44px; padding: 0; font-size: 14.5px; border-radius: 12px; }
+
+    .ax-field { margin-bottom: 15px; }
+    .ax-label { font-size: 11.5px; letter-spacing: .07em; margin-bottom: 7px; }
+    .ax-input {
+      min-height: 54px; font-size: 16px; border-radius: 15px;
+      padding: 15px 15px 15px 44px;
+    }
+    .ax-input.has-toggle { padding-right: 54px; }
+    .ax-input-icon { left: 15px; }
+    .ax-toggle { width: 44px; height: 44px; right: 5px; border-radius: 12px; }
+    .ax-hint { font-size: 12px; margin-top: 6px; }
+    .ax-forgot-row { margin: 0 0 14px; }
+    .ax-link-btn { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 0; font-size: 13.5px; }
+
+    .ax-alert { padding: 12px 14px; border-radius: 14px; font-size: 13.5px; margin-bottom: 14px; }
+    .ax-btn-primary {
+      min-height: 54px; padding: 15px 18px; font-size: 16px; border-radius: 15px;
+      box-shadow: 0 12px 28px rgba(200,247,81,.2);
+    }
+    .ax-google-btn { min-height: 54px; padding: 14px 16px; font-size: 15px; border-radius: 15px; }
+    .ax-divider { margin: 18px 0; font-size: 11px; }
+    .ax-footnote { margin-top: 16px; font-size: 12px; }
+
+    .ax-back-btn {
+      min-height: 44px; padding: 8px 4px 8px 0; margin-bottom: 10px;
+      font-size: 13.5px; gap: 8px;
+    }
+    .ax-otp-icon { width: 56px; height: 56px; border-radius: 17px; margin-bottom: 16px; }
+    .ax-otp-row { gap: 7px; margin: 16px 0 18px; }
+    .ax-otp-box { height: 56px; min-width: 0; font-size: 24px; border-radius: 14px; }
+    .ax-resend-row { flex-wrap: wrap; gap: 0 4px; margin-top: 10px; font-size: 13px; }
+    .ax-resend-btn { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 6px; font-size: 13.5px; }
+    .ax-loading { padding: 24px; }
+  }
+
+  @media (max-width: 380px) {
+    .ax-panel { padding-left: 16px; padding-right: 16px; }
+    .ax-title { font-size: 27px; }
+    .ax-mobile-eamy { height: 54px; }
+    .ax-otp-row { gap: 5px; }
+    .ax-otp-box { height: 52px; font-size: 21px; border-radius: 12px; }
   }
 `;
 
@@ -280,6 +372,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
     setMode(nextMode);
     setErr("");
     setNotice("");
+    scrollAuthTop();
   };
 
   const sendOtp = async (targetEmail) => {
@@ -289,6 +382,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
     setErr("");
     setNotice(`We sent a 6-digit code to ${targetEmail}. It expires in 10 minutes.`);
     setResendIn(45);
+    scrollAuthTop();
     try {
       await postOtp("send");
       otpRefs.current[0]?.focus();
@@ -396,6 +490,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
     setNotice("");
     setPwd("");
     setResendIn(0);
+    scrollAuthTop();
   };
 
   const handleDigitChange = (index, raw) => {
@@ -531,11 +626,13 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
         </aside>
 
         <main className="ax-panel">
-          <a className="ax-mobile-brand" href="/">
-            <img src="/logo-white.png" alt="EAMCET Pro logo" />
-            <span className="ax-brand-name">EAMCET<span>Pro</span></span>
-          </a>
-
+          <div className="ax-mobile-top">
+            <a className="ax-mobile-brand" href="/">
+              <img src="/logo-white.png" alt="EAMCET Pro logo" />
+              <span className="ax-brand-name">EAMCET<span>Pro</span></span>
+            </a>
+            <MascotSticker name="hero" size={64} float className="ax-mobile-eamy" alt="Eamy, the EAMCET Pro mascot" />
+          </div>
           {step === "otp" ? (
             <>
               <button type="button" className="ax-back-btn" onClick={handleBackToForm}>
