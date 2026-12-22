@@ -2,23 +2,47 @@ import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 
+function configError(publicCode, message) {
+  const error = new Error(message);
+  error.publicCode = publicCode;
+  return error;
+}
+
 function getServiceAccount() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!raw) {
-    throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON is not configured");
+    throw configError("ENV_MISSING", "FIREBASE_SERVICE_ACCOUNT_JSON is not configured");
   }
 
-  const parsed = JSON.parse(raw);
-  return {
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (error) {
+    throw configError("ENV_INVALID_JSON", error.message);
+  }
+
+  const wasQuoted = typeof raw === "string" && /^\s*"[\s\S]*"\s*$/.test(raw);
+  const account = {
     projectId: parsed.projectId || parsed.project_id,
     clientEmail: parsed.clientEmail || parsed.client_email,
     privateKey: (parsed.privateKey || parsed.private_key || "").replace(/\\n/g, "\n"),
   };
+  if (!account.projectId || !account.clientEmail || !account.privateKey) {
+    throw configError(wasQuoted ? "ENV_DOUBLE_ENCODED" : "ENV_INCOMPLETE", "Firebase service account is incomplete");
+  }
+  return account;
 }
 
 export function getAdminServices() {
-  const app = getApps()[0] || initializeApp({ credential: cert(getServiceAccount()) });
-  return { auth: getAuth(app), db: getFirestore(app) };
+  const app = getApps()[0];
+  if (app) return { auth: getAuth(app), db: getFirestore(app) };
+  try {
+    const initialized = initializeApp({ credential: cert(getServiceAccount()) });
+    return { auth: getAuth(initialized), db: getFirestore(initialized) };
+  } catch (error) {
+    if (!error.publicCode) error.publicCode = `SERVICE_ACCOUNT_${error.code || "INIT_FAILED"}`;
+    throw error;
+  }
 }
 
 export async function requireUser(req, { requireVerifiedEmail = false } = {}) {
@@ -31,7 +55,13 @@ export async function requireUser(req, { requireVerifiedEmail = false } = {}) {
   }
 
   const { auth } = getAdminServices();
-  const decoded = await auth.verifyIdToken(token);
+  let decoded;
+  try {
+    decoded = await auth.verifyIdToken(token);
+  } catch (error) {
+    if (!error.publicCode) error.publicCode = `TOKEN_${error.code || "VERIFY_FAILED"}`;
+    throw error;
+  }
   if (requireVerifiedEmail && !decoded.email_verified) {
     const error = new Error("Please verify your email before starting a paid plan");
     error.statusCode = 403;
@@ -43,7 +73,10 @@ export async function requireUser(req, { requireVerifiedEmail = false } = {}) {
 export function sendError(res, error) {
   const status = error.statusCode || (error.code === "auth/id-token-expired" ? 401 : 500);
   if (status >= 500) console.error("API error:", error);
-  res.status(status).json({ error: status >= 500 ? "Server configuration error" : error.message });
+  res.status(status).json({
+    error: status >= 500 ? "Server configuration error" : error.message,
+    ...(status >= 500 && error.publicCode ? { code: error.publicCode } : {}),
+  });
 }
 
 export function onlyPost(req, res) {
