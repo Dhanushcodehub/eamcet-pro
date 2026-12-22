@@ -430,19 +430,35 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
   return (
     <main style={{ position: "relative", color: C.text, fontFamily: "'Plus Jakarta Sans',sans-serif", minHeight: "80vh" }}>
       <style>{`
-        .dash-wrap { display: flex; flex-direction: column; gap: 16px; }
+        .dash-wrap { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
         .dash-row { display: grid; gap: 16px; }
+        .dash-row > *, .dash-stats > *, .dash-trend > * { min-width: 0; }
         .dash-row-3 { grid-template-columns: 1.9fr 1fr 1fr; }
         .dash-row-2 { grid-template-columns: 1.5fr 1fr; }
         .dash-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
         .dash-quickrows { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .dash-trend { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+
+        .dash-daily-badge {
+          position: absolute; top: 16px; right: 16px; z-index: 2;
+          font-size: 10px; color: #c8f751; font-weight: 800; letter-spacing: 0.8px;
+          background: rgba(200,247,81,0.1); border: 1px solid rgba(200,247,81,0.22);
+          border-radius: 99px; padding: 3px 9px; white-space: nowrap;
+        }
+        .dash-daily-mascot {
+          position: relative; z-index: 1; flex: 1 1 auto;
+          display: flex; align-items: center; justify-content: center;
+          padding: 18px 8px 14px; min-height: 112px;
+        }
+        .dash-daily-mascot .eamy-sticker { max-width: 100%; }
+        .dash-hero-card { padding: 24px 26px 22px; }
+        .dash-hero-mascot { position: relative; z-index: 1; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
         @media (max-width: 900px) { .dash-trend { grid-template-columns: 1fr 1fr; } }
         @media (max-width: 340px) { .dash-trend { grid-template-columns: 1fr; } }
 
         .dash-card {
           background: ${C.card}; border: 1px solid ${C.border}; border-radius: 20px;
-          transition: border-color 0.2s ease, transform 0.2s ease;
+          transition: border-color 0.2s ease, transform 0.2s ease; min-width: 0;
         }
         .dash-card:hover { border-color: #343434; }
 
@@ -612,17 +628,26 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
           .dash-stat { padding: 14px; border-radius: 15px; }
           .dash-quick { padding: 15px 16px; border-radius: 15px; }
           .activity-row { flex-wrap: wrap; gap: 8px; }
+          .dash-trend { gap: 10px; }
         }
         @media (max-width: 640px) {
           .dash-row-3 { grid-template-columns: 1fr; }
           .dash-quickrows { grid-template-columns: 1fr; }
           .dash-quick { min-height: 84px; }
           .dash-quick.wide { min-height: 84px; }
+          .dash-hero-card { padding: 18px 16px 16px !important; }
+          .dash-hero-mascot { width: 100%; margin-top: 4px; }
+          .dash-hero-mascot .eamy-sticker { height: clamp(128px, 34vw, 176px) !important; }
+          .dash-daily-mascot { padding: 20px 4px 12px; min-height: 120px; }
+          .dash-daily-mascot .eamy-sticker { height: clamp(120px, 32vw, 150px) !important; }
+          .dash-top { gap: 10px !important; }
         }
         @media (max-width: 420px) {
           .dash-wrap { gap: 12px; }
           .dash-quick { min-height: 74px; padding: 14px; }
           .hero-btn { width: 100%; justify-content: center; }
+          .dash-hero-card { padding: 16px 14px 14px !important; }
+          .dash-daily-badge { top: 12px; right: 12px; }
         }
       `}</style>
 
@@ -685,8 +710,8 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
 
         {/* Hero row */}
         <div className="dash-row dash-row-3 dash-fade">
-          <div className="dash-card" style={{
-            position: "relative", overflow: "hidden", padding: "24px 26px 22px",
+          <div className="dash-card dash-hero-card" style={{
+            position: "relative", overflow: "hidden",
             background: "linear-gradient(140deg, #1e1e1e 0%, #151515 62%, #101010 100%)",
             display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap",
           }}>
@@ -718,21 +743,26 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
                 )}
               </div>
             </div>
-            <div style={{ position: "relative", zIndex: 1, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto" }}>
-              <MascotSticker name="hero" size={162} float alt="Eamy jumping with pencil and exam sheet" />
+            <div className="dash-hero-mascot">
+              <MascotSticker name="hero" size={162} style={{ height: "clamp(124px, 14vw, 168px)" }} alt="Eamy jumping with pencil and exam sheet" />
             </div>
           </div>
 
-          <button className="dash-card" onClick={() => onStartPaper(todayPaper)} style={{
+          <button className="dash-card dash-daily" onClick={() => onStartPaper(todayPaper)} style={{
             padding: 20, cursor: "pointer", textAlign: "left", fontFamily: "'Plus Jakarta Sans',sans-serif",
             display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12,
             background: "linear-gradient(155deg, #1c1c1c, #121212)", position: "relative", overflow: "hidden",
           }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-              <MascotSticker name="papers" size={78} alt="Eamy checking off daily paper" />
-              <span style={{ fontSize: 10, color: C.lime, fontWeight: 800, letterSpacing: 0.8, background: "rgba(200,247,81,0.1)", border: "1px solid rgba(200,247,81,0.22)", borderRadius: 99, padding: "3px 9px" }}>TODAY</span>
+            <div style={{
+              position: "absolute", top: "36%", left: "50%", transform: "translate(-50%, -50%)",
+              width: 220, height: 220, borderRadius: "50%", pointerEvents: "none",
+              background: "radial-gradient(circle, rgba(200,247,81,0.14), transparent 68%)",
+            }} />
+            <span className="dash-daily-badge">TODAY</span>
+            <div className="dash-daily-mascot">
+              <MascotSticker name="papers" size={128} style={{ height: "clamp(108px, 9vw, 152px)" }} alt="Eamy checking off daily paper" />
             </div>
-            <div>
+            <div style={{ position: "relative", zIndex: 1 }}>
               <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: 1.4, textTransform: "uppercase", color: C.faint, marginBottom: 5 }}>
                 Daily challenge
               </div>
