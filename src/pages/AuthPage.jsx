@@ -39,8 +39,13 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
   const [notice, setNotice] = useState("");
 
   const completeAuthentication = async (payload) => {
-    const handedOff = await handoffToApp();
-    if (!handedOff) onLogin(payload);
+    try {
+      const handedOff = await handoffToApp();
+      if (!handedOff) onLogin(payload);
+    } catch (e) {
+      console.error("[Auth bridge] Could not open app:", e);
+      setErr(e?.message || "Signed in, but could not open the app. Please try again.");
+    }
   };
 
   // Complete the Google redirect sign-in when Google sends the user back.

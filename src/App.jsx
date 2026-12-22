@@ -129,6 +129,18 @@ export default function App() {
     return () => unsubscribe();
   }, [navigate]);
 
+  // A page restored from the browser back-forward cache does not re-run the
+  // auth listener. Still send a signed-in user on the login page to the app.
+  useEffect(() => {
+    const resumeHandoff = () => {
+      if (!window._firebaseAuth?.currentUser || isAppHost()) return;
+      if (!["/login", "/signup"].includes(window.location.pathname)) return;
+      handoffToApp().catch((error) => console.error("[Auth bridge] Could not open app:", error));
+    };
+    window.addEventListener("pageshow", resumeHandoff);
+    return () => window.removeEventListener("pageshow", resumeHandoff);
+  }, []);
+
   // ── Load sessions + plan (localStorage first, then Firestore) ───────────────
   useEffect(() => {
     if (!user) { sessionsRef.current = []; setSessions([]); setPlan('free'); setPlanExpiresAt(null); return; }

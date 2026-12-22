@@ -6,33 +6,65 @@ import { APP_HOST, IS_LOCAL_DEV, isAppHost } from "./utils.js";
  * moved between eamcetpro.tech and app.eamcetpro.tech by URL navigation alone.
  * Exchange a short-lived, one-time server handoff for a Firebase custom token.
  */
-let handoffInProgress = false;
+let handoffPromise = null;
 
-export async function handoffToApp() {
-  if (IS_LOCAL_DEV || isAppHost()) return false;
-  if (handoffInProgress) return true;
+async function requestHandoffCode() {
   const user = window._firebaseAuth?.currentUser;
   if (!user) throw new Error("Please sign in before opening the app.");
 
-  handoffInProgress = true;
+  const token = await getIdToken(user, true);
+  const response = await fetch("/api/auth/bridge", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ action: "create" }),
+  });
+  const raw = await response.text();
+  let data = {};
+  try { data = raw ? JSON.parse(raw) : {}; } catch (_) {}
+  if (!response.ok || !data.code) {
+    const error = new Error(data.error || raw || "Could not open the app.");
+    error.status = response.status;
+    throw error;
+  }
+  return data.code;
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Send the current user to the app bridge. Concurrent callers (auth listener
+ * and the redirect page) share one attempt so a single failure cannot leave the
+ * user stuck on the login page. Transient failures are retried.
+ */
+export async function handoffToApp() {
+  if (IS_LOCAL_DEV || isAppHost()) return false;
+  if (handoffPromise) return handoffPromise;
+
+  handoffPromise = (async () => {
+    let lastError;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      try {
+        const code = await requestHandoffCode();
+        window.location.assign(`https://${APP_HOST}/bridge?code=${encodeURIComponent(code)}`);
+        return true;
+      } catch (error) {
+        lastError = error;
+        const status = error?.status;
+        const retryable = !status || status >= 500 || status === 401 || status === 429;
+        if (!retryable || attempt === 3) break;
+        await wait(attempt * 600);
+      }
+    }
+    throw lastError;
+  })();
+
   try {
-    const token = await getIdToken(user, true);
-    const response = await fetch("/api/auth/bridge", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ action: "create" }),
-    });
-    const raw = await response.text();
-    let data = {};
-    try { data = raw ? JSON.parse(raw) : {}; } catch (_) {}
-    if (!response.ok || !data.code) throw new Error(data.error || raw || "Could not open the app.");
-    window.location.assign(`https://${APP_HOST}/bridge?code=${encodeURIComponent(data.code)}`);
-    return true;
+    return await handoffPromise;
   } catch (error) {
-    handoffInProgress = false;
+    handoffPromise = null;
     throw error;
   }
 }
