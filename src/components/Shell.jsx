@@ -173,7 +173,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
         }
         .brand-logo img { width: 100%; height: auto; max-height: 28px; object-fit: contain; display: block; }
 
-        .brand-text { font-size: 17px; font-weight: 800; color: #f5f5f5; letter-spacing: -0.6px; transition: opacity 0.3s ease; }
+        .brand-text { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #f5f5f5; letter-spacing: 0.005em; text-transform: uppercase; transition: opacity 0.3s ease; }
         .brand-text span { color: #c8f751; }
 
         .desktop-toggle {
@@ -418,7 +418,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
         <div className="sidebar-header">
           <div className="brand-container">
             <div className="brand-logo"><img src="/logo-white.png" alt="EAMCET Pro Logo" /></div>
-            <span className="brand-text">EAMCET <span>Pro</span></span>
+            <span className="brand-text">EAMCET<span>PRO</span></span>
           </div>
 
           <button className="desktop-toggle" onClick={() => setIsCollapsed(!isCollapsed)} aria-label="Toggle menu" title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}>

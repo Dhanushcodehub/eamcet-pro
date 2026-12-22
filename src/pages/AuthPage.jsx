@@ -37,7 +37,7 @@ function scrollAuthTop() {
 }
 
 const AUTH_STYLES = `
-  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
   .ax-page {
     box-sizing: border-box;
@@ -75,7 +75,7 @@ const AUTH_STYLES = `
   }
   .ax-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; align-self: flex-start; }
   .ax-brand img { height: 26px; width: auto; display: block; }
-  .ax-brand-name { font-size: 19px; font-weight: 800; letter-spacing: -0.5px; color: #f5f5f5; }
+  .ax-brand-name { font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700; letter-spacing: 0.005em; text-transform: uppercase; color: #f5f5f5; }
   .ax-brand-name span { color: #c8f751; }
   .ax-headline { margin: 0 0 14px; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 800; color: #ffffff; }
   .ax-headline em { font-style: normal; color: #c8f751; }
@@ -606,7 +606,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
         <aside className="ax-showcase">
           <a className="ax-brand" href="/">
             <img src="/logo-white.png" alt="EAMCET Pro logo" />
-            <span className="ax-brand-name">EAMCET<span>Pro</span></span>
+            <span className="ax-brand-name">EAMCET<span>PRO</span></span>
           </a>
 
           <div>
@@ -630,7 +630,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
           <div className="ax-mobile-top">
             <a className="ax-mobile-brand" href="/">
               <img src="/logo-white.png" alt="EAMCET Pro logo" />
-              <span className="ax-brand-name">EAMCET<span>Pro</span></span>
+              <span className="ax-brand-name">EAMCET<span>PRO</span></span>
             </a>
             <MascotSticker name="hero" size={64} className="ax-mobile-eamy ax-eamy-idle" alt="Eamy, the EAMCET Pro mascot" />
           </div>

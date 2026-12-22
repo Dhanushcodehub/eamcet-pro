@@ -259,8 +259,8 @@ export default function LandingPage() {
         <div className="nav-container">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }} onClick={() => window.scrollTo(0, 0)}>
             <img src="/logo-black.png" alt="EAMCET Pro Logo" style={{ height: 28, width: 'auto', objectFit: 'contain', flexShrink: 0, display: 'block' }} />
-            <span className="sora-font" style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', letterSpacing: '-0.03em' }}>
-              EAMCET<span style={{ color: '#2563eb' }}>Pro</span>
+            <span className="sora-font" style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 20, fontWeight: 700, color: '#0f172a', letterSpacing: '0.005em', textTransform: 'uppercase' }}>
+              EAMCET<span style={{ color: '#2563eb' }}>PRO</span>
             </span>
           </div>
 
@@ -292,7 +292,7 @@ export default function LandingPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 60 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <img src="/logo-black.png" alt="EAMCET Pro Logo" style={{ height: 30, width: 'auto', objectFit: 'contain', display: 'block' }} />
-                <span className="sora-font" style={{ fontSize: 24, fontWeight: 700 }}>EAMCET<span style={{ color: '#2563eb' }}>Pro</span></span>
+                <span className="sora-font" style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 24, fontWeight: 700, letterSpacing: '0.005em', textTransform: 'uppercase' }}>EAMCET<span style={{ color: '#2563eb' }}>PRO</span></span>
               </div>
               <button onClick={() => setMobileMenuOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={32} /></button>
             </div>
@@ -710,7 +710,7 @@ export default function LandingPage() {
       <footer className="footer">
         <div className="footer-content">
           <div className="footer-brand">
-            <h3 className="sora-font"><img src="/logo-white.png" alt="EAMCET Pro Logo" style={{ height: 24, width: 'auto', objectFit: 'contain', display: 'block' }} /> EAMCET Pro</h3>
+            <h3 className="sora-font" style={{ fontFamily: "'Space Grotesk', sans-serif", letterSpacing: '0.005em', textTransform: 'uppercase' }}><img src="/logo-white.png" alt="EAMCET Pro Logo" style={{ height: 24, width: 'auto', objectFit: 'contain', display: 'block' }} /> EAMCET PRO</h3>
             <p>The ultimate preparation companion for Telangana State Engineering, Agriculture & Medical Common Entrance Test.</p>
           </div>
 

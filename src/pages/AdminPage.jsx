@@ -406,7 +406,7 @@ export default function AdminPage() {
         .adm-side { width: 236px; flex-shrink: 0; background: #fff; border-right: 1px solid #e2e8f0; padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
         .adm-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; }
         .adm-brand img { height: 24px; width: auto; object-fit: contain; display: block; }
-        .adm-brand b { font-size: 17px; color: #0f172a; letter-spacing: -0.4px; }
+        .adm-brand b { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #0f172a; letter-spacing: 0.005em; text-transform: uppercase; }
         .adm-brand small { display: block; font-size: 9px; font-weight: 700; color: #7c3aed; letter-spacing: 0.12em; text-transform: uppercase; }
         .adm-nav { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: none; background: transparent; color: #64748b; font-family: 'Plus Jakarta Sans',sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; transition: all .15s; }
         .adm-nav:hover { background: #f1f5f9; color: #0f172a; }
@@ -490,7 +490,7 @@ export default function AdminPage() {
         <div className="adm-brand">
           <img src="/logo-black.png" alt="EAMCET Pro Logo" />
           <div>
-            <b>EAMCET Pro</b>
+            <b>EAMCET PRO</b>
             <small>Admin Console</small>
           </div>
         </div>

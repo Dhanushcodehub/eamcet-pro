@@ -510,10 +510,12 @@ function ResultsView({
             }
             .brand-title {
               font-size: 28px;
-              font-weight: 800;
+              font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+              font-weight: 700;
               color: #1e3a8a;
               margin: 0;
-              letter-spacing: -1px;
+              letter-spacing: 0.005em;
+              text-transform: uppercase;
             }
             .brand-title span {
               color: #2563eb;
@@ -619,7 +621,7 @@ function ResultsView({
           <div class="header">
             <div>
               <img src="${window.location.origin}/logo-black.png" alt="EAMCET Pro Logo" style="height:36px;width:auto;object-fit:contain;display:block;margin-bottom:10px;">
-              <h1 class="brand-title">EAMCET<span>Pro</span></h1>
+              <h1 class="brand-title">EAMCET<span>PRO</span></h1>
               <p class="brand-subtitle">TG EAMCET College Predictor Report · eamcetpro.tech</p>
             </div>
             <div class="report-date">
