@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Mail, ShieldCheck } from "lucide-react";
 import SEO from "../components/SEO.jsx";
 
-const SUPPORT_EMAIL = "support@eamcetpro.tech";
+const SUPPORT_EMAIL = "dhanushmathe@gmail.com";
 const LAST_UPDATED = "23 December 2026";
 
 const LEGAL_STYLES = `

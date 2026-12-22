@@ -95,7 +95,7 @@ export default function ContactPage() {
     }
   };
 
-  const supportEmail = settings.supportEmail || "support@eamcetpro.tech";
+  const supportEmail = settings.supportEmail || "dhanushmathe@gmail.com";
 
   return (
     <div className="ct-page">

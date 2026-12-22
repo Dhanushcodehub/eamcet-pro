@@ -85,7 +85,7 @@ export const DEFAULT_SITE_SETTINGS = {
   announcementEnabled: false,
   announcementText: "TS EAMCET 2026 mock papers are now live!",
   announcementLink: "/papers",
-  supportEmail: "support@eamcetpro.tech",
+  supportEmail: "dhanushmathe@gmail.com",
   whatsappNumber: "",
   maintenanceMode: false,
   maintenanceMessage: "Scheduled maintenance in progress. Please check back in a few minutes.",
@@ -94,10 +94,20 @@ export const DEFAULT_SITE_SETTINGS = {
   coupons: [],
 };
 
+// Old addresses are treated as unset so the new support email shows everywhere.
+const LEGACY_SUPPORT_EMAILS = ["support@eamcetpro.tech"];
+function normalizeSupportEmail(value) {
+  const v = String(value || "").trim();
+  return !v || LEGACY_SUPPORT_EMAILS.includes(v.toLowerCase()) ? DEFAULT_SITE_SETTINGS.supportEmail : v;
+}
+
 export function cachedSiteSettings() {
   try {
     const raw = JSON.parse(localStorage.getItem(SITE_SETTINGS_CACHE_KEY));
-    return raw ? { ...DEFAULT_SITE_SETTINGS, ...raw } : DEFAULT_SITE_SETTINGS;
+    if (!raw) return DEFAULT_SITE_SETTINGS;
+    const merged = { ...DEFAULT_SITE_SETTINGS, ...raw };
+    merged.supportEmail = normalizeSupportEmail(merged.supportEmail);
+    return merged;
   } catch (_) {
     return DEFAULT_SITE_SETTINGS;
   }
@@ -110,6 +120,7 @@ export async function fetchSiteSettings() {
     ...(doc && typeof doc === "object" ? doc : {}),
     coupons: Array.isArray(doc?.coupons) ? doc.coupons : DEFAULT_SITE_SETTINGS.coupons,
   };
+  merged.supportEmail = normalizeSupportEmail(merged.supportEmail);
   try {
     localStorage.setItem(SITE_SETTINGS_CACHE_KEY, JSON.stringify(merged));
   } catch (_) {}
