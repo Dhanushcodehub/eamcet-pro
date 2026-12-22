@@ -50,6 +50,7 @@ const AUTH_STYLES = `
   .ax-page button, .ax-page a, .ax-page input {
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
+  .ax-eamy-idle { opacity: .45; animation: none !important; transform: none !important; transition: none !important; }
   .ax-glow { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
   .ax-glow-one { width: 460px; height: 460px; background: rgba(200,247,81,.16); top: -160px; left: -140px; }
   .ax-glow-two { width: 520px; height: 520px; background: rgba(125,211,252,.10); bottom: -220px; right: -160px; }
@@ -619,7 +620,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
               <li className="ax-feature"><span className="ax-feature-icon"><BarChart3 size={17} /></span> Instant score analysis</li>
               <li className="ax-feature"><span className="ax-feature-icon"><Target size={17} /></span> Rank predictor &amp; roadmaps</li>
             </ul>
-            <MascotSticker name="hero" size={146} float alt="Eamy, the EAMCET Pro mascot" />
+            <MascotSticker name="hero" size={146} className="ax-eamy-idle" alt="Eamy, the EAMCET Pro mascot" />
           </div>
 
           <div className="ax-showcase-foot"><ShieldCheck size={14} /> Built for EAMCET aspirants across Telangana &amp; Andhra Pradesh</div>
@@ -631,7 +632,7 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
               <img src="/logo-white.png" alt="EAMCET Pro logo" />
               <span className="ax-brand-name">EAMCET<span>Pro</span></span>
             </a>
-            <MascotSticker name="hero" size={64} float className="ax-mobile-eamy" alt="Eamy, the EAMCET Pro mascot" />
+            <MascotSticker name="hero" size={64} className="ax-mobile-eamy ax-eamy-idle" alt="Eamy, the EAMCET Pro mascot" />
           </div>
           {step === "otp" ? (
             <>
