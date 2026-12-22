@@ -4,7 +4,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 
 // ── Lib ─────────────────────────────────────────────────────────────────────────
 import { db } from "./lib/firebase.js";
-import { getTodayStr, calcStreak, calcAccuracy, localSave, localLoad, mergeSessions, sessionKey, getActivePlan, getPlanExpiresAt, goToApp, goToMarketing, isAppHost } from "./lib/utils.js";
+import { getTodayStr, calcStreak, calcAccuracy, localSave, localLoad, mergeSessions, sessionKey, getActivePlan, getPlanExpiresAt, goToApp, goToMarketing, isAppHost, IS_LOCAL_DEV } from "./lib/utils.js";
 import { handoffToApp } from "./lib/authBridge.js";
 
 // ── Components ───────────────────────────────────────────────────────────────────
@@ -124,7 +124,12 @@ export default function App() {
         if (isAppHost() && window.location.pathname !== "/bridge") {
           // A signed-out user must leave the app host entirely. Clear the
           // marketing session too, so sign-in is required again.
-          goToMarketing("/logout");
+          if (IS_LOCAL_DEV) {
+            const path = window.location.pathname;
+            if (path !== "/logout" && path !== "/login" && path !== "/signup" && path !== "/verify") navigate("/login");
+          } else {
+            goToMarketing("/logout");
+          }
         }
       }
       setBootstrapping(false);
