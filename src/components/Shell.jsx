@@ -206,7 +206,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
         .nav-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
         .nav-group-label {
           font-size: 9.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
-          color: #5c5c5c; padding: 0 12px; margin-bottom: 5px; white-space: nowrap;
+          color: #8f8f8f; padding: 0 12px; margin-bottom: 5px; white-space: nowrap;
         }
 
         .nav-btn {
@@ -345,7 +345,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
           .bottom-nav-item {
             flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
             gap: 3px; border: none; background: transparent; cursor: pointer;
-            color: #7a7a7a; font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #9a9a9a; font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 10px; font-weight: 600; padding: 4px 2px; border-radius: 16px;
             transition: color 0.22s ease, background 0.22s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
             position: relative;
@@ -452,7 +452,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
       <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
         <div className="sidebar-header">
           <div className="brand-container">
-            <div className="brand-logo"><img src="/logo-white.png" alt="EAMCET Pro Logo" /></div>
+            <div className="brand-logo"><img src="/logo-white.png" alt="EAMCET Pro Logo" width={24} height={24} decoding="async" /></div>
             <span className="brand-text">EAMCET<span>PRO</span></span>
           </div>
 
@@ -521,7 +521,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
               </div>
               <div className="sidebar-profile-text" style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ margin: 0, color: '#f0f0f0', fontSize: 13, fontWeight: 600 }}>{user ? user.name : 'Guest'}</p>
-                <p style={{ margin: 0, color: '#6f6f6f', fontSize: 11, fontWeight: 500, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <p style={{ margin: 0, color: '#9a9a9a', fontSize: 11, fontWeight: 500, marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
                   {plan === 'pro' ? (<><Star size={10} color="#c8f751" fill="#c8f751" /> Pro Member</>) : plan === 'annual' ? (<><Crown size={10} color="#c8f751" fill="#c8f751" /> Annual Pro</>) : user ? 'Free Plan' : 'Not logged in'}
                 </p>
               </div>
@@ -692,7 +692,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
                 </div>
                 <div className="sidebar-profile-text">
                   <p style={{ margin: 0, color: '#f0f0f0', fontSize: 13, fontWeight: 600 }}>{user ? user.name : 'Guest'}</p>
-                  <p style={{ margin: 0, color: '#6f6f6f', fontSize: 11, fontWeight: 500, marginTop: 2 }}>
+                  <p style={{ margin: 0, color: '#9a9a9a', fontSize: 11, fontWeight: 500, marginTop: 2 }}>
                     {plan === 'pro' ? 'Pro Member' : plan === 'annual' ? 'Annual Pro' : user ? 'Free Plan' : 'Not logged in'}
                   </p>
                 </div>

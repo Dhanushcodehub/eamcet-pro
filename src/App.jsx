@@ -137,6 +137,8 @@ export default function App() {
           email: firebaseUser.email,
           emailVerified,
         });
+        // Render app shell immediately instead of blocking LCP on a Firestore round-trip.
+        setBootstrapping(false);
 
         let profile = null;
         try { profile = await db.get(`users/${firebaseUser.uid}`); } catch (_) { profile = null; }

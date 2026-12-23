@@ -23,8 +23,8 @@ const C = {
   border: "#272727",
   lime: "#c8f751",
   text: "#f4f4f4",
-  muted: "#8c8c8c",
-  faint: "#5f5f5f",
+  muted: "#a0a0a0",
+  faint: "#929292",
 };
 
 // ─── Small pieces ───────────────────────────────────────────────────────────────
@@ -47,7 +47,7 @@ function StatCard({ icon, value, label, note, sticker }) {
         }}>{icon}</div>
         <span style={{ fontSize: 10, color: C.faint, fontWeight: 600 }}>{note}</span>
       </div>
-      <div style={{ position: "relative", zIndex: 1, fontFamily: "'Space Grotesk',sans-serif", fontSize: 26, fontWeight: 700, color: C.text, lineHeight: 1 }}>{value}</div>
+      <div style={{ position: "relative", zIndex: 1, fontFamily: "'Outfit', 'Plus Jakarta Sans', sans-serif", fontVariantNumeric: "tabular-nums", fontSize: 26, fontWeight: 700, color: C.text, lineHeight: 1 }}>{value}</div>
       <div style={{ position: "relative", zIndex: 1, fontSize: 11.5, color: C.muted, marginTop: 6, fontWeight: 500 }}>{label}</div>
       {sticker && (
         <div style={{ position: "absolute", right: 8, bottom: 6, pointerEvents: "none" }}>
@@ -113,7 +113,7 @@ function StreakCalendar({ sessions, streak }) {
         </h3>
         <div style={{ display: "flex", alignItems: "center", gap: 5, background: "#232323", borderRadius: 20, padding: "4px 10px" }}>
           <Flame size={11} color={C.lime} fill={C.lime} />
-          <span style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 11, fontWeight: 700, color: C.lime }}>{streak}</span>
+          <span style={{ fontFamily: "'Outfit', 'Plus Jakarta Sans', sans-serif", fontVariantNumeric: "tabular-nums", fontSize: 11, fontWeight: 700, color: C.lime }}>{streak}</span>
         </div>
       </div>
       <p style={{ margin: "0 0 16px", fontSize: 11.5, color: C.muted }}>
@@ -202,13 +202,13 @@ function StreakCalendar({ sessions, streak }) {
         display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
       }}>
         <div>
-          <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: 1.2, textTransform: "uppercase", color: "rgba(11,11,11,0.62)", marginBottom: 4 }}>
+          <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: 1.2, textTransform: "uppercase", color: "rgba(11,11,11,0.82)", marginBottom: 4 }}>
             Weekly summary
           </div>
           <div style={{ fontSize: 15, fontWeight: 800, color: "#0b0b0b", letterSpacing: -0.3 }}>
             {streak > 0 ? `${streak} day streak` : "Start a streak"}
           </div>
-          <div style={{ fontSize: 11, color: "rgba(11,11,11,0.7)", marginTop: 3, fontWeight: 500 }}>
+          <div style={{ fontSize: 11, color: "rgba(11,11,11,0.84)", marginTop: 3, fontWeight: 600 }}>
             {activeDays} active day{activeDays === 1 ? "" : "s"} this month
           </div>
         </div>
@@ -242,7 +242,7 @@ function SubjectProgress({ sessions }) {
       <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 18 }}>
         <BarChart2 size={16} color={C.lime} />
         <div>
-          <h4 style={{ margin: 0, color: C.text, fontSize: 13.5, fontWeight: 700 }}>Subject mastery</h4>
+          <h3 style={{ margin: 0, color: C.text, fontSize: 13.5, fontWeight: 700 }}>Subject mastery</h3>
           <p style={{ margin: 0, color: C.muted, fontSize: 10.5 }}>Accuracy per subject</p>
         </div>
       </div>
@@ -512,7 +512,7 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
         .mastery-chart { display: flex; flex-direction: column; gap: 12px; }
         .mastery-axis-row { display: grid; grid-template-columns: 92px 1fr 44px; gap: 10px; align-items: center; }
         .mastery-axis { display: flex; justify-content: space-between; }
-        .mastery-axis span { font-size: 9px; color: #5f5f5f; font-weight: 600; font-family: 'Space Grotesk',sans-serif; }
+        .mastery-axis span { font-size: 9px; color: #929292; font-weight: 600; font-family: 'Outfit', sans-serif; font-variant-numeric: tabular-nums; }
         .mastery-bar-row { display: grid; grid-template-columns: 92px 1fr 44px; gap: 10px; align-items: center; }
         .mastery-label { display: flex; align-items: center; gap: 8px; min-width: 0; }
         .mastery-ico {
@@ -529,7 +529,7 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
           background-image: repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), rgba(255,255,255,0.06) calc(25% - 1px), rgba(255,255,255,0.06) 25%);
         }
         .mastery-bar { position: relative; height: 100%; border-radius: 9px; transition: width 0.9s cubic-bezier(0.4,0,0.2,1); }
-        .mastery-val { text-align: right; font-family: 'Space Grotesk',sans-serif; font-size: 13px; font-weight: 700; }
+        .mastery-val { text-align: right; font-family: 'Outfit', sans-serif; font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700; }
         @media (max-width: 520px) {
           .mastery-axis-row, .mastery-bar-row { grid-template-columns: 72px 1fr 38px; gap: 8px; }
           .mastery-name { font-size: 10.5px; }
@@ -593,7 +593,7 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
           gap: 6px; padding: 26px 16px; text-align: center; color: #8c8c8c;
         }
         .notif-empty b { color: #e8e8e8; font-size: 12.5px; font-weight: 700; }
-        .notif-empty span { font-size: 11.5px; color: #6f6f6f; line-height: 1.5; }
+        .notif-empty span { font-size: 11.5px; color: #929292; line-height: 1.5; }
         .notif-ico {
           width: 32px; height: 32px; border-radius: 9px; background: #232323; color: #c8f751;
           display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -602,7 +602,7 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
         .notif-body { min-width: 0; flex: 1; }
         .notif-item-title { font-size: 12.5px; font-weight: 700; color: #f4f4f4; line-height: 1.3; }
         .notif-item-text { font-size: 11.5px; color: #8c8c8c; line-height: 1.45; margin-top: 2px; }
-        .notif-time { font-size: 10px; color: #5f5f5f; margin-top: 4px; font-weight: 600; }
+        .notif-time { font-size: 10px; color: #929292; margin-top: 4px; font-weight: 600; }
         .notif-unread { position: absolute; top: 14px; right: 10px; width: 6px; height: 6px; border-radius: 50%; background: #c8f751; }
 
         @media (max-width: 560px) {
@@ -745,7 +745,7 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
               </div>
             </div>
             <div className="dash-hero-mascot">
-              <MascotSticker name="dashboard" size={162} opacity={0.16} style={{ height: "clamp(124px, 14vw, 168px)" }} alt="Eamy waving beside dashboard" />
+              <MascotSticker name="dashboard" size={162} opacity={0.16} eager style={{ height: "clamp(124px, 14vw, 168px)" }} alt="Eamy waving beside dashboard" />
             </div>
           </div>
 
@@ -799,7 +799,7 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
               <div style={{ width: 38, height: 38, borderRadius: 12, background: isPro ? "#2a3513" : C.lime, color: isPro ? C.lime : "#0b0b0b", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <Zap size={18} />
               </div>
-              <a href="/pricing" onClick={(e) => { e.preventDefault(); navigate("/pricing"); }} style={{
+              <a href="/pricing" aria-label={isPro ? "Manage your Pro membership plan" : "Upgrade to EAMCET Pro plan for 99 rupees per month"} onClick={(e) => { e.preventDefault(); navigate("/pricing"); }} style={{
                 background: isPro ? "#232323" : "#f4f4f4", color: isPro ? C.text : "#0b0b0b",
                 borderRadius: 10, padding: "9px 14px", fontSize: 11.5, fontWeight: 800,
                 textDecoration: "none", whiteSpace: "nowrap", fontFamily: "'Plus Jakarta Sans',sans-serif",
@@ -852,7 +852,7 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
               <Sparkles size={14} color={C.lime} /> Trending now
             </h3>
             <a href="/papers" onClick={(e) => { e.preventDefault(); navigate("/papers"); }} style={{ color: C.lime, fontSize: 11.5, fontWeight: 600, textDecoration: "none", display: "flex", alignItems: "center", gap: 3 }}>
-              View all <ArrowRight size={12} />
+              Explore all papers <ArrowRight size={12} />
             </a>
           </div>
 
@@ -870,7 +870,7 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
               }}>
                 <div>
                   <span style={{ fontSize: 11.5, fontWeight: 700, color: C.text, display: "block", marginBottom: 4 }}>{item.label}</span>
-                  <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontSize: 18, fontWeight: 700, color: C.lime, lineHeight: 1.1 }}>{item.value}</div>
+                  <div style={{ fontFamily: "'Outfit', 'Plus Jakarta Sans', sans-serif", fontVariantNumeric: "tabular-nums", fontSize: 18, fontWeight: 700, color: C.lime, lineHeight: 1.1 }}>{item.value}</div>
                   <div style={{ fontSize: 10.5, color: C.faint, marginTop: 3 }}>{item.note}</div>
                 </div>
                 <div style={{ flexShrink: 0 }}>{item.doodle}</div>
@@ -920,7 +920,7 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
                       <div style={{ height: "100%", width: `${pct}%`, background: good ? C.lime : "#f08787", borderRadius: 3 }} />
                     </div>
                     <div style={{ textAlign: "right", minWidth: 46 }}>
-                      <p style={{ margin: 0, color: good ? C.lime : "#f08787", fontSize: 12.5, fontWeight: 700, fontFamily: "'Space Grotesk',sans-serif" }}>{s.correct}/{s.total}</p>
+                      <p style={{ margin: 0, color: good ? C.lime : "#f08787", fontSize: 12.5, fontWeight: 700, fontFamily: "'Outfit', 'Plus Jakarta Sans', sans-serif", fontVariantNumeric: "tabular-nums" }}>{s.correct}/{s.total}</p>
                       <p style={{ margin: 0, color: C.faint, fontSize: 10 }}>{pct}%</p>
                     </div>
                   </div>

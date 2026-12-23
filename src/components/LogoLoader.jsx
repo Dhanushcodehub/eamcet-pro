@@ -160,9 +160,11 @@ export default function LogoLoader({
           <img
             src="/logo-white.png"
             alt="EAMCET Pro"
+            width={logoHeight}
+            height={logoHeight}
             className="ep-loader-logo"
             draggable={false}
-            style={{ height: logoHeight }}
+            style={{ height: logoHeight, width: "auto" }}
           />
         </div>
       </div>

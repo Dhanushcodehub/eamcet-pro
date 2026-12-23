@@ -132,7 +132,7 @@ export default function InstallAppPrompt() {
       }
     `}</style>
     <aside
-      role="dialog"
+      role="region"
       aria-label="Install EAMCET Pro App"
       className="ep-pwa-banner"
       style={{
