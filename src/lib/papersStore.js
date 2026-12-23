@@ -423,6 +423,44 @@ export function sanitizeQuestionsForSave(questionsBySubject) {
   return cleaned;
 }
 
+const SAMPLE_CIRCUIT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 185" width="360" height="185" font-family="Arial, sans-serif">
+  <rect width="360" height="185" fill="#ffffff"/>
+  <g stroke="#111827" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="55,64 55,148 172,148"/>
+    <polyline points="188,148 305,148 305,64"/>
+    <line x1="55" y1="64" x2="110" y2="64"/>
+    <line x1="250" y1="64" x2="305" y2="64"/>
+    <polyline points="110,64 110,38 146,38"/>
+    <polyline points="214,38 250,38 250,64"/>
+    <polyline points="110,64 110,90 146,90"/>
+    <polyline points="214,90 250,90 250,64"/>
+    <rect x="146" y="26" width="68" height="24" rx="2" fill="#f8fafc"/>
+    <rect x="146" y="78" width="68" height="24" rx="2" fill="#f8fafc"/>
+    <line x1="172" y1="132" x2="172" y2="164" stroke-width="2.5"/>
+    <line x1="188" y1="139" x2="188" y2="157" stroke-width="4.5"/>
+    <line x1="74" y1="55" x2="96" y2="55" stroke="#0f766e" stroke-width="1.8"/>
+    <polyline points="91,51 97,55 91,59" stroke="#0f766e" stroke-width="1.8"/>
+  </g>
+  <circle cx="110" cy="64" r="3.5" fill="#111827"/>
+  <circle cx="250" cy="64" r="3.5" fill="#111827"/>
+  <text x="180" y="19" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">R1 = 6 &#937;</text>
+  <text x="180" y="118" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">R2 = 3 &#937;</text>
+  <text x="180" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">6 &#937;</text>
+  <text x="180" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">3 &#937;</text>
+  <text x="162" y="139" text-anchor="end" font-size="12" font-weight="700" fill="#111827">+</text>
+  <text x="198" y="139" text-anchor="start" font-size="13" font-weight="700" fill="#111827">&#8722;</text>
+  <text x="180" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">12 V</text>
+  <text x="85" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">I</text>
+  <text x="102" y="76" text-anchor="end" font-size="11" font-weight="700" fill="#6b7280">A</text>
+  <text x="258" y="76" text-anchor="start" font-size="11" font-weight="700" fill="#6b7280">B</text>
+</svg>`;
+
+const SAMPLE_CIRCUIT_IMAGE_URL = `data:image/svg+xml;base64,${
+  typeof btoa === "function"
+    ? btoa(SAMPLE_CIRCUIT_SVG)
+    : Buffer.from(SAMPLE_CIRCUIT_SVG, "utf8").toString("base64")
+}`;
+
 export const SAMPLE_PAPER_JSON = JSON.stringify(
   {
     id: "2026_mock_sample",
@@ -436,12 +474,13 @@ export const SAMPLE_PAPER_JSON = JSON.stringify(
       Physics: [
         {
           id: "p_1",
-          q: "A particle moves such that its kinetic energy is $K = \\frac{1}{2}mv^2$ and momentum is $p = mv$. The relation between $K$ and $p$ is:",
-          options: ["$K = \\frac{p^2}{2m}$", "$K = \\frac{p}{2m}$", "$K = 2mp^2$", "$K = \\sqrt{2mp}$"],
+          q: "In the circuit shown below, resistors $R_1 = 6\\,\\Omega$ and $R_2 = 3\\,\\Omega$ are connected in parallel across a $12\\,\\text{V}$ battery. Find the total current $I$ supplied by the battery.",
+          image: SAMPLE_CIRCUIT_IMAGE_URL,
+          options: ["$6\\,\\text{A}$", "$4\\,\\text{A}$", "$2\\,\\text{A}$", "$1.33\\,\\text{A}$"],
           ans: 0,
-          topic: "Work, Power & Energy",
+          topic: "Current Electricity",
           difficulty: "Easy",
-          explanation: "Since $p = mv$, we have $v = \\frac{p}{m}$. Substituting into $K = \\frac{1}{2}mv^2$ gives $$K = \\frac{p^2}{2m}$$.",
+          explanation: "Equivalent resistance in parallel is $$R_{\\text{eq}} = \\frac{R_1 R_2}{R_1 + R_2} = \\frac{6 \\times 3}{6 + 3} = 2\\,\\Omega$$. By Ohm's law, $I = \\frac{V}{R_{\\text{eq}}} = \\frac{12}{2} = 6\\,\\text{A}$.",
         },
       ],
       Chemistry: [

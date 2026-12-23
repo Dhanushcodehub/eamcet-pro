@@ -805,7 +805,7 @@ export default function PaperEditorModal({ initialMeta, initialQuestions, onClos
                     onClick={() => handleConvertJson(SAMPLE_PAPER_JSON, "sample-katex.json")}
                     style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 9, border: "1px solid #2e2e2e", background: "#111", color: "#7dd3fc", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}
                   >
-                    <Sigma size={14} /> Load KaTeX Example
+                    <Sigma size={14} /> Load Example
                   </button>
                 </div>
               </div>
