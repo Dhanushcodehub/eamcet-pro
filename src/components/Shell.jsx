@@ -156,7 +156,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
           border-right: 1px solid #1c1c1c;
           display: flex;
           flex-direction: column;
-          padding: 22px 14px;
+          padding: 16px 14px;
           flex-shrink: 0;
           position: sticky;
           top: 0;
@@ -170,9 +170,10 @@ function Shell({ user, plan = 'free', onLogout, children }) {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          margin-bottom: 26px;
+          margin-bottom: 14px;
           padding: 0 6px;
-          height: 42px;
+          height: 40px;
+          flex-shrink: 0;
         }
 
         .brand-container { display: flex; align-items: center; gap: 9px; overflow: hidden; white-space: nowrap; }
@@ -201,16 +202,16 @@ function Shell({ user, plan = 'free', onLogout, children }) {
 
         .sidebar-content { display: flex; flex-direction: column; flex: 1; overflow-y: auto; overflow-x: hidden; }
 
-        .nav-group { display: flex; flex-direction: column; gap: 3px; margin-bottom: 20px; }
+        .nav-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
         .nav-group-label {
-          font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
-          color: #5c5c5c; padding: 0 12px; margin-bottom: 7px; white-space: nowrap;
+          font-size: 9.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+          color: #5c5c5c; padding: 0 12px; margin-bottom: 5px; white-space: nowrap;
         }
 
         .nav-btn {
-          width: 100%; display: flex; align-items: center; gap: 12px;
-          padding: 10px 12px; border-radius: 10px; border: none; cursor: pointer;
-          font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 500;
+          width: 100%; display: flex; align-items: center; gap: 11px;
+          padding: 7.5px 12px; border-radius: 10px; border: none; cursor: pointer;
+          font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 500;
           transition: background 0.18s ease, color 0.18s ease;
           white-space: nowrap; color: #9a9a9a; background: transparent;
           position: relative;
@@ -248,7 +249,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
         }
 
         /* Profile */
-        .sidebar-profile { margin-top: auto; border-top: 1px solid #1c1c1c; padding-top: 18px; display: flex; flex-direction: column; gap: 14px; flex-shrink: 0; }
+        .sidebar-profile { margin-top: 4px; border-top: 1px solid #1c1c1c; padding-top: 12px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
         .sidebar-profile-info { display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap; }
 
         .profile-avatar {
@@ -261,7 +262,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
         .sidebar-profile-text p { transition: opacity 0.3s ease; }
 
         .sidebar-logout {
-          width: 100%; padding: 10px 13px; border-radius: 10px;
+          width: 100%; padding: 9px 13px; border-radius: 10px;
           font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
           display: flex; align-items: center; gap: 9px; white-space: nowrap;
           transition: all 0.2s ease; border: 1px solid transparent;
@@ -273,20 +274,21 @@ function Shell({ user, plan = 'free', onLogout, children }) {
 
         /* Upgrade card in sidebar */
         .upgrade-card {
-          margin: 4px 0 14px; padding: 14px;
-          border-radius: 14px; border: 1px solid #262626;
-          background: linear-gradient(160deg, #1b1b1b, #101010);
-          display: flex; flex-direction: column; gap: 10px; overflow: hidden; flex-shrink: 0;
+          margin-top: auto; margin-bottom: 10px; padding: 12px 13px;
+          border-radius: 14px; border: 1px solid rgba(200, 247, 81, 0.38);
+          background: linear-gradient(155deg, #1d2610 0%, #121212 100%);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(200, 247, 81, 0.14);
+          display: flex; flex-direction: column; gap: 10px; overflow: visible; flex-shrink: 0;
         }
-        .upgrade-card-title { font-size: 13px; font-weight: 700; color: #f5f5f5; white-space: nowrap; }
-        .upgrade-card-sub { font-size: 11px; color: #8a8a8a; white-space: nowrap; }
+        .upgrade-card-title { font-size: 13.5px; font-weight: 800; color: #ffffff; white-space: nowrap; line-height: 1.2; }
+        .upgrade-card-sub { font-size: 11px; color: #c9d6ab; white-space: nowrap; line-height: 1.3; margin-top: 2px; }
         .upgrade-btn {
           display: flex; align-items: center; justify-content: center; gap: 6px;
-          padding: 9px; border-radius: 9px; border: none; cursor: pointer;
-          font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700;
-          background: #c8f751; color: #0b0b0b; transition: background 0.2s;
+          padding: 8.5px 10px; border-radius: 9px; border: none; cursor: pointer;
+          font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 800;
+          background: #c8f751; color: #0b0b0b; transition: background 0.2s, transform 0.15s;
         }
-        .upgrade-btn:hover { background: #d6ff63; }
+        .upgrade-btn:hover { background: #daff75; transform: translateY(-1px); }
 
         /* ── Bottom nav (mobile app style) ──────────────────────── */
         .bottom-nav { display: none; }
@@ -394,10 +396,30 @@ function Shell({ user, plan = 'free', onLogout, children }) {
             background: #2a2a2a; margin: 0 auto 12px;
           }
           .mobile-sheet-title { font-size: 13px; font-weight: 700; color: #8a8a8a; letter-spacing: 0.6px; text-transform: uppercase; margin: 10px 4px 6px; }
-          .mobile-sheet .nav-btn { justify-content: flex-start !important; padding: 13px 14px !important; font-size: 14px; }
-          .mobile-sheet .sidebar-profile { margin-top: 14px; }
+          .mobile-sheet-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
+          }
+          .mobile-sheet-tile {
+            display: flex; align-items: center; gap: 9px;
+            padding: 11px 11px; border-radius: 13px;
+            background: #141414; border: 1px solid #242424;
+            color: #d4d4d4; font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 12.5px; font-weight: 600; text-align: left;
+            cursor: pointer; position: relative; min-width: 0;
+          }
+          .mobile-sheet-tile .icon-wrapper { display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #9a9a9a; }
+          .mobile-sheet-tile.active {
+            background: rgba(200, 247, 81, 0.12); border-color: rgba(200, 247, 81, 0.45); color: #ffffff;
+          }
+          .mobile-sheet-tile.active .icon-wrapper { color: #c8f751; }
+          .mobile-sheet-tile-label {
+            display: flex; align-items: center; gap: 5px; min-width: 0;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+          }
+          .mobile-sheet .nav-btn { justify-content: flex-start !important; padding: 12px 14px !important; font-size: 14px; }
+          .mobile-sheet .sidebar-profile { margin-top: 12px; }
           .mobile-sheet .sidebar-profile-info { justify-content: flex-start !important; }
-          .mobile-sheet .upgrade-card { margin: 4px 0 14px; }
+          .mobile-sheet .upgrade-card { margin: 8px 0 12px; }
 
           @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
           @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -471,15 +493,15 @@ function Shell({ user, plan = 'free', onLogout, children }) {
           {/* Upgrade banner — only for free users */}
           {user && plan === 'free' && (
             <div className="upgrade-card eamy-hover-parent">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                <DoodleRocket size={34} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <DoodleRocket size={36} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="upgrade-card-title">Go Pro</div>
                   <div className="upgrade-card-sub">₹99/mo · all papers</div>
                 </div>
               </div>
               <button className="upgrade-btn" onClick={() => navigate('/pricing')}>
-                <Zap size={13} /> Upgrade
+                <Zap size={13} /> Upgrade to Pro
               </button>
             </div>
           )}
@@ -588,56 +610,61 @@ function Shell({ user, plan = 'free', onLogout, children }) {
         })}
         <button
           ref={el => { itemRefs.current[4] = el; }}
-          className={`bottom-nav-item ${moreOpen ? 'active' : ''}`}
+          className={`bottom-nav-item ${moreOpen || !["dashboard", "papers", "flashcards", "progress"].includes(currentId) ? 'active' : ''}`}
           onClick={() => setMoreOpen(v => !v)}
-          aria-label="More"
+          aria-label="All Menu"
         >
           <span className="bn-icon"><MoreHorizontal size={22} /></span>
-          <span>More</span>
+          <span>Menu</span>
         </button>
       </nav>
 
-      {/* "More" bottom sheet */}
+      {/* "More" bottom sheet — shows ALL Workspace & Tools routes in a clean 2-col grid */}
       {moreOpen && (
         <>
           <div className="mobile-sheet-backdrop" onClick={() => setMoreOpen(false)} />
-          <div className="mobile-sheet" role="dialog" aria-modal="true">
+          <div className="mobile-sheet" role="dialog" aria-modal="true" aria-label="All navigation pages">
             <div className="mobile-sheet-handle" />
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#f5f5f5' }}>Menu</span>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <span style={{ fontSize: 15.5, fontWeight: 800, color: '#f5f5f5' }}>All Menu</span>
               <button onClick={() => setMoreOpen(false)} style={{ background: 'transparent', border: 'none', color: '#8a8a8a', cursor: 'pointer', padding: 4 }} aria-label="Close"><X size={20} /></button>
             </div>
 
-            {NAV_GROUPS.filter(g => g.label !== "Workspace").map(group => (
-              <div className="nav-group" key={group.label}>
-                <div className="nav-group-label">{group.label}</div>
-                {group.items.map(item => {
-                  const isActive = currentId === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      className={`nav-btn ${isActive ? 'active' : ''}`}
-                      onClick={() => navigate(item.path)}
-                    >
-                      <span className="icon-wrapper">{item.icon}</span>
-                      <span className="nav-label">
-                        {item.label}
-                        {item.badge && <span className="nav-badge">NEW</span>}
-                      </span>
-                    </button>
-                  );
-                })}
+            {NAV_GROUPS.map(group => (
+              <div key={group.label} style={{ marginBottom: 4 }}>
+                <div className="mobile-sheet-title">{group.label}</div>
+                <div className="mobile-sheet-grid">
+                  {group.items.map(item => {
+                    const isActive = currentId === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        className={`mobile-sheet-tile ${isActive ? 'active' : ''}`}
+                        onClick={() => navigate(item.path)}
+                      >
+                        <span className="icon-wrapper">{item.icon}</span>
+                        <span className="mobile-sheet-tile-label">
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
+                          {item.badge && <span className="nav-badge" style={{ marginLeft: 0, fontSize: 8, padding: '1px 5px' }}>NEW</span>}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             ))}
 
             {user && plan === 'free' && (
               <div className="upgrade-card">
-                <div>
-                  <div className="upgrade-card-title">Go Pro</div>
-                  <div className="upgrade-card-sub">₹99/mo · all papers</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <DoodleRocket size={36} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="upgrade-card-title">Go Pro</div>
+                    <div className="upgrade-card-sub">₹99/mo · Unlock all papers</div>
+                  </div>
                 </div>
                 <button className="upgrade-btn" onClick={() => navigate('/pricing')}>
-                  <Zap size={13} /> Upgrade
+                  <Zap size={13} /> Upgrade to Pro
                 </button>
               </div>
             )}

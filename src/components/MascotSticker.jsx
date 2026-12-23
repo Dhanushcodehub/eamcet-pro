@@ -65,9 +65,14 @@ export function MascotStyles() {
       .dash-card:hover .eamy-sticker,
       .dash-stat:hover .eamy-sticker,
       .dash-quick:hover .eamy-sticker,
-      .dash-trend a:hover .eamy-sticker {
-        opacity: 1 !important;
-        transform: rotate(-5deg) scale(1.04);
+      .dash-trend a:hover .eamy-sticker,
+      .dash-card:hover .dash-doodle,
+      .dash-trend a:hover .dash-doodle {
+        opacity: 0.95 !important;
+        transform: rotate(-5deg) scale(1.05);
+      }
+      .dash-doodle {
+        transition: opacity 0.24s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
       }
       .doodle-sticker {
         display: block;
