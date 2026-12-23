@@ -8,6 +8,7 @@ import { apiPost } from "./lib/api.js";
 import { getTodayStr, calcStreak, calcAccuracy, localSave, localLoad, mergeSessions, sessionKey, getActivePlan, getPlanExpiresAt, goToApp, goToMarketing, isAppHost, IS_LOCAL_DEV } from "./lib/utils.js";
 import { handoffToApp } from "./lib/authBridge.js";
 import { extractGoalFromProfile } from "./lib/goalTarget.js";
+import { initNativeApp } from "./lib/nativeApp.js";
 
 // ── Components ───────────────────────────────────────────────────────────────────
 import Shell from "./components/Shell.jsx";
@@ -68,6 +69,19 @@ export default function App() {
   const [planExpiresAt, setPlanExpiresAt] = useState(null);
   const [userGoal, setUserGoal]       = useState(null);
   const [isOnline, setIsOnline]       = useState(() => typeof navigator !== "undefined" ? navigator.onLine : true);
+
+  useEffect(() => {
+    let cleanup = () => {};
+    initNativeApp({
+      onBack: () => {
+        const path = window.location.pathname;
+        if (path === "/" || path === "/dashboard") return false; // allow native exit at root
+        navigate(-1);
+        return true;
+      },
+    }).then((fn) => { cleanup = fn; }).catch(() => {});
+    return () => { cleanup(); };
+  }, [navigate]);
 
   useEffect(() => {
     const onOnline = () => setIsOnline(true);

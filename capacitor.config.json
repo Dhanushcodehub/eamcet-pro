@@ -1,0 +1,51 @@
+{
+  "appId": "tech.eamcetpro.app",
+  "appName": "EAMCET Pro",
+  "webDir": "dist",
+  "backgroundColor": "#0f0f0f",
+  "server": {
+    "url": "https://app.eamcetpro.tech",
+    "cleartext": false,
+    "androidScheme": "https",
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "eamcetpro.tech",
+      "app.eamcetpro.tech",
+      "*.eamcetpro.tech",
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "accounts.google.com",
+      "checkout.razorpay.com",
+      "api.razorpay.com"
+    ]
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "launchAutoHide": true,
+      "backgroundColor": "#0f0f0f",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_INSIDE",
+      "showSpinner": true,
+      "spinnerColor": "#c8f751",
+      "splashFullScreen": true,
+      "splashImmersive": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0f0f0f",
+      "overlaysWebView": false
+    }
+  },
+  "android": {
+    "backgroundColor": "#0f0f0f",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "backgroundColor": "#0f0f0f",
+    "contentInset": "always",
+    "preferredContentMode": "mobile"
+  }
+}

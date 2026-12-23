@@ -27,3 +27,8 @@ yarn-error.log*
 # Temporary files
 build/
 coverage/
+
+# Android signing keys (never commit)
+*.jks
+*.keystore
+android/local.properties
