@@ -16,6 +16,7 @@ import SEO from "./components/SEO.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { MascotSticker } from "./components/MascotSticker.jsx";
 import InstallAppPrompt from "./components/InstallAppPrompt.jsx";
+import LogoLoader from "./components/LogoLoader.jsx";
 
 // ── Pages ────────────────────────────────────────────────────────────────────────
 const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
@@ -46,11 +47,8 @@ const ComingSoonPage = lazy(() => import("./pages/ComingSoonPage.jsx"));
 
 function PageFallback() {
   return (
-    <div style={{ minHeight: "60vh", background: "#0f0f0f", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, padding: 20, color: "#8c8c8c", fontSize: 13, fontFamily: "'Plus Jakarta Sans',sans-serif" }}>
-      <MascotSticker name="loading" size={92} alt="Eamy running to load page" />
-      <div style={{ width: 28, height: 28, border: "3px solid #262626", borderTopColor: "#c8f751", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-      <span>Loading…</span>
-      <style>{"@keyframes spin { to { transform: rotate(360deg); } }"}</style>
+    <div style={{ minHeight: "60vh", background: "#0f0f0f", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <LogoLoader compact label="Loading…" />
     </div>
   );
 }
@@ -331,13 +329,7 @@ export default function App() {
 
   // ── Bootstrapping spinner ─────────────────────────────────────────────────────
   if (bootstrapping) {
-    return (
-      <div style={{ minHeight: "100vh", background: "#0f0f0f", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: 20, fontFamily: "'Plus Jakarta Sans',sans-serif" }}>
-        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-        <MascotSticker name="loading" size={108} alt="Eamy sprinting to load EAMCET Pro" />
-        <div style={{ width: 34, height: 34, border: "3px solid #262626", borderTop: "3px solid #c8f751", borderRadius: "50%", animation: "spin 0.9s linear infinite" }} />
-      </div>
-    );
+    return <LogoLoader fullScreen />;
   }
 
   // ── Main App Render ─────────────────────────────────────────────────────────

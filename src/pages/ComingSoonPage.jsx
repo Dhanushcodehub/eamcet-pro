@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { db } from "../lib/firebase.js";
 import { goToApp } from "../lib/utils.js";
-import { MascotSticker, MascotStyles } from "../components/MascotSticker.jsx";
+import { MascotStyles } from "../components/MascotSticker.jsx";
+import LogoLoader from "../components/LogoLoader.jsx";
 import { ArrowRight, Rocket, Clock, Sparkles } from "lucide-react";
 
 const STYLES = `
@@ -76,8 +77,8 @@ export default function ComingSoonPage({ user }) {
       <div className="cs-wrap">
         <div className="cs-badge"><Clock size={14} /> AP EAMCET — Coming Soon</div>
 
-        <div className="cs-card">
-          <MascotSticker name="loading" size={150} alt="Eamy working hard" />
+        <div className="cs-card" style={{ padding: "28px 20px" }}>
+          <LogoLoader label="Preparing AP EAMCET…" />
         </div>
 
         <h1 className="cs-title">AP EAMCET prep is <span>on its way.</span></h1>

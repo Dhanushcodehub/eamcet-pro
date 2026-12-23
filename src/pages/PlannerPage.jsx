@@ -10,6 +10,7 @@ import {
 import { db } from "../lib/firebase.js";
 import { getTodayStr } from "../lib/utils.js";
 import { MascotSticker } from "../components/MascotSticker.jsx";
+import LogoLoader from "../components/LogoLoader.jsx";
 
 const C = {
   bg: "#0f0f0f",
@@ -1104,9 +1105,8 @@ export default function PlannerPage({ user }) {
 
           {/* Loading state while fetching from database */}
           {dbLoading ? (
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "38px 16px", gap: 12 }}>
-              <MascotSticker name="loading" size={82} alt="Loading your tasks" />
-              <div style={{ fontSize: 13, color: C.muted, fontWeight: 600 }}>Loading your study list from database…</div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "32px 16px" }}>
+              <LogoLoader compact label="Loading your study list from database…" />
             </div>
           ) : view === "list" ? (
             visibleForList.length === 0 ? (
@@ -1568,7 +1568,7 @@ export default function PlannerPage({ user }) {
           </div>
 
           <div style={{ background: C.cardSoft, border: `1px solid ${C.border}`, borderRadius: 16, padding: "12px 14px", display: "flex", alignItems: "center", gap: 12 }}>
-            <MascotSticker name="loading" size={50} alt="Eamy sprinting focus" />
+            <MascotSticker name="streak" size={50} alt="Daily focus streak" />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 700, marginBottom: 6 }}>
                 <span style={{ color: C.text }}>Daily Focus Goal</span>
