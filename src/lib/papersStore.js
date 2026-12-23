@@ -2,14 +2,23 @@
 //  papersStore — dynamic PYQ paper CRUD + smart JSON converter.
 //  • Metadata list lives in `config/customPapers` (fast listing)
 //  • Full question banks live in `papers/{paperId}` (loaded on demand)
+//  • Supports KaTeX math ($...$, $$...$$, \(...\), \[...\]),
+//    question images, option images, and explanation images.
 //  • Built-in PAPER_SETS / QUESTION_BANK remain untouched unless
 //    overridden by a custom paper with the same `id`.
 // ============================================================
 
 import { db } from "./firebase.js";
+import {
+  FIRESTORE_SAFE_DOC_BYTES,
+  estimateJsonBytes,
+  formatBytes,
+  isSafeImageUrl,
+} from "./mediaUpload.js";
 
 const CUSTOM_PAPERS_CACHE_KEY = "eamcet_custom_papers";
 export const STANDARD_SUBJECTS = ["Physics", "Chemistry", "Mathematics", "Biology"];
+export { FIRESTORE_SAFE_DOC_BYTES, estimateJsonBytes, formatBytes };
 
 function slugify(str) {
   return String(str || "")
@@ -37,37 +46,92 @@ function normalizeDifficulty(raw) {
   return "Medium";
 }
 
-function extractOptions(item) {
-  const raw = item.options ?? item.choices ?? item.opts ?? item.answers;
-  if (Array.isArray(raw)) {
-    return raw.map((o) => {
-      if (typeof o === "string" || typeof o === "number") return String(o).trim();
-      if (o && typeof o === "object") return String(o.text ?? o.label ?? o.value ?? "").trim();
-      return "";
-    }).filter((o) => o !== "");
-  }
-  if (raw && typeof raw === "object") {
-    const keys = ["A", "B", "C", "D", "a", "b", "c", "d", "1", "2", "3", "4"];
-    const found = [];
-    for (const k of ["A", "B", "C", "D"]) {
-      const v = raw[k] ?? raw[k.toLowerCase()];
-      if (v !== undefined && v !== null) found.push(String(v).trim());
+function cleanImageUrl(raw) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim();
+  return isSafeImageUrl(trimmed) ? trimmed : "";
+}
+
+function pickImageField(obj, keys) {
+  if (!obj || typeof obj !== "object") return "";
+  for (const k of keys) {
+    const val = obj[k];
+    if (typeof val === "string" && val.trim()) {
+      const cleaned = cleanImageUrl(val);
+      if (cleaned) return cleaned;
     }
-    if (found.length) return found;
-    return Object.keys(raw)
-      .filter((k) => keys.includes(k) || raw[k] !== undefined)
-      .slice(0, 4)
-      .map((k) => String(raw[k] ?? "").trim());
   }
-  // Support flat keys: optionA / optionB / optionC / optionD or a / b / c / d
-  const flat = [
-    item.optionA ?? item.option_a ?? item.option1 ?? item.A,
-    item.optionB ?? item.option_b ?? item.option2 ?? item.B,
-    item.optionC ?? item.option_c ?? item.option3 ?? item.C,
-    item.optionD ?? item.option_d ?? item.option4 ?? item.D,
-  ].filter((x) => x !== undefined && x !== null && String(x).trim() !== "");
-  if (flat.length) return flat.map((x) => String(x).trim());
-  return [];
+  return "";
+}
+
+function extractOptionsAndImages(item) {
+  const raw = item.options ?? item.choices ?? item.opts ?? item.answers;
+  const rawOptImgs = Array.isArray(item.optionImages ?? item.option_images)
+    ? (item.optionImages ?? item.option_images)
+    : [];
+
+  let options = [];
+  let optionImages = [];
+
+  if (Array.isArray(raw)) {
+    raw.forEach((o, i) => {
+      if (typeof o === "string" || typeof o === "number") {
+        const text = String(o).trim();
+        const img = cleanImageUrl(rawOptImgs[i]);
+        if (text !== "" || img) {
+          options.push(text);
+          optionImages.push(img);
+        }
+      } else if (o && typeof o === "object") {
+        const text = String(o.text ?? o.label ?? o.value ?? "").trim();
+        const img = pickImageField(o, ["image", "imageUrl", "image_url", "img", "figure", "diagram"]) || cleanImageUrl(rawOptImgs[i]);
+        if (text !== "" || img) {
+          options.push(text);
+          optionImages.push(img);
+        }
+      }
+    });
+  } else if (raw && typeof raw === "object") {
+    const keys = ["A", "B", "C", "D"];
+    const found = [];
+    for (const k of keys) {
+      const v = raw[k] ?? raw[k.toLowerCase()];
+      if (v !== undefined && v !== null) found.push(v);
+    }
+    const sourceList = found.length
+      ? found
+      : Object.keys(raw).slice(0, 5).map((k) => raw[k]);
+    sourceList.forEach((v, i) => {
+      if (v && typeof v === "object") {
+        options.push(String(v.text ?? v.label ?? v.value ?? "").trim());
+        optionImages.push(pickImageField(v, ["image", "imageUrl", "image_url", "img"]) || cleanImageUrl(rawOptImgs[i]));
+      } else {
+        options.push(String(v ?? "").trim());
+        optionImages.push(cleanImageUrl(rawOptImgs[i]));
+      }
+    });
+  } else {
+    // Flat keys: optionA..optionD or a..d
+    const flat = [
+      item.optionA ?? item.option_a ?? item.option1 ?? item.A,
+      item.optionB ?? item.option_b ?? item.option2 ?? item.B,
+      item.optionC ?? item.option_c ?? item.option3 ?? item.C,
+      item.optionD ?? item.option_d ?? item.option4 ?? item.D,
+    ];
+    flat.forEach((v, i) => {
+      const text = v !== undefined && v !== null ? String(v).trim() : "";
+      const img = cleanImageUrl(rawOptImgs[i]);
+      if (text !== "" || img) {
+        options.push(text);
+        optionImages.push(img);
+      }
+    });
+  }
+
+  options = options.slice(0, 5);
+  optionImages = optionImages.slice(0, options.length);
+  const hasAnyOptionImg = optionImages.some(Boolean);
+  return { options, optionImages: hasAnyOptionImg ? optionImages : null };
 }
 
 function extractAnswerIndex(item, options) {
@@ -94,18 +158,18 @@ function extractAnswerIndex(item, options) {
 
   const s = String(raw).trim();
   const upper = s.toUpperCase();
-  if (/^[A-D]$/.test(upper)) {
+  if (/^[A-E]$/.test(upper)) {
     const idx = upper.charCodeAt(0) - 65;
     if (idx < options.length) return { index: idx, warned: false };
   }
-  if (/^[1-4]$/.test(s)) {
+  if (/^[1-5]$/.test(s)) {
     const idx = Number(s) - 1;
     if (idx < options.length) return { index: idx, warned: false };
   }
   if (/^0$/.test(s)) return { index: 0, warned: false };
 
   // Match by option text (case-insensitive)
-  const textIdx = options.findIndex((o) => o.toLowerCase() === s.toLowerCase());
+  const textIdx = options.findIndex((o) => o && o.toLowerCase() === s.toLowerCase());
   if (textIdx >= 0) return { index: textIdx, warned: false };
 
   return { index: 0, warned: true };
@@ -114,29 +178,59 @@ function extractAnswerIndex(item, options) {
 function normalizeQuestion(item, idx, fallbackSubject) {
   if (!item || typeof item !== "object") return { q: null, error: `Row ${idx + 1}: not a question object` };
   const text = String(item.q ?? item.question ?? item.text ?? item.prompt ?? item.stem ?? "").trim();
-  if (!text) return { q: null, error: `Row ${idx + 1}: missing question text` };
+  const image = pickImageField(item, ["image", "imageUrl", "image_url", "img", "figure", "diagram"]);
 
-  const options = extractOptions(item);
-  if (options.length < 2) return { q: null, error: `Row ${idx + 1} ("${text.slice(0, 32)}…"): needs at least 2 options` };
+  if (!text && !image) {
+    return { q: null, error: `Row ${idx + 1}: missing question text and image` };
+  }
+
+  const rawImgProvided = Boolean(item.image || item.imageUrl || item.image_url || item.img || item.figure || item.diagram);
+  const { options, optionImages } = extractOptionsAndImages(item);
+  if (options.length < 2) {
+    const label = text ? `"${text.slice(0, 32)}…"` : "diagram question";
+    return { q: null, error: `Row ${idx + 1} (${label}): needs at least 2 options` };
+  }
 
   const { index: ans, warned } = extractAnswerIndex(item, options);
   const subject = normalizeSubjectName(item.subject ?? item.subj ?? item.section ?? fallbackSubject);
   const prefix = subject.slice(0, 1).toLowerCase();
+  const explanation = String(item.explanation ?? item.solution ?? item.hint ?? "").trim();
+  const explanationImage = pickImageField(item, ["explanationImage", "explanation_image", "solutionImage", "solution_image"]);
+
+  const warnings = [];
+  if (warned) warnings.push(`Row ${idx + 1}: answer could not be matched cleanly, defaulted to Option A`);
+  if (rawImgProvided && !image) warnings.push(`Row ${idx + 1}: invalid/unsafe image URL was skipped (use https://, /, or data:image/)`);
 
   return {
     subject,
     q: {
       id: String(item.id || `${prefix}_${idx + 1}_${Math.random().toString(36).slice(2, 5)}`),
       q: text,
-      options: options.slice(0, 5),
+      options,
       ans,
       topic: String(item.topic ?? item.chapter ?? item.unit ?? "General").trim() || "General",
       difficulty: normalizeDifficulty(item.difficulty ?? item.level),
-      ...(item.explanation ? { explanation: String(item.explanation).trim() } : {}),
-      ...(item.image ? { image: String(item.image).trim() } : {}),
+      ...(explanation ? { explanation } : {}),
+      ...(explanationImage ? { explanationImage } : {}),
+      ...(image ? { image } : {}),
+      ...(optionImages ? { optionImages } : {}),
     },
-    warning: warned ? `Row ${idx + 1}: answer could not be matched cleanly, defaulted to Option A` : null,
+    warnings,
   };
+}
+
+function buildJsonSyntaxHint(raw) {
+  const s = raw.trim();
+  if (/^(export\s+|const\s+|let\s+|var\s+|module\.exports)/.test(s)) {
+    return "Looks like a JS file — remove `export const ... =` and keep only the JSON object/array.";
+  }
+  if (/,\s*[}\]]/.test(s)) {
+    return "Detected a trailing comma before `}` or `]` — JSON does not allow trailing commas.";
+  }
+  if (/\\[^"\\/bfnrtu]/.test(s)) {
+    return "KaTeX backslashes inside JSON strings must be escaped as double backslashes (`\\\\frac`, `\\\\sqrt`, `\\\\theta`).";
+  }
+  return null;
 }
 
 /**
@@ -151,17 +245,22 @@ export function parseAndConvertPaperJson(rawInput, fallbackMeta = {}) {
   let parsed;
 
   if (typeof rawInput === "string") {
+    const cleaned = rawInput.replace(/^\uFEFF/, "").trim();
     try {
-      parsed = JSON.parse(rawInput);
+      parsed = JSON.parse(cleaned);
     } catch (e) {
+      const hint = buildJsonSyntaxHint(cleaned);
       return {
         ok: false,
-        errors: [`Invalid JSON syntax: ${e.message}`],
+        errors: [`Invalid JSON syntax: ${e.message}${hint ? ` — ${hint}` : ""}`],
         warnings: [],
         meta: null,
         questions: {},
         counts: {},
         total: 0,
+        estimatedBytes: 0,
+        mathCount: 0,
+        imageCount: 0,
       };
     }
   } else {
@@ -177,6 +276,9 @@ export function parseAndConvertPaperJson(rawInput, fallbackMeta = {}) {
       questions: {},
       counts: {},
       total: 0,
+      estimatedBytes: 0,
+      mathCount: 0,
+      imageCount: 0,
     };
   }
 
@@ -192,7 +294,9 @@ export function parseAndConvertPaperJson(rawInput, fallbackMeta = {}) {
 
   const pushNormalized = (res) => {
     if (res.error) { errors.push(res.error); return; }
-    if (res.warning) warnings.push(res.warning);
+    if (Array.isArray(res.warnings) && res.warnings.length) {
+      res.warnings.forEach((w) => warnings.push(w));
+    }
     if (!grouped[res.subject]) grouped[res.subject] = [];
     grouped[res.subject].push(res.q);
   };
@@ -214,9 +318,17 @@ export function parseAndConvertPaperJson(rawInput, fallbackMeta = {}) {
   const subjects = Object.keys(grouped).filter((s) => grouped[s].length > 0);
   const counts = {};
   let total = 0;
+  let mathCount = 0;
+  let imageCount = 0;
+
   subjects.forEach((s) => {
     counts[s] = grouped[s].length;
     total += grouped[s].length;
+    grouped[s].forEach((item) => {
+      const textBlob = `${item.q} ${(item.options || []).join(" ")} ${item.explanation || ""}`;
+      if (textBlob.includes("$") || textBlob.includes("\\(") || textBlob.includes("\\[")) mathCount++;
+      if (item.image || item.explanationImage || (item.optionImages || []).some(Boolean)) imageCount++;
+    });
   });
 
   if (total === 0) {
@@ -242,12 +354,20 @@ export function parseAndConvertPaperJson(rawInput, fallbackMeta = {}) {
     custom: true,
   };
 
+  const estimatedBytes = estimateJsonBytes(grouped);
+  if (estimatedBytes > FIRESTORE_SAFE_DOC_BYTES) {
+    warnings.push(`Estimated paper size (${formatBytes(estimatedBytes)}) exceeds Firestore's safe 920 KB limit. Host large images via Firebase Storage or external HTTPS URLs.`);
+  }
+
   return {
     ok: total > 0,
     meta,
     questions: grouped,
     counts,
     total,
+    estimatedBytes,
+    mathCount,
+    imageCount,
     warnings: warnings.slice(0, 25),
     errors: errors.slice(0, 25),
     warningCount: warnings.length,
@@ -255,11 +375,59 @@ export function parseAndConvertPaperJson(rawInput, fallbackMeta = {}) {
   };
 }
 
+export function estimatePaperBytes(questionsBySubject) {
+  return estimateJsonBytes({ questions: questionsBySubject || {} });
+}
+
+export function sanitizeQuestionsForSave(questionsBySubject) {
+  const cleaned = {};
+  Object.entries(questionsBySubject || {}).forEach(([subj, list]) => {
+    const valid = (Array.isArray(list) ? list : [])
+      .filter((q) => {
+        if (!q || typeof q !== "object") return false;
+        const hasStem = Boolean(q.q?.trim()) || Boolean(cleanImageUrl(q.image));
+        const opts = Array.isArray(q.options) ? q.options : [];
+        const optImgs = Array.isArray(q.optionImages) ? q.optionImages : [];
+        let validOpts = 0;
+        for (let i = 0; i < opts.length; i++) {
+          if ((opts[i] && String(opts[i]).trim()) || cleanImageUrl(optImgs[i])) validOpts++;
+        }
+        return hasStem && validOpts >= 2;
+      })
+      .map((q) => {
+        const opts = (q.options || []).slice(0, 5).map((o) => String(o ?? "").trim());
+        const rawOptImgs = Array.isArray(q.optionImages)
+          ? q.optionImages.slice(0, opts.length).map((u) => cleanImageUrl(u))
+          : [];
+        // Keep trailing empty strings trimmed if no images exist
+        const hasAnyOptImg = rawOptImgs.some(Boolean);
+        const safeAns = Math.min(Math.max(0, Number(q.ans) || 0), Math.max(0, opts.length - 1));
+        const out = {
+          id: String(q.id || `${subj.slice(0, 1).toLowerCase()}_${Math.random().toString(36).slice(2, 7)}`),
+          q: String(q.q || "").trim(),
+          options: opts,
+          ans: safeAns,
+          topic: String(q.topic || "General").trim() || "General",
+          difficulty: normalizeDifficulty(q.difficulty),
+        };
+        const img = cleanImageUrl(q.image);
+        if (img) out.image = img;
+        if (hasAnyOptImg) out.optionImages = rawOptImgs;
+        if (q.explanation?.trim()) out.explanation = q.explanation.trim();
+        const expImg = cleanImageUrl(q.explanationImage);
+        if (expImg) out.explanationImage = expImg;
+        return out;
+      });
+    if (valid.length) cleaned[subj] = valid;
+  });
+  return cleaned;
+}
+
 export const SAMPLE_PAPER_JSON = JSON.stringify(
   {
     id: "2026_mock_sample",
     year: "2026",
-    label: "TG EAPCET 2026 – Custom Practice Mock",
+    label: "TG EAPCET 2026 – Custom Practice Mock (KaTeX + Diagram Ready)",
     shift: "Morning",
     date: "2026-05-12",
     duration: 180,
@@ -268,31 +436,34 @@ export const SAMPLE_PAPER_JSON = JSON.stringify(
       Physics: [
         {
           id: "p_1",
-          q: "The dimensional formula of Planck's constant is:",
-          options: ["[M L² T⁻¹]", "[M L T⁻¹]", "[M L² T⁻²]", "[M L⁻¹ T⁻¹]"],
+          q: "A particle moves such that its kinetic energy is $K = \\frac{1}{2}mv^2$ and momentum is $p = mv$. The relation between $K$ and $p$ is:",
+          options: ["$K = \\frac{p^2}{2m}$", "$K = \\frac{p}{2m}$", "$K = 2mp^2$", "$K = \\sqrt{2mp}$"],
           ans: 0,
-          topic: "Units & Measurement",
+          topic: "Work, Power & Energy",
           difficulty: "Easy",
+          explanation: "Since $p = mv$, we have $v = \\frac{p}{m}$. Substituting into $K = \\frac{1}{2}mv^2$ gives $$K = \\frac{p^2}{2m}$$.",
         },
       ],
       Chemistry: [
         {
           id: "c_1",
-          q: "Which of the following has the highest electronegativity?",
-          options: ["Oxygen", "Nitrogen", "Fluorine", "Chlorine"],
-          ans: "C",
-          topic: "Periodic Classification",
+          q: "For a first-order reaction, the half-life period $t_{1/2}$ is given by:",
+          options: ["$\\frac{0.693}{k}$", "$\\frac{1}{k[A]_0}$", "$\\frac{[A]_0}{2k}$", "$\\frac{2.303}{k}$"],
+          ans: "A",
+          topic: "Chemical Kinetics",
           difficulty: "Easy",
+          explanation: "Half-life of a first-order reaction is independent of initial concentration $[A]_0$: $t_{1/2} = \\frac{\\ln 2}{k} \\approx \\frac{0.693}{k}$.",
         },
       ],
       Mathematics: [
         {
           id: "m_1",
-          q: "The derivative of sin(x²) with respect to x is:",
-          options: ["cos(x²)", "2x cos(x²)", "2 cos(x²)", "x cos(x²)"],
-          ans: 1,
-          topic: "Differentiation",
+          q: "Evaluate the definite integral $$I = \\int_0^{\\pi/2} \\sin^2 x \\, dx$$",
+          options: ["$\\frac{\\pi}{4}$", "$\\frac{\\pi}{2}$", "$1$", "$\\frac{\\pi}{8}$"],
+          ans: 0,
+          topic: "Definite Integration",
           difficulty: "Medium",
+          explanation: "Using King's property, $2I = \\int_0^{\\pi/2} (\\sin^2 x + \\cos^2 x)\\,dx = \\frac{\\pi}{2}$, so $I = \\frac{\\pi}{4}$.",
         },
       ],
     },
@@ -332,10 +503,18 @@ export async function fetchPaperQuestions(paperId, builtInBank = {}) {
 
 export async function saveCustomPaper(meta, questionsBySubject) {
   const existing = await fetchCustomPapers();
-  const subjects = Object.keys(questionsBySubject || {}).filter(
-    (s) => Array.isArray(questionsBySubject[s]) && questionsBySubject[s].length > 0
-  );
-  const total = subjects.reduce((n, s) => n + questionsBySubject[s].length, 0);
+  const sanitized = questionsBySubject ? sanitizeQuestionsForSave(questionsBySubject) : null;
+  const subjects = sanitized ? Object.keys(sanitized) : [];
+  const total = subjects.reduce((n, s) => n + sanitized[s].length, 0);
+
+  if (sanitized && total > 0) {
+    const payloadBytes = estimatePaperBytes(sanitized);
+    if (payloadBytes > 980 * 1024) {
+      throw new Error(
+        `Paper size is ${formatBytes(payloadBytes)}, exceeding Firestore's 1 MB document limit. Upload large diagrams via Firebase Storage or use external HTTPS image URLs.`
+      );
+    }
+  }
 
   const now = Date.now();
   const cleanMeta = {
@@ -354,10 +533,10 @@ export async function saveCustomPaper(meta, questionsBySubject) {
   };
 
   // Save full question bank doc first (only if provided)
-  if (questionsBySubject && typeof questionsBySubject === "object" && total > 0) {
+  if (sanitized && total > 0) {
     await db.set(`papers/${cleanMeta.id}`, {
       id: cleanMeta.id,
-      questions: questionsBySubject,
+      questions: sanitized,
       total,
       updatedAt: now,
     });

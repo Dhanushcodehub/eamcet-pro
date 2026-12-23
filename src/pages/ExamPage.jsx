@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import {
   Timer, Flag, Check, X, SkipForward, Zap, FileText, ArrowLeft,
-  ArrowRight, LayoutGrid, Minus, Plus, AlertTriangle, ChevronRight,
+  ArrowRight, LayoutGrid, Minus, Plus, AlertTriangle, ChevronRight, ZoomIn,
 } from "lucide-react";
 import { QUESTION_BANK } from "../data/index.js";
 import { fetchPaperQuestions } from "../lib/papersStore.js";
+import { isSafeImageUrl } from "../lib/mediaUpload.js";
 import MathText from "../components/MathText.jsx";
+import ImageLightbox from "../components/ImageLightbox.jsx";
 
 const C = {
   bg: "#0b0b0b",
@@ -125,6 +127,35 @@ const STYLES = `
     color: ${C.text}; line-height: 1.8; font-weight: 500; margin: 0;
     overflow-wrap: anywhere; word-break: break-word;
   }
+  .ex-q-diagram-wrap {
+    margin-top: 16px; display: flex; justify-content: flex-start;
+  }
+  .ex-q-diagram-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    background: #f8f9fa; border: 1px solid #d4d4d8; border-radius: 14px;
+    padding: 10px; max-width: 100%; cursor: zoom-in; overflow: hidden;
+    transition: transform .16s ease, box-shadow .16s ease;
+  }
+  .ex-q-diagram-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
+  .ex-q-diagram-btn img {
+    display: block; max-width: 100%; max-height: 360px; width: auto; height: auto;
+    object-fit: contain; border-radius: 8px;
+  }
+  .ex-zoom-pill {
+    position: absolute; right: 8px; bottom: 8px;
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(11,11,11,0.78); color: #f4f4f4;
+    border: 1px solid rgba(255,255,255,0.16);
+    padding: 4px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
+    backdrop-filter: blur(4px);
+  }
+  .ex-opt-img-wrap {
+    position: relative; display: inline-flex; background: #f8f9fa;
+    border: 1px solid #d4d4d8; border-radius: 9px; padding: 6px; max-width: 100%;
+  }
+  .ex-opt-img-wrap img {
+    display: block; max-height: 110px; max-width: 100%; object-fit: contain; border-radius: 5px;
+  }
 
   /* Options */
   .ex-opts { display: flex; flex-direction: column; gap: 11px; margin-bottom: 24px; }
@@ -242,6 +273,7 @@ export default function ExamPage({ paper, onSubmit, onExit }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteFilter, setPaletteFilter] = useState("all"); // all | left | flagged
   const [fontSize, setFontSize] = useState(17); // 15 | 17 | 19
+  const [lightbox, setLightbox] = useState(null);
   const timerRef = useRef(null);
   const mainScrollRef = useRef(null);
 
@@ -328,6 +360,7 @@ export default function ExamPage({ paper, onSubmit, onExit }) {
       return next;
     });
     setPaletteOpen(false);
+    setLightbox(null);
     if (mainScrollRef.current) mainScrollRef.current.scrollTo({ top: 0, behavior: "smooth" });
   }, [allQs.length]);
 
@@ -343,7 +376,7 @@ export default function ExamPage({ paper, onSubmit, onExit }) {
 
   // Keyboard shortcuts for desktop power users
   useEffect(() => {
-    if (showConfirm || showExitConfirm || allQs.length === 0) return undefined;
+    if (showConfirm || showExitConfirm || lightbox || allQs.length === 0) return undefined;
     const onKey = (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
       const curQ = allQs[current];
@@ -376,7 +409,7 @@ export default function ExamPage({ paper, onSubmit, onExit }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [allQs, current, goToQuestion, showConfirm, showExitConfirm, toggleFlag]);
+  }, [allQs, current, goToQuestion, showConfirm, showExitConfirm, lightbox, toggleFlag]);
 
   // Loading state
   if (loadingBank && allQs.length === 0) {
@@ -584,27 +617,65 @@ export default function ExamPage({ paper, onSubmit, onExit }) {
               </div>
 
               <div className="ex-q-text" style={{ fontSize }}>
-                <MathText text={q?.q} />
+                {q?.q?.trim() ? <MathText text={q.q} /> : (isSafeImageUrl(q?.image) ? <span style={{ color: C.muted, fontStyle: "italic" }}>Observe the figure below and choose the correct option.</span> : null)}
               </div>
+
+              {isSafeImageUrl(q?.image) && (
+                <div className="ex-q-diagram-wrap">
+                  <button
+                    type="button"
+                    className="ex-q-diagram-btn"
+                    onClick={() => setLightbox({ src: q.image, alt: `Question ${current + 1} · ${q?.subject || "Diagram"}` })}
+                    title="Click to enlarge diagram"
+                  >
+                    <img src={q.image} alt={`Question ${current + 1} diagram`} />
+                    <span className="ex-zoom-pill">
+                      <ZoomIn size={12} /> Zoom
+                    </span>
+                  </button>
+                </div>
+              )}
             </section>
 
             {/* Options */}
             <div className="ex-opts">
               {(q?.options || []).map((opt, i) => {
                 const selected = answers[q.id] === i;
+                const optImg = isSafeImageUrl(q?.optionImages?.[i]) ? q.optionImages[i] : "";
                 return (
                   <button
                     key={i}
                     type="button"
                     className={`ex-opt ${selected ? "selected" : ""}`}
                     onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: i }))}
-                    style={{ fontSize: Math.max(13.5, fontSize - 1.5) }}
+                    style={{ fontSize: Math.max(13.5, fontSize - 1.5), alignItems: optImg ? "flex-start" : "center" }}
                   >
                     <span className="ex-opt-key">{String.fromCharCode(65 + i)}</span>
-                    <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
-                      <MathText text={opt} />
+                    <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere", display: "grid", gap: optImg ? 8 : 0 }}>
+                      {opt ? <MathText text={opt} /> : null}
+                      {optImg && (
+                        <span className="ex-opt-img-wrap" style={{ width: "fit-content" }}>
+                          <img src={optImg} alt={`Option ${String.fromCharCode(65 + i)}`} />
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Zoom option ${String.fromCharCode(65 + i)} image`}
+                            onClick={(e) => { e.stopPropagation(); setLightbox({ src: optImg, alt: `Q${current + 1} · Option ${String.fromCharCode(65 + i)}` }); }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.stopPropagation();
+                                setLightbox({ src: optImg, alt: `Q${current + 1} · Option ${String.fromCharCode(65 + i)}` });
+                              }
+                            }}
+                            className="ex-zoom-pill"
+                            style={{ padding: "3px 6px", right: 5, bottom: 5 }}
+                          >
+                            <ZoomIn size={11} />
+                          </span>
+                        </span>
+                      )}
                     </span>
-                    {selected && <Check size={17} color={C.lime} style={{ flexShrink: 0 }} />}
+                    {selected && <Check size={17} color={C.lime} style={{ flexShrink: 0, marginTop: optImg ? 4 : 0 }} />}
                   </button>
                 );
               })}
@@ -902,6 +973,13 @@ export default function ExamPage({ paper, onSubmit, onExit }) {
             </div>
           </div>
         </div>
+      )}
+      {lightbox && (
+        <ImageLightbox
+          src={lightbox.src}
+          alt={lightbox.alt}
+          onClose={() => setLightbox(null)}
+        />
       )}
     </main>
   );

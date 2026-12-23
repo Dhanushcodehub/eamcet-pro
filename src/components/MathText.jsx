@@ -2,13 +2,15 @@ import React, { useMemo } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 
-// Splits mixed prose + LaTeX math ($...$ inline, $$...$$ display) and renders via KaTeX.
+// Splits mixed prose + LaTeX math ($...$, \(...\) inline; $$...$$, \[...\] display) and renders via KaTeX.
 function splitMathSegments(input) {
   const text = String(input ?? "");
-  if (!text.includes("$")) return [{ type: "text", value: text }];
+  if (!text.includes("$") && !text.includes("\\(") && !text.includes("\\[")) {
+    return [{ type: "text", value: text }];
+  }
 
   const segments = [];
-  const pattern = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
+  const pattern = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\$([^$\n]+?)\$|\\\(([\s\S]+?)\\\)/g;
   let lastIndex = 0;
   let match;
 
@@ -18,8 +20,12 @@ function splitMathSegments(input) {
     }
     if (match[1] !== undefined) {
       segments.push({ type: "display", value: match[1] });
+    } else if (match[2] !== undefined) {
+      segments.push({ type: "display", value: match[2] });
+    } else if (match[3] !== undefined) {
+      segments.push({ type: "inline", value: match[3] });
     } else {
-      segments.push({ type: "inline", value: match[2] });
+      segments.push({ type: "inline", value: match[4] });
     }
     lastIndex = match.index + match[0].length;
   }
@@ -34,7 +40,7 @@ export default function MathText({ text, className = "", style = {} }) {
   const parts = useMemo(() => splitMathSegments(text), [text]);
 
   return (
-    <span className={`math-text ${className}`} style={style}>
+    <span className={`math-text ${className}`} style={{ whiteSpace: "pre-wrap", ...style }}>
       {parts.map((part, idx) => {
         if (part.type === "text") {
           return <React.Fragment key={idx}>{part.value}</React.Fragment>;

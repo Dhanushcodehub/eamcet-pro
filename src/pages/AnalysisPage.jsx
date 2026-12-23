@@ -3,10 +3,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Check, X, BarChart2, Target, Atom, FlaskConical, Compass, TrendingUp, 
   CheckCircle2, Trophy, Zap, Lock, Building2, Crown, Sparkles, 
-  ArrowLeft, ChevronRight, Layout, Info
+  ArrowLeft, ChevronRight, Layout, Info, ZoomIn, Image as ImageIcon,
 } from "lucide-react";
 import { predictRank, CATEGORIES, CATEGORY_MULTIPLIERS, COLLEGES, CATEGORY_TO_KEY } from "../data/predictorData.js";
 import { MascotSticker } from "../components/MascotSticker.jsx";
+import MathText from "../components/MathText.jsx";
+import ImageLightbox from "../components/ImageLightbox.jsx";
+import { isSafeImageUrl } from "../lib/mediaUpload.js";
 
 const C = {
   bg: "#0f0f0f",
@@ -56,6 +59,7 @@ function AnalysisPage({ data, plan = 'free', onUpgrade, onBack }) {
   const [qFilter, setQFilter] = useState("all");
   const [expandedQ, setExpandedQ] = useState(null);
   const [predCategory, setPredCategory] = useState("OC");
+  const [lightbox, setLightbox] = useState(null);
 
   const isPro = plan === 'pro' || plan === 'annual';
 
@@ -97,7 +101,16 @@ function AnalysisPage({ data, plan = 'free', onUpgrade, onBack }) {
     <div className="an-container" style={{ maxWidth: 940, margin: "0 auto", padding: "0 10px 40px", color: C.text }}>
       <style>{`
         .an-container * { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .an-container .mono { font-family: 'Space Grotesk', sans-serif !important; }
+        .an-container .mono { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important; font-variant-numeric: tabular-nums; }
+        .an-container .math-text .katex { font-size: 1.04em; color: inherit; }
+        .an-container .math-inline-wrap { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
+        .an-container .math-display-wrap { display: block; width: 100%; overflow-x: auto; padding: 6px 0; text-align: center; }
+        .an-diagram-btn {
+          position: relative; display: inline-flex; align-items: center; justify-content: center;
+          background: #f8f9fa; border: 1px solid #d4d4d8; border-radius: 12px;
+          padding: 8px; max-width: 100%; cursor: zoom-in; overflow: hidden;
+        }
+        .an-diagram-btn img { display: block; max-width: 100%; max-height: 280px; object-fit: contain; border-radius: 6px; }
         
         .premium-card { background: ${C.card}; border: 1px solid ${C.border}; border-radius: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.35); }
         .stat-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -318,12 +331,19 @@ function AnalysisPage({ data, plan = 'free', onUpgrade, onBack }) {
                         <span className="mono" style={{ fontSize: 13, fontWeight: 700, color: statusColor }}>{origIdx + 1}</span>
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: "flex", gap: 6, marginBottom: 4, flexWrap: "wrap" }}>
+                        <div style={{ display: "flex", gap: 6, marginBottom: 4, flexWrap: "wrap", alignItems: "center" }}>
                           <span style={{ fontSize: 10, fontWeight: 800, color: subjectColors[q.subject], textTransform: "uppercase" }}>{q.subject}</span>
                           <span style={{ fontSize: 10, color: C.faint }}>•</span>
                           <span style={{ fontSize: 10, color: C.faint, fontWeight: 700 }}>{q.topic}</span>
+                          {isSafeImageUrl(q.image) && (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 9.5, fontWeight: 800, color: "#c084fc", background: "rgba(192,132,252,0.12)", border: "1px solid rgba(192,132,252,0.28)", padding: "1px 6px", borderRadius: 99 }}>
+                              <ImageIcon size={10} /> Diagram
+                            </span>
+                          )}
                         </div>
-                        <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: C.text, lineHeight: 1.5 }}>{q.q}</p>
+                        <div style={{ margin: 0, fontSize: 14, fontWeight: 600, color: C.text, lineHeight: 1.6, overflowWrap: "anywhere" }}>
+                          {q.q?.trim() ? <MathText text={q.q} /> : <span style={{ color: C.muted, fontStyle: "italic" }}>Diagram question — tap to view figure</span>}
+                        </div>
                       </div>
                       <ChevronRight size={18} color={C.faint} style={{ transform: isOpen ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.2s", flexShrink: 0 }} />
                     </div>
@@ -331,27 +351,83 @@ function AnalysisPage({ data, plan = 'free', onUpgrade, onBack }) {
                     <AnimatePresence>
                       {isOpen && (
                         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} style={{ overflow: "hidden" }}>
-                          <div style={{ marginTop: 20, paddingTop: 20, borderTop: `1.5px solid ${C.border}` }}>
+                          <div style={{ marginTop: 20, paddingTop: 20, borderTop: `1.5px solid ${C.border}`, display: "grid", gap: 16 }}>
+                            {isSafeImageUrl(q.image) && (
+                              <div>
+                                <button
+                                  type="button"
+                                  className="an-diagram-btn"
+                                  onClick={(e) => { e.stopPropagation(); setLightbox({ src: q.image, alt: `Question ${origIdx + 1} · ${q.subject}` }); }}
+                                  title="Zoom diagram"
+                                >
+                                  <img src={q.image} alt={`Question ${origIdx + 1} diagram`} />
+                                  <span style={{ position: "absolute", right: 7, bottom: 7, display: "inline-flex", alignItems: "center", gap: 3, background: "rgba(11,11,11,0.78)", color: "#fff", fontSize: 10, fontWeight: 700, padding: "3px 7px", borderRadius: 99 }}>
+                                    <ZoomIn size={11} /> Zoom
+                                  </span>
+                                </button>
+                              </div>
+                            )}
+
                             <div style={{ display: "grid", gap: 10 }}>
                               {q.options.map((opt, oi) => {
                                 const isCorrect = oi === q.ans;
                                 const isUser = oi === q.userAnswer;
+                                const optImg = isSafeImageUrl(q.optionImages?.[oi]) ? q.optionImages[oi] : "";
                                 let borderColor = C.border, bg = "#202020", labelColor = C.muted;
                                 if (isCorrect) { borderColor = "rgba(74,222,128,0.5)"; bg = "rgba(74,222,128,0.08)"; labelColor = C.green; }
                                 if (isUser && !isCorrect) { borderColor = "rgba(248,113,113,0.5)"; bg = "rgba(248,113,113,0.08)"; labelColor = C.red; }
                                 
                                 return (
-                                  <div key={oi} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", borderRadius: 14, border: "2px solid", borderColor, background: bg }}>
-                                    <div style={{ width: 24, height: 24, borderRadius: "50%", background: "#161616", border: "1.5px solid", borderColor: labelColor, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800, color: labelColor, flexShrink: 0 }}>
+                                  <div key={oi} style={{ display: "flex", alignItems: optImg ? "flex-start" : "center", gap: 12, padding: "12px 16px", borderRadius: 14, border: "2px solid", borderColor, background: bg }}>
+                                    <div className="mono" style={{ width: 24, height: 24, borderRadius: "50%", background: "#161616", border: "1.5px solid", borderColor: labelColor, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800, color: labelColor, flexShrink: 0 }}>
                                       {String.fromCharCode(65+oi)}
                                     </div>
-                                    <span style={{ fontSize: 13.5, fontWeight: (isCorrect || isUser) ? 700 : 600, color: (isCorrect || isUser) ? C.text : C.muted }}>{opt}</span>
+                                    <div style={{ flex: 1, minWidth: 0, display: "grid", gap: optImg ? 8 : 0, fontSize: 13.5, fontWeight: (isCorrect || isUser) ? 700 : 600, color: (isCorrect || isUser) ? C.text : C.muted, overflowWrap: "anywhere" }}>
+                                      {opt ? <MathText text={opt} /> : null}
+                                      {optImg && (
+                                        <div>
+                                          <img
+                                            src={optImg}
+                                            alt={`Option ${String.fromCharCode(65 + oi)}`}
+                                            onClick={(e) => { e.stopPropagation(); setLightbox({ src: optImg, alt: `Q${origIdx + 1} · Option ${String.fromCharCode(65 + oi)}` }); }}
+                                            style={{ maxHeight: 96, maxWidth: "100%", objectFit: "contain", background: "#f8f9fa", padding: 5, borderRadius: 8, cursor: "zoom-in" }}
+                                          />
+                                        </div>
+                                      )}
+                                    </div>
                                     {isCorrect && <Check size={16} color={C.green} style={{ marginLeft: "auto", flexShrink: 0 }} />}
                                     {isUser && !isCorrect && <X size={16} color={C.red} style={{ marginLeft: "auto", flexShrink: 0 }} />}
                                   </div>
                                 );
                               })}
                             </div>
+
+                            {(q.explanation?.trim() || isSafeImageUrl(q.explanationImage)) && (
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                style={{
+                                  padding: "13px 16px", borderRadius: 14,
+                                  background: "rgba(74,222,128,0.06)", border: "1px solid rgba(74,222,128,0.25)",
+                                  fontSize: 13, color: "#d1fae5", lineHeight: 1.65, overflowWrap: "anywhere",
+                                }}
+                              >
+                                <div style={{ fontSize: 10.5, fontWeight: 800, color: C.green, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 6 }}>
+                                  Solution Explanation
+                                </div>
+                                {q.explanation?.trim() && <MathText text={q.explanation} />}
+                                {isSafeImageUrl(q.explanationImage) && (
+                                  <div style={{ marginTop: 10 }}>
+                                    <button
+                                      type="button"
+                                      className="an-diagram-btn"
+                                      onClick={(e) => { e.stopPropagation(); setLightbox({ src: q.explanationImage, alt: `Q${origIdx + 1} · Solution Diagram` }); }}
+                                    >
+                                      <img src={q.explanationImage} alt={`Q${origIdx + 1} solution diagram`} style={{ maxHeight: 220 }} />
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            )}
                           </div>
                         </motion.div>
                       )}
@@ -436,6 +512,13 @@ function AnalysisPage({ data, plan = 'free', onUpgrade, onBack }) {
         )}
       </AnimatePresence>
     </div>
+    {lightbox && (
+      <ImageLightbox
+        src={lightbox.src}
+        alt={lightbox.alt}
+        onClose={() => setLightbox(null)}
+      />
+    )}
     </main>
   );
 }
