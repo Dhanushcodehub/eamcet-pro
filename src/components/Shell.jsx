@@ -248,7 +248,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
         }
 
         /* Profile */
-        .sidebar-profile { margin-top: auto; border-top: 1px solid #1c1c1c; padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+        .sidebar-profile { margin-top: auto; border-top: 1px solid #1c1c1c; padding-top: 18px; display: flex; flex-direction: column; gap: 14px; flex-shrink: 0; }
         .sidebar-profile-info { display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap; }
 
         .profile-avatar {
@@ -276,7 +276,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
           margin: 4px 0 14px; padding: 14px;
           border-radius: 14px; border: 1px solid #262626;
           background: linear-gradient(160deg, #1b1b1b, #101010);
-          display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+          display: flex; flex-direction: column; gap: 10px; overflow: hidden; flex-shrink: 0;
         }
         .upgrade-card-title { font-size: 13px; font-weight: 700; color: #f5f5f5; white-space: nowrap; }
         .upgrade-card-sub { font-size: 11px; color: #8a8a8a; white-space: nowrap; }

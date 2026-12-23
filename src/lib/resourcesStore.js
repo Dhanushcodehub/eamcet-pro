@@ -10,9 +10,13 @@
 import {
   collection,
   doc,
+  getDoc,
   onSnapshot,
   setDoc,
+  updateDoc,
   deleteDoc,
+  increment,
+  runTransaction,
   query,
   where,
   limit,
@@ -323,17 +327,60 @@ export async function removeResource(id) {
   return true;
 }
 
+function sanitizePrefs(raw = {}) {
+  const bookmarks = Array.isArray(raw.bookmarks)
+    ? [...new Set(raw.bookmarks.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim()))].slice(0, 500)
+    : [];
+  const likes = Array.isArray(raw.likes)
+    ? [...new Set(raw.likes.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim()))].slice(0, 500)
+    : [];
+  const ratings = {};
+  if (raw.ratings && typeof raw.ratings === "object") {
+    Object.entries(raw.ratings).forEach(([k, v]) => {
+      const n = Math.round(Number(v) || 0);
+      if (k && n >= 1 && n <= 5) ratings[k] = n;
+    });
+  }
+  const notes = {};
+  if (raw.notes && typeof raw.notes === "object") {
+    Object.entries(raw.notes).forEach(([k, v]) => {
+      if (k && typeof v === "string") notes[k] = v.slice(0, 8000);
+    });
+  }
+  return { bookmarks, likes, ratings, notes };
+}
+
 export async function bumpResourceMetric(resource, field, delta = 1) {
   if (!resource?.id || !["views", "downloads", "likes"].includes(field)) return;
-  const nextVal = Math.max(0, (Number(resource[field]) || 0) + delta);
-  // Seed resources might not exist in Firestore yet — create only if missing during admin or update gracefully
+  const fallbackVal = Math.max(0, (Number(resource[field]) || 0) + delta);
+  let nextVal = fallbackVal;
+
   if (isDbConnected()) {
+    const ref = doc(window._firebaseDb, "resources", resource.id);
     try {
-      await db.update(`resources/${resource.id}`, { [field]: nextVal });
+      if (delta < 0) {
+        // Use a transaction when decrementing so likes can never go below 0 under concurrency.
+        nextVal = await runTransaction(window._firebaseDb, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return fallbackVal;
+          const cur = Math.max(0, Number(snap.data()?.[field]) || 0);
+          const updated = Math.max(0, cur + delta);
+          tx.update(ref, { [field]: updated });
+          return updated;
+        });
+      } else {
+        await updateDoc(ref, { [field]: increment(delta) });
+        const fresh = await getDoc(ref).catch(() => null);
+        if (fresh?.exists()) {
+          nextVal = Math.max(0, Number(fresh.data()?.[field]) || fallbackVal);
+        }
+      }
     } catch (_) {
-      // Ignore quietly if rule rejects on unseeded doc; still update local cache
+      // Keep local cache consistent if offline or document not yet seeded.
+      nextVal = fallbackVal;
     }
   }
+
   const local = readLocalJson(LOCAL_RESOURCES_KEY, []);
   writeLocalJson(
     LOCAL_RESOURCES_KEY,
@@ -342,32 +389,107 @@ export async function bumpResourceMetric(resource, field, delta = 1) {
   return nextVal;
 }
 
-export async function submitResourceRating(resource, stars) {
+export async function submitResourceRating(resource, stars, prevRating = undefined) {
   const s = Math.max(1, Math.min(5, Math.round(Number(stars) || 0)));
   const ratings = readLocalJson(RATINGS_KEY, {});
-  const prev = Number(ratings[resource.id]) || 0;
+  const prev = prevRating !== undefined ? Math.max(0, Math.min(5, Math.round(Number(prevRating) || 0))) : (Number(ratings[resource.id]) || 0);
   ratings[resource.id] = s;
   writeLocalJson(RATINGS_KEY, ratings);
 
-  const nextSum = Math.max(0, (Number(resource.ratingsSum) || 0) - prev + s);
-  const nextCount = Math.max(1, (Number(resource.ratingsCount) || 0) + (prev ? 0 : 1));
+  let nextSum = Math.max(0, (Number(resource.ratingsSum) || 0) - prev + s);
+  let nextCount = Math.max(1, (Number(resource.ratingsCount) || 0) + (prev ? 0 : 1));
+
   if (isDbConnected()) {
-    await db.update(`resources/${resource.id}`, { ratingsSum: nextSum, ratingsCount: nextCount }).catch(() => {});
+    const ref = doc(window._firebaseDb, "resources", resource.id);
+    try {
+      const res = await runTransaction(window._firebaseDb, async (tx) => {
+        const snap = await tx.get(ref);
+        if (!snap.exists()) return null;
+        const data = snap.data() || {};
+        const curSum = Math.max(0, Number(data.ratingsSum) || 0);
+        const curCount = Math.max(0, Number(data.ratingsCount) || 0);
+        const updatedSum = Math.max(s, curSum - prev + s);
+        const updatedCount = Math.max(1, curCount + (prev ? 0 : 1));
+        tx.update(ref, { ratingsSum: updatedSum, ratingsCount: updatedCount });
+        return { ratingsSum: updatedSum, ratingsCount: updatedCount };
+      });
+      if (res) {
+        nextSum = res.ratingsSum;
+        nextCount = res.ratingsCount;
+      }
+    } catch (_) {
+      // Fall back to optimistic values when offline.
+    }
   }
+
+  const local = readLocalJson(LOCAL_RESOURCES_KEY, []);
+  writeLocalJson(
+    LOCAL_RESOURCES_KEY,
+    mergeWithSeeds(local).map((r) =>
+      r.id === resource.id ? { ...r, ratingsSum: nextSum, ratingsCount: nextCount } : r
+    )
+  );
   return { ratingsSum: nextSum, ratingsCount: nextCount, userRating: s };
 }
 
 export function getUserResourcePrefs() {
-  return {
+  return sanitizePrefs({
     bookmarks: readLocalJson(BOOKMARKS_KEY, []),
     likes: readLocalJson(LIKES_KEY, []),
     notes: readLocalJson(NOTES_KEY, {}),
     ratings: readLocalJson(RATINGS_KEY, {}),
-  };
+  });
 }
 
-export function toggleLocalBookmark(id) {
-  const list = new Set(readLocalJson(BOOKMARKS_KEY, []));
+function writeLocalPrefs(prefs) {
+  const clean = sanitizePrefs(prefs);
+  writeLocalJson(BOOKMARKS_KEY, clean.bookmarks);
+  writeLocalJson(LIKES_KEY, clean.likes);
+  writeLocalJson(NOTES_KEY, clean.notes);
+  writeLocalJson(RATINGS_KEY, clean.ratings);
+  return clean;
+}
+
+export async function fetchUserResourcePrefs(uid) {
+  const local = getUserResourcePrefs();
+  if (!uid || !isDbConnected()) return local;
+  try {
+    const snap = await getDoc(doc(window._firebaseDb, "users", uid));
+    const remote = sanitizePrefs(snap.exists() ? snap.data()?.resourcePrefs : {});
+    // Prefer cloud state while preserving any local-only unsynced items created while offline/guest.
+    const merged = sanitizePrefs({
+      bookmarks: [...remote.bookmarks, ...local.bookmarks],
+      likes: [...remote.likes, ...local.likes],
+      ratings: { ...local.ratings, ...remote.ratings },
+      notes: { ...local.notes, ...remote.notes },
+    });
+    Object.entries(local.notes).forEach(([id, txt]) => {
+      if (!merged.notes[id] && txt) merged.notes[id] = txt;
+    });
+    writeLocalPrefs(merged);
+    // Only push back if local had anything missing from remote.
+    const diffBookmarks = merged.bookmarks.length !== remote.bookmarks.length;
+    const diffLikes = merged.likes.length !== remote.likes.length;
+    const diffRatings = Object.keys(merged.ratings).length !== Object.keys(remote.ratings).length;
+    const diffNotes = Object.keys(merged.notes).some((k) => merged.notes[k] !== remote.notes[k]);
+    if (diffBookmarks || diffLikes || diffRatings || diffNotes) {
+      await db.update(`users/${uid}`, { resourcePrefs: merged }).catch(() => {});
+    }
+    return merged;
+  } catch (_) {
+    return local;
+  }
+}
+
+export async function saveUserResourcePrefs(uid, prefs) {
+  const clean = writeLocalPrefs(prefs);
+  if (!uid || !isDbConnected()) return false;
+  await db.update(`users/${uid}`, { resourcePrefs: clean });
+  return true;
+}
+
+export function toggleLocalBookmark(id, currentList) {
+  const list = new Set(Array.isArray(currentList) ? currentList : readLocalJson(BOOKMARKS_KEY, []));
   if (list.has(id)) list.delete(id);
   else list.add(id);
   const arr = [...list];
@@ -375,8 +497,8 @@ export function toggleLocalBookmark(id) {
   return arr;
 }
 
-export function toggleLocalLike(id) {
-  const list = new Set(readLocalJson(LIKES_KEY, []));
+export function toggleLocalLike(id, currentList) {
+  const list = new Set(Array.isArray(currentList) ? currentList : readLocalJson(LIKES_KEY, []));
   let added = false;
   if (list.has(id)) list.delete(id);
   else { list.add(id); added = true; }
@@ -385,9 +507,8 @@ export function toggleLocalLike(id) {
   return { likes: arr, added };
 }
 
-export function saveLocalNote(id, text) {
-  const notes = readLocalJson(NOTES_KEY, {});
-  notes[id] = text;
+export function saveLocalNote(id, text, currentNotes) {
+  const notes = { ...(currentNotes || readLocalJson(NOTES_KEY, {})), [id]: text };
   writeLocalJson(NOTES_KEY, notes);
   return notes;
 }
