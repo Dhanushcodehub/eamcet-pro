@@ -1,46 +1,152 @@
+import { useId } from "react";
 import { useNavigate } from "react-router-dom";
 import { GraduationCap, ArrowRight, Pencil, Flame, Trophy, CheckCircle2 } from "lucide-react";
 import { buildGoalSummary } from "../lib/goalTarget.js";
 
-function ReadinessRing({ pct, size = 58, stroke = 5.5, color = "#c8f751" }) {
+const WAVE_CSS = `
+  @keyframes goalWaveDrift {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-220px); }
+  }
+  .goal-wave-front { animation: goalWaveDrift 4.4s linear infinite; }
+  .goal-wave-back  { animation: goalWaveDrift 6.8s linear infinite reverse; }
+`;
+
+// Matches the Study Planner Pomodoro liquid-wave orb style with dual-layer drifting
+// waves, glossy glass rim, and dual-tone high-contrast clipped percentage digits.
+function WaveProgressOrb({ pct, size = 72, palette }) {
+  const uid = useId().replace(/:/g, "");
+  const orbClipId = `goal-orb-clip-${uid}`;
+  const textClipId = `goal-text-clip-${uid}`;
+
   const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
-  const r = (size - stroke) / 2;
-  const circ = 2 * Math.PI * r;
+  const waveY = 220 - (clamped / 100) * 224;
+
+  const wavePathBack = "M0,14 C55,2 110,26 165,14 C220,2 275,26 330,14 C385,2 440,26 440,14 L440,280 L0,280 Z";
+  const wavePathFront = "M0,12 C55,24 110,0 165,12 C220,24 275,0 330,12 C385,24 440,0 440,12 L440,280 L0,280 Z";
+
   return (
-    <div style={{ position: "relative", width: size, height: size, flexShrink: 0 }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: "rotate(-90deg)", display: "block" }}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#262626" strokeWidth={stroke} />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={circ}
-          strokeDashoffset={circ - (circ * clamped) / 100}
-          style={{ transition: "stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1)" }}
-        />
+    <div
+      style={{
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        position: "relative",
+        background: "#111111",
+        border: `2px solid ${clamped > 0 ? palette.front : "#2c2c2c"}`,
+        boxShadow: clamped > 0
+          ? `0 0 0 4px ${palette.glow}, 0 10px 24px rgba(0,0,0,0.45)`
+          : "0 10px 24px rgba(0,0,0,0.38)",
+        overflow: "hidden",
+        flexShrink: 0,
+        transition: "border-color 0.3s ease, box-shadow 0.3s ease",
+      }}
+    >
+      <svg viewBox="0 0 220 220" width="100%" height="100%" style={{ display: "block" }}>
+        <defs>
+          <clipPath id={orbClipId}>
+            <circle cx="110" cy="110" r="108" />
+          </clipPath>
+          <clipPath id={textClipId}>
+            <g style={{ transform: `translateY(${waveY - 12}px)`, transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)" }}>
+              <path d={wavePathFront} className="goal-wave-front" />
+            </g>
+          </clipPath>
+        </defs>
+
+        {/* Base light digits above the water line */}
+        <text
+          x="110"
+          y="108"
+          textAnchor="middle"
+          dominantBaseline="central"
+          fill="#f5f5f5"
+          style={{
+            fontFamily: "'Outfit', 'Plus Jakarta Sans', sans-serif",
+            fontSize: 66,
+            fontWeight: 800,
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {clamped}%
+        </text>
+        <text
+          x="110"
+          y="154"
+          textAnchor="middle"
+          dominantBaseline="central"
+          fill={palette.front}
+          style={{
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            fontSize: 19,
+            fontWeight: 800,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+          }}
+        >
+          GOAL
+        </text>
+
+        {/* Liquid wave layers */}
+        <g clipPath={`url(#${orbClipId})`}>
+          <g style={{ transform: `translateY(${waveY - 14}px)`, transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)" }}>
+            <path d={wavePathBack} fill={palette.back} opacity="0.58" className="goal-wave-back" />
+          </g>
+          <g style={{ transform: `translateY(${waveY - 12}px)`, transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)" }}>
+            <path d={wavePathFront} fill={palette.front} opacity="0.94" className="goal-wave-front" />
+          </g>
+          {/* High-contrast dark ink clipped inside the wave */}
+          <g clipPath={`url(#${textClipId})`}>
+            <text
+              x="110"
+              y="108"
+              textAnchor="middle"
+              dominantBaseline="central"
+              fill={palette.ink}
+              style={{
+                fontFamily: "'Outfit', 'Plus Jakarta Sans', sans-serif",
+                fontSize: 66,
+                fontWeight: 800,
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              {clamped}%
+            </text>
+            <text
+              x="110"
+              y="154"
+              textAnchor="middle"
+              dominantBaseline="central"
+              fill={palette.ink}
+              opacity="0.8"
+              style={{
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontSize: 19,
+                fontWeight: 800,
+                letterSpacing: "0.1em",
+                textTransform: "uppercase",
+              }}
+            >
+              GOAL
+            </text>
+          </g>
+        </g>
+
+        {/* Glass sheen arc */}
+        <path d="M 48 64 A 78 78 0 0 1 118 32" fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="5" strokeLinecap="round" />
       </svg>
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontFamily: "'Outfit', sans-serif",
-          fontVariantNumeric: "tabular-nums",
-          fontSize: size >= 64 ? 15 : 13,
-          fontWeight: 800,
-          color: "#f5f5f5",
-        }}
-      >
-        {clamped}%
-      </div>
     </div>
   );
+}
+
+function getWavePalette(summary) {
+  if (summary.onTrack) {
+    return { front: "#4ade80", back: "#16a34a", ink: "#052e16", glow: "rgba(74,222,128,0.16)" };
+  }
+  if (summary.readinessPct >= 60) {
+    return { front: "#c8f751", back: "#93c529", ink: "#0b0b0b", glow: "rgba(200,247,81,0.16)" };
+  }
+  return { front: "#fbbf77", back: "#d97706", ink: "#231202", glow: "rgba(251,191,119,0.15)" };
 }
 
 export default function GoalTargetCard({ goal, sessions = [], accuracy = 0, onStartMock, compact = false }) {
@@ -98,10 +204,10 @@ export default function GoalTargetCard({ goal, sessions = [], accuracy = 0, onSt
     );
   }
 
+  const palette = getWavePalette(summary);
   const accent = summary.onTrack ? "#4ade80" : "#c8f751";
-  const ringColor = summary.onTrack ? "#4ade80" : summary.readinessPct >= 65 ? "#c8f751" : "#fbbf77";
 
-  // Compact Bento version (fits cleanly inside Dashboard right column alongside StreakCalendar)
+  // Compact Bento version (Dashboard right column above StreakCalendar)
   if (compact) {
     return (
       <section
@@ -119,10 +225,11 @@ export default function GoalTargetCard({ goal, sessions = [], accuracy = 0, onSt
           fontFamily: "'Plus Jakarta Sans', sans-serif",
         }}
       >
+        <style>{WAVE_CSS}</style>
         <div
           style={{
             position: "absolute", top: -55, right: -45, width: 170, height: 170, borderRadius: "50%",
-            background: `radial-gradient(circle, ${summary.onTrack ? "rgba(74,222,128,0.14)" : "rgba(200,247,81,0.12)"}, transparent 70%)`,
+            background: `radial-gradient(circle, ${palette.glow}, transparent 70%)`,
             pointerEvents: "none",
           }}
         />
@@ -153,9 +260,9 @@ export default function GoalTargetCard({ goal, sessions = [], accuracy = 0, onSt
           </button>
         </div>
 
-        {/* Ring + College name */}
-        <div style={{ display: "flex", alignItems: "center", gap: 13, position: "relative", zIndex: 1 }}>
-          <ReadinessRing pct={summary.readinessPct} size={58} stroke={5.5} color={ringColor} />
+        {/* Liquid Wave Orb + College name */}
+        <div style={{ display: "flex", alignItems: "center", gap: 14, position: "relative", zIndex: 1 }}>
+          <WaveProgressOrb pct={summary.totalPapers > 0 ? summary.readinessPct : 0} size={74} palette={palette} />
           <div style={{ minWidth: 0, flex: 1 }}>
             <h3
               style={{
@@ -166,7 +273,7 @@ export default function GoalTargetCard({ goal, sessions = [], accuracy = 0, onSt
             >
               {summary.targetCollegeShort || `Rank Under ${summary.targetRank.toLocaleString("en-IN")}`}
             </h3>
-            <div style={{ fontSize: 11, color: "#8c8c8c", marginTop: 4, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <div style={{ fontSize: 11, color: "#8c8c8c", marginTop: 5, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
               {summary.targetBranch && (
                 <span style={{ color: "#c8f751", fontWeight: 800, background: "rgba(200,247,81,0.1)", padding: "1px 7px", borderRadius: 99, fontSize: 10 }}>
                   {summary.targetBranch}
@@ -201,19 +308,8 @@ export default function GoalTargetCard({ goal, sessions = [], accuracy = 0, onSt
           </div>
         </div>
 
-        {/* Thin progress line + concise push + action */}
+        {/* Concise push + action */}
         <div style={{ position: "relative", zIndex: 1 }}>
-          <div style={{ height: 6, background: "#252525", borderRadius: 99, overflow: "hidden", marginBottom: 10 }}>
-            <div
-              style={{
-                height: "100%",
-                width: `${summary.totalPapers > 0 ? Math.max(4, summary.readinessPct) : 0}%`,
-                background: ringColor,
-                borderRadius: 99,
-                transition: "width 0.8s cubic-bezier(0.22, 1, 0.36, 1)",
-              }}
-            />
-          </div>
           <p style={{ margin: "0 0 12px", fontSize: 11.5, color: "#9a9a9a", lineHeight: 1.5 }}>
             {summary.pushMessage}
           </p>
@@ -236,7 +332,7 @@ export default function GoalTargetCard({ goal, sessions = [], accuracy = 0, onSt
     );
   }
 
-  // Wide sleek horizontal card for ProgressPage (harmonizes directly above AccuracyRing card)
+  // Wide horizontal card for ProgressPage
   return (
     <section
       style={{
@@ -254,8 +350,9 @@ export default function GoalTargetCard({ goal, sessions = [], accuracy = 0, onSt
         fontFamily: "'Plus Jakarta Sans', sans-serif",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 14, flex: "1 1 280px", minWidth: 0 }}>
-        <ReadinessRing pct={summary.readinessPct} size={62} stroke={6} color={ringColor} />
+      <style>{WAVE_CSS}</style>
+      <div style={{ display: "flex", alignItems: "center", gap: 15, flex: "1 1 280px", minWidth: 0 }}>
+        <WaveProgressOrb pct={summary.totalPapers > 0 ? summary.readinessPct : 0} size={78} palette={palette} />
         <div style={{ minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap", marginBottom: 4 }}>
             <span style={{ fontSize: 9.5, fontWeight: 800, color: accent, letterSpacing: "0.09em", textTransform: "uppercase" }}>
