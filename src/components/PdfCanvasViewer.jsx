@@ -123,6 +123,7 @@ export default function PdfCanvasViewer({ url, downloadUrl, title, kind = "pdf" 
   // Load PDF bytes directly for zero X-Frame-Options issues and crisp mobile rendering
   useEffect(() => {
     let cancelled = false;
+    let activeTask = null;
     let activeDoc = null;
 
     setZoom(1);
@@ -147,6 +148,19 @@ export default function PdfCanvasViewer({ url, downloadUrl, title, kind = "pdf" 
     setMode("canvas");
     setLoading(true);
 
+    const cleanupPdf = (task, doc) => {
+      try {
+        if (doc && typeof doc.cleanup === "function") doc.cleanup();
+      } catch (_) {}
+      try {
+        if (task && typeof task.destroy === "function") {
+          Promise.resolve(task.destroy()).catch(() => {});
+        } else if (doc && typeof doc.destroy === "function") {
+          Promise.resolve(doc.destroy()).catch(() => {});
+        }
+      } catch (_) {}
+    };
+
     (async () => {
       try {
         const isLocal = url.startsWith("/") || url.startsWith("./");
@@ -158,9 +172,10 @@ export default function PdfCanvasViewer({ url, downloadUrl, title, kind = "pdf" 
           throw new Error("NOT_PDF");
         }
         const loadingTask = pdfjsLib.getDocument({ data: bytes });
+        activeTask = loadingTask;
         const doc = await loadingTask.promise;
         if (cancelled) {
-          doc.destroy().catch(() => {});
+          cleanupPdf(loadingTask, doc);
           return;
         }
         activeDoc = doc;
@@ -188,7 +203,7 @@ export default function PdfCanvasViewer({ url, downloadUrl, title, kind = "pdf" 
 
     return () => {
       cancelled = true;
-      if (activeDoc) activeDoc.destroy().catch(() => {});
+      cleanupPdf(activeTask, activeDoc);
     };
   }, [url, kind, reloadKey]);
 

@@ -1,9 +1,23 @@
 import {
   Flame, CheckCircle, FileText, Star, TrendingUp, BarChart2,
   Target, Award, Trophy, Zap, Atom, FlaskConical, Compass,
-  ArrowUpRight, ArrowDownRight, Lock, Sparkles, CalendarDays,
+  ArrowUpRight, ArrowDownRight, Lock, Sparkles, CalendarDays, ArrowRight,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { MascotSticker, DoodleChart } from "../components/MascotSticker.jsx";
+
+function toLocalDateStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function sessionRatio(s) {
+  const total = Number(s?.total) || 0;
+  const correct = Number(s?.correct) || 0;
+  return total > 0 ? correct / total : 0;
+}
 
 const C = {
   card: "#191919",
@@ -68,16 +82,18 @@ function MiniGauge({ pct, color }) {
   );
 }
 
-function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) {
-  // ── Weekly data (last 7 days) ───────────────────────────────────────────────
+function ProgressPage({ user, sessions = [], streak = 0, accuracy = 0, onRequireAuth }) {
+  const navigate = useNavigate();
+  const safeSessions = Array.isArray(sessions) ? sessions.filter(Boolean) : [];
+  // ── Weekly data (last 7 days, local timezone) ───────────────────────────────
   const weekly = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date();
     d.setDate(d.getDate() - i);
-    const str = d.toISOString().split("T")[0];
-    const daySessions = sessions.filter(s => s.date === str);
+    const str = toLocalDateStr(d);
+    const daySessions = safeSessions.filter(s => s.date === str);
     const dayAcc = daySessions.length
-      ? Math.round(daySessions.reduce((a, s) => a + (s.correct / s.total), 0) / daySessions.length * 100)
+      ? Math.round(daySessions.reduce((a, s) => a + sessionRatio(s), 0) / daySessions.length * 100)
       : 0;
     weekly.push({ day: d.toLocaleDateString("en", { weekday: "short" }), date: str, sessions: daySessions.length, accuracy: dayAcc, isToday: i === 0 });
   }
@@ -88,18 +104,19 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
   for (let i = 13; i >= 7; i--) {
     const d = new Date();
     d.setDate(d.getDate() - i);
-    prevDays.push(d.toISOString().split("T")[0]);
+    prevDays.push(toLocalDateStr(d));
   }
-  const prevWeekCount = sessions.filter(s => prevDays.includes(s.date)).length;
+  const prevWeekCount = safeSessions.filter(s => prevDays.includes(s.date)).length;
 
   // ── Subject breakdown ───────────────────────────────────────────────────────
   const subjectScores = {};
-  sessions.forEach(s => {
+  safeSessions.forEach(s => {
     if (s.subjectBreakdown) {
       Object.entries(s.subjectBreakdown).forEach(([subj, data]) => {
+        if (!data || !Number(data.total)) return;
         if (!subjectScores[subj]) subjectScores[subj] = { correct: 0, total: 0 };
-        subjectScores[subj].correct += data.correct;
-        subjectScores[subj].total  += data.total;
+        subjectScores[subj].correct += Number(data.correct) || 0;
+        subjectScores[subj].total  += Number(data.total) || 0;
       });
     }
   });
@@ -110,9 +127,9 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
   ];
 
   // ── Derived stats ───────────────────────────────────────────────────────────
-  const totalPapers  = sessions.length;
-  const bestScore    = totalPapers ? Math.max(...sessions.map(s => Math.round((s.correct / s.total) * 100))) : 0;
-  const avgScore     = totalPapers ? Math.round(sessions.reduce((a, s) => a + (s.correct / s.total), 0) / totalPapers * 100) : 0;
+  const totalPapers  = safeSessions.length;
+  const bestScore    = totalPapers ? Math.max(...safeSessions.map(s => Math.round(sessionRatio(s) * 100))) : 0;
+  const avgScore     = totalPapers ? Math.round(safeSessions.reduce((a, s) => a + sessionRatio(s), 0) / totalPapers * 100) : 0;
   const thisWeekCount = weekly.reduce((a, d) => a + d.sessions, 0);
   const momentum     = thisWeekCount - prevWeekCount;
 
@@ -123,7 +140,7 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
     { icon: <FileText size={19} />, label: "5 Papers",      desc: "Solve 5 papers",        unlocked: totalPapers >= 5,                          color: C.sky },
     { icon: <Target size={19} />,   label: "80% Accuracy",  desc: "Reach 80% accuracy",    unlocked: accuracy >= 80,                            color: C.lime },
     { icon: <Flame size={19} />,    label: "7-Day Streak",  desc: "7 days in a row",       unlocked: streak >= 7,                               color: "#fb923c" },
-    { icon: <Trophy size={19} />,   label: "Perfect Score", desc: "Score 100% on a paper", unlocked: sessions.some(s => s.correct === s.total), color: C.lime },
+    { icon: <Trophy size={19} />,   label: "Perfect Score", desc: "Score 100% on a paper", unlocked: safeSessions.some(s => (Number(s.total) || 0) > 0 && Number(s.correct) === Number(s.total)), color: C.lime },
     { icon: <Award size={19} />,    label: "30-Day Streak", desc: "30 days in a row",      unlocked: streak >= 30,                              color: "#f0a6d0" },
     { icon: <Star size={19} />,     label: "Top Scorer",    desc: "Score 90%+ on a paper", unlocked: bestScore >= 90,                           color: C.amber },
   ];
@@ -249,7 +266,7 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
             <MascotSticker name="profile" size={72} alt="Eamy giving thumbs up" />
             <div style={{ display: "flex", alignItems: "center", gap: 7, background: C.limeSoft, border: "1px solid rgba(200,247,81,0.25)", borderRadius: 99, padding: "6px 12px" }}>
               <Sparkles size={12} color={C.lime} />
-              <span style={{ fontSize: 11, color, fontWeight: 700 }}>
+              <span style={{ fontSize: 11, color: C.lime, fontWeight: 700 }}>
                 {totalPapers === 0 ? "Fresh start" : avgScore >= 70 ? "Strong form" : avgScore >= 50 ? "Building up" : "Push harder"}
               </span>
             </div>
@@ -467,15 +484,26 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
               <span style={{ color: C.faint, fontSize: 10.5 }}>{sessions.length} total</span>
             </div>
 
-            {sessions.length === 0 ? (
+            {safeSessions.length === 0 ? (
               <div style={{ textAlign: "center", padding: "22px 12px", background: C.cardSoft, border: "1px dashed #2c2c2c", borderRadius: 12 }}>
-                <FileText size={20} color="#333" style={{ marginBottom: 8 }} />
-                <p style={{ color: C.muted, fontSize: 11.5, margin: 0 }}>No sessions yet — your first paper will show up here.</p>
+                <FileText size={20} color="#444" style={{ marginBottom: 8 }} />
+                <p style={{ color: C.muted, fontSize: 12, margin: "0 0 12px" }}>No sessions yet — your first paper will show up here.</p>
+                <button
+                  type="button"
+                  onClick={() => navigate("/papers")}
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: 6,
+                    background: C.lime, color: "#0b0b0b", border: "none", borderRadius: 9,
+                    padding: "8px 14px", fontSize: 12, fontWeight: 800, cursor: "pointer", fontFamily: "inherit",
+                  }}
+                >
+                  Practice a paper <ArrowRight size={13} />
+                </button>
               </div>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-                {sessions.slice(-5).reverse().map((s, i) => {
-                  const pct = Math.round((s.correct / s.total) * 100);
+                {safeSessions.slice(-5).reverse().map((s, i) => {
+                  const pct = Math.round(sessionRatio(s) * 100);
                   const good = pct >= 60;
                   return (
                     <div key={i} className="pg-session">
@@ -485,7 +513,7 @@ function ProgressPage({ user, sessions = [], streak, accuracy, onRequireAuth }) 
                         <div style={{ color: C.faint, fontSize: 10, marginTop: 2 }}>{s.date}</div>
                       </div>
                       <div style={{ textAlign: "right", flexShrink: 0 }}>
-                        <div style={{ color: good ? C.lime : C.rose, fontSize: 12.5, fontWeight: 700, fontFamily: "'Space Grotesk',sans-serif" }}>{s.correct}/{s.total}</div>
+                        <div style={{ color: good ? C.lime : C.rose, fontSize: 12.5, fontWeight: 700, fontFamily: "'Outfit', sans-serif", fontVariantNumeric: "tabular-nums" }}>{Number(s.correct) || 0}/{Number(s.total) || 0}</div>
                         <div style={{ color: C.faint, fontSize: 9.5 }}>{pct}%</div>
                       </div>
                     </div>

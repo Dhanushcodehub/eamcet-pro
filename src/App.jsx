@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
-import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
+import { Routes, Route, useNavigate, useLocation, Navigate } from "react-router-dom";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 
 // ── Lib ─────────────────────────────────────────────────────────────────────────
@@ -11,6 +11,7 @@ import { handoffToApp } from "./lib/authBridge.js";
 // ── Components ───────────────────────────────────────────────────────────────────
 import Shell from "./components/Shell.jsx";
 import SEO from "./components/SEO.jsx";
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { MascotSticker } from "./components/MascotSticker.jsx";
 
 // ── Pages ────────────────────────────────────────────────────────────────────────
@@ -54,6 +55,7 @@ function PageFallback() {
 // ─── Root App ──────────────────────────────────────────────────────────────────
 export default function App() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [user, setUser]               = useState(null);
   const [bootstrapping, setBootstrapping] = useState(true);
   const [activePaper, setActivePaper] = useState(null);
@@ -336,6 +338,7 @@ export default function App() {
           }}>Retry</button>
         </div>
       )}
+      <ErrorBoundary resetKey={location.pathname}>
       <Suspense fallback={<PageFallback />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />
@@ -464,6 +467,7 @@ export default function App() {
         } />
       </Routes>
       </Suspense>
+      </ErrorBoundary>
     </>
   );
 }
