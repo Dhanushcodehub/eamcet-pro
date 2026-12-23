@@ -33,7 +33,9 @@ service cloud.firestore {
             'referralCredited', 'readNotifications',
             'plannerTasks', 'pomoStats', 'workspaceTitle', 'videoProgress',
             'onboardingChoice', 'onboardingCompleted', 'examTarget',
-            'examYear', 'currentClass', 'targetRank', 'onboardedAt', 'resourcePrefs'
+            'examYear', 'currentClass', 'targetRank', 'targetCollege',
+            'targetBranch', 'targetCollegePlace', 'targetCollegeCutoff',
+            'onboardedAt', 'resourcePrefs'
           ])
           && validSessions()
           && validPlannerTasks());
@@ -44,7 +46,9 @@ service cloud.firestore {
             'referralCredited', 'readNotifications',
             'plannerTasks', 'pomoStats', 'workspaceTitle', 'videoProgress',
             'onboardingChoice', 'onboardingCompleted', 'examTarget',
-            'examYear', 'currentClass', 'targetRank', 'onboardedAt', 'resourcePrefs'
+            'examYear', 'currentClass', 'targetRank', 'targetCollege',
+            'targetBranch', 'targetCollegePlace', 'targetCollegeCutoff',
+            'onboardedAt', 'resourcePrefs'
           ])
           && validSessions()
           && validPlannerTasks());

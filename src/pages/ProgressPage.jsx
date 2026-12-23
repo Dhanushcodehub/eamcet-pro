@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { MascotSticker, DoodleChart } from "../components/MascotSticker.jsx";
+import GoalTargetCard from "../components/GoalTargetCard.jsx";
 
 function toLocalDateStr(d) {
   const y = d.getFullYear();
@@ -82,7 +83,7 @@ function MiniGauge({ pct, color }) {
   );
 }
 
-function ProgressPage({ user, sessions = [], streak = 0, accuracy = 0, onRequireAuth }) {
+function ProgressPage({ user, goal = null, sessions = [], streak = 0, accuracy = 0, onRequireAuth }) {
   const navigate = useNavigate();
   const safeSessions = Array.isArray(sessions) ? sessions.filter(Boolean) : [];
   // ── Weekly data (last 7 days, local timezone) ───────────────────────────────
@@ -272,6 +273,19 @@ function ProgressPage({ user, sessions = [], streak = 0, accuracy = 0, onRequire
             </div>
           </div>
         </div>
+
+        {/* Goal Target Tracker */}
+        {user && (
+          <div className="pg-fade pg-f1" style={{ marginBottom: 14 }}>
+            <GoalTargetCard
+              goal={goal}
+              sessions={safeSessions}
+              accuracy={accuracy}
+              onStartMock={() => navigate("/papers")}
+              compact
+            />
+          </div>
+        )}
 
         {/* Hero: accuracy ring + momentum */}
         <div className="pg-grid-hero pg-fade pg-f2">

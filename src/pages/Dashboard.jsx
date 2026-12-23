@@ -14,6 +14,7 @@ import {
   MascotSticker, DoodleRoadmap, DoodleTrophy, DoodleTarget,
   DoodleChart, DoodleRocket, DoodleCrystal,
 } from "../components/MascotSticker.jsx";
+import GoalTargetCard from "../components/GoalTargetCard.jsx";
 
 const C = {
   page: "#0f0f0f",
@@ -416,7 +417,7 @@ function Notifications({ user, plan }) {
 }
 
 // ─── Dashboard ────────────────────────────────────────────────────────────────
-function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, sessions, onStartPaper, onRequireAuth }) {
+function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPapers, sessions, onStartPaper, onRequireAuth }) {
   const navigate = useNavigate();
   const today = getTodayStr();
   const solvedToday = sessions.filter(s => s.date === today).length;
@@ -707,6 +708,18 @@ function Dashboard({ user, plan = 'free', streak, accuracy, totalPapers, session
             </div>
           </div>
         </div>
+
+        {/* Dream College Goal Tracker */}
+        {user && (
+          <div className="dash-fade">
+            <GoalTargetCard
+              goal={goal}
+              sessions={sessions}
+              accuracy={accuracy}
+              onStartMock={() => onStartPaper(todayPaper)}
+            />
+          </div>
+        )}
 
         {/* Hero row */}
         <div className="dash-row dash-row-3 dash-fade">

@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { db } from "../lib/firebase.js";
 import { goToApp } from "../lib/utils.js";
+import { estimateScoreForRank, getCollegeBranchCutoff } from "../lib/goalTarget.js";
 import {
   ArrowRight, ArrowLeft, MapPin, Sparkles, CheckCircle2,
-  Calendar, GraduationCap, Trophy, Loader2,
+  Calendar, GraduationCap, Trophy, Loader2, Search, X, Building2, Target,
 } from "lucide-react";
 
 const EXAM_YEARS = ["2026", "2027", "2028"];
@@ -88,6 +89,21 @@ const STYLES = `
   .ob-rank-pill.active { background: #c8f751; border-color: #c8f751; color: #0b0b0b; }
   .ob-rank-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #2a2a2a; background: #0c0c0c; color: #f4f4f4; font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 700; outline: none; }
   .ob-rank-input:focus { border-color: #c8f751; }
+  .ob-college-search { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #2a2a2a; background: #0c0c0c; }
+  .ob-college-search:focus-within { border-color: #c8f751; }
+  .ob-college-search input { flex: 1; background: transparent; border: none; outline: none; color: #f4f4f4; font-family: inherit; font-size: 13.5px; min-width: 0; }
+  .ob-type-pills { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .ob-type-pill { padding: 5px 11px; border-radius: 99px; border: 1px solid #2a2a2a; background: #0f0f0f; color: #9a9a9a; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .ob-type-pill.active { background: #c8f751; color: #0b0b0b; border-color: #c8f751; }
+  .ob-college-list { margin-top: 10px; max-height: 220px; overflow-y: auto; border: 1px solid #262626; border-radius: 14px; background: #0d0d0d; display: flex; flex-direction: column; }
+  .ob-college-item { padding: 10px 12px; text-align: left; background: transparent; border: none; border-bottom: 1px solid #1b1b1b; color: #e5e5e5; cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ob-college-item:last-child { border-bottom: none; }
+  .ob-college-item:hover { background: #171717; }
+  .ob-college-item.selected { background: rgba(200,247,81,0.1); }
+  .ob-selected-college { margin-top: 10px; padding: 13px 14px; border-radius: 14px; background: linear-gradient(150deg, #192110, #121212); border: 1px solid rgba(200,247,81,0.38); }
+  .ob-branch-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ob-branch-chip { padding: 5px 10px; border-radius: 99px; border: 1px solid #2e2e2e; background: #141414; color: #d4d4d4; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .ob-branch-chip.active { background: #c8f751; color: #0b0b0b; border-color: #c8f751; }
   .ob-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 6px; border-top: 1px solid #222; flex-wrap: wrap; }
   .ob-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 26px; border-radius: 12px; border: none; background: #c8f751; color: #0b0b0b; font-family: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; transition: all .16s; }
   .ob-btn-primary:hover:not(:disabled) { background: #daff74; transform: translateY(-1px); }
@@ -106,13 +122,23 @@ const STYLES = `
   }
 `;
 
-export default function OnboardingPage({ user }) {
+export default function OnboardingPage({ user, onGoalUpdated }) {
   const navigate = useNavigate();
-  const [step, setStep] = useState(1); // 1 = Exam track | 2 = Year / Class / Target Rank
+  const [step, setStep] = useState(1); // 1 = Exam track | 2 = Year / Class / Target College / Rank
   const [choice, setChoice] = useState("tg");
   const [examYear, setExamYear] = useState("2026");
   const [currentClass, setCurrentClass] = useState("12th");
   const [targetRank, setTargetRank] = useState("5000");
+
+  // Target College & Branch (from the 177-college predictor dataset)
+  const [collegesData, setCollegesData] = useState([]);
+  const [collegesLoading, setCollegesLoading] = useState(false);
+  const [collegeSearch, setCollegeSearch] = useState("");
+  const [collegeTypeFilter, setCollegeTypeFilter] = useState("All");
+  const [selectedCollege, setSelectedCollege] = useState(null);
+  const [selectedBranch, setSelectedBranch] = useState("");
+  const [pendingCollegeName, setPendingCollegeName] = useState("");
+
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState("");
@@ -147,10 +173,69 @@ export default function OnboardingPage({ user }) {
         if (profile?.examYear) setExamYear(String(profile.examYear));
         if (profile?.currentClass) setCurrentClass(String(profile.currentClass));
         if (profile?.targetRank) setTargetRank(String(profile.targetRank));
+        if (profile?.targetCollege) setPendingCollegeName(String(profile.targetCollege));
+        if (profile?.targetBranch) setSelectedBranch(String(profile.targetBranch));
+        if (allowSwitch) setStep(2);
       } catch (_) {}
       setChecking(false);
     })();
   }, [user, navigate]);
+
+  // Lazy-load the 177-college list only when user opens Step 2
+  useEffect(() => {
+    if (step !== 2 || collegesData.length > 0) return;
+    let alive = true;
+    setCollegesLoading(true);
+    import("../data/predictorData.js")
+      .then((mod) => {
+        if (!alive) return;
+        const list = Array.isArray(mod.COLLEGES) ? mod.COLLEGES : [];
+        setCollegesData(list);
+        if (pendingCollegeName) {
+          const hit = list.find((c) => c.name === pendingCollegeName);
+          if (hit) setSelectedCollege(hit);
+        }
+      })
+      .catch(() => {})
+      .finally(() => { if (alive) setCollegesLoading(false); });
+    return () => { alive = false; };
+  }, [step, collegesData.length, pendingCollegeName]);
+
+  const filteredColleges = useMemo(() => {
+    const q = collegeSearch.trim().toLowerCase();
+    return collegesData
+      .filter((c) => (collegeTypeFilter === "All" ? true : String(c.type || "").toLowerCase() === collegeTypeFilter.toLowerCase()))
+      .filter((c) => !q || `${c.name} ${c.place || ""}`.toLowerCase().includes(q))
+      .slice(0, 40);
+  }, [collegesData, collegeSearch, collegeTypeFilter]);
+
+  const selectedCollegeBranches = useMemo(() => {
+    if (!selectedCollege?.branches) return [];
+    return Object.entries(selectedCollege.branches)
+      .map(([code, map]) => ({ code, cutoff: getCollegeBranchCutoff(map) }))
+      .sort((a, b) => (a.cutoff || 999999) - (b.cutoff || 999999));
+  }, [selectedCollege]);
+
+  const selectedBranchCutoff = useMemo(() => {
+    if (!selectedCollege?.branches) return null;
+    if (selectedBranch && selectedCollege.branches[selectedBranch]) {
+      return getCollegeBranchCutoff(selectedCollege.branches[selectedBranch]);
+    }
+    return selectedCollegeBranches[0]?.cutoff || null;
+  }, [selectedCollege, selectedBranch, selectedCollegeBranches]);
+
+  const pickCollege = (col) => {
+    setSelectedCollege(col);
+    const branches = Object.entries(col.branches || {})
+      .map(([code, map]) => ({ code, cutoff: getCollegeBranchCutoff(map) }))
+      .sort((a, b) => (a.cutoff || 999999) - (b.cutoff || 999999));
+    const defaultBranch = branches.find((b) => b.code === "CSE") || branches[0] || null;
+    setSelectedBranch(defaultBranch?.code || "");
+    if (defaultBranch?.cutoff) {
+      setTargetRank(String(defaultBranch.cutoff));
+    }
+    setError("");
+  };
 
   const selectExam = (c) => {
     setChoice(c);
@@ -166,19 +251,26 @@ export default function OnboardingPage({ user }) {
       return;
     }
 
+    const payload = {
+      onboardingChoice: choice,
+      onboardingCompleted: true,
+      examTarget: choice === "tg" ? "Telangana EAMCET" : "AP EAMCET",
+      examYear: String(examYear),
+      currentClass: String(currentClass),
+      targetRank: parsedRank,
+      targetCollege: selectedCollege?.name || "",
+      targetBranch: selectedCollege ? (selectedBranch || "") : "",
+      targetCollegePlace: selectedCollege?.place || "",
+      targetCollegeCutoff: selectedCollege ? (selectedBranchCutoff || parsedRank) : 0,
+      onboardedAt: Date.now(),
+    };
+
     setSaving(true);
     try {
-      await db.update(`users/${user.uid}`, {
-        onboardingChoice: choice,
-        onboardingCompleted: true,
-        examTarget: choice === "tg" ? "Telangana EAMCET" : "AP EAMCET",
-        examYear: String(examYear),
-        currentClass: String(currentClass),
-        targetRank: parsedRank,
-        onboardedAt: Date.now(),
-      });
+      await db.update(`users/${user.uid}`, payload);
       // Mark locally ONLY after Firestore write succeeds so onboarding data is guaranteed in DB.
       try { localStorage.setItem(`eamcet_onboarded_${user.uid}`, "1"); } catch (_) {}
+      if (onGoalUpdated) await onGoalUpdated(payload);
     } catch (e) {
       console.error("[Onboarding] Save failed:", e);
       setSaving(false);
@@ -319,6 +411,140 @@ export default function OnboardingPage({ user }) {
               </div>
 
               <div>
+                <div className="ob-section-lbl"><Building2 size={14} /> Target Dream College (from 177 TS EAMCET colleges)</div>
+                <div className="ob-college-search">
+                  <Search size={15} color="#7f7f7f" />
+                  <input
+                    placeholder="Search college or city (e.g. JNTUH, CBIT, VNR, Hyderabad)…"
+                    value={collegeSearch}
+                    onChange={(e) => setCollegeSearch(e.target.value)}
+                  />
+                  {collegeSearch && (
+                    <button type="button" onClick={() => setCollegeSearch("")} style={{ background: "none", border: "none", color: "#888", cursor: "pointer", padding: 0, display: "flex" }} aria-label="Clear search">
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+
+                <div className="ob-type-pills">
+                  {["All", "Govt", "Private"].map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      className={`ob-type-pill ${collegeTypeFilter === t ? "active" : ""}`}
+                      onClick={() => setCollegeTypeFilter(t)}
+                    >
+                      {t === "All" ? `All (${collegesData.length || 177})` : t}
+                    </button>
+                  ))}
+                  {selectedCollege && (
+                    <button
+                      type="button"
+                      className="ob-type-pill"
+                      style={{ marginLeft: "auto", color: "#f87171", borderColor: "rgba(248,113,113,0.3)" }}
+                      onClick={() => { setSelectedCollege(null); setSelectedBranch(""); }}
+                    >
+                      Clear selection
+                    </button>
+                  )}
+                </div>
+
+                {selectedCollege && (
+                  <div className="ob-selected-college">
+                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                      <div>
+                        <div style={{ fontSize: 10, fontWeight: 800, color: "#c8f751", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 3 }}>
+                          Selected Dream College
+                        </div>
+                        <div style={{ fontSize: 14, fontWeight: 800, color: "#fff", lineHeight: 1.3 }}>{selectedCollege.name}</div>
+                        <div style={{ fontSize: 11.5, color: "#9a9a9a", marginTop: 2 }}>
+                          {selectedCollege.place || "Telangana"} · {selectedCollege.type || "Engineering"}
+                        </div>
+                      </div>
+                      {selectedBranchCutoff && (
+                        <div style={{ textAlign: "right" }}>
+                          <div className="ob-num" style={{ fontSize: 12.5, fontWeight: 800, color: "#c8f751" }}>
+                            Cutoff ~{selectedBranchCutoff.toLocaleString("en-IN")}
+                          </div>
+                          <div className="ob-num" style={{ fontSize: 11, color: "#a3a3a3", marginTop: 2 }}>
+                            Need ~{estimateScoreForRank(selectedBranchCutoff)}/160 marks
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {selectedCollegeBranches.length > 0 && (
+                      <div style={{ marginTop: 10 }}>
+                        <div style={{ fontSize: 10.5, fontWeight: 700, color: "#8c8c8c", marginBottom: 5 }}>Pick target branch:</div>
+                        <div className="ob-branch-row">
+                          {selectedCollegeBranches.slice(0, 12).map((b) => (
+                            <button
+                              key={b.code}
+                              type="button"
+                              className={`ob-branch-chip ob-num ${selectedBranch === b.code ? "active" : ""}`}
+                              onClick={() => {
+                                setSelectedBranch(b.code);
+                                if (b.cutoff) setTargetRank(String(b.cutoff));
+                              }}
+                            >
+                              {b.code}{b.cutoff ? ` (${Math.round(b.cutoff / 1000) || "<1"}k)` : ""}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="ob-college-list">
+                  {collegesLoading ? (
+                    <div style={{ padding: 18, textAlign: "center", fontSize: 12.5, color: "#8c8c8c", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+                      <Loader2 size={14} style={{ animation: "obSpin 1s linear infinite" }} /> Loading 177 colleges…
+                    </div>
+                  ) : filteredColleges.length === 0 ? (
+                    <div style={{ padding: 18, textAlign: "center", fontSize: 12.5, color: "#8c8c8c" }}>
+                      No colleges match &ldquo;{collegeSearch}&rdquo;. Try another name or city.
+                    </div>
+                  ) : (
+                    filteredColleges.map((col) => {
+                      const isSel = selectedCollege?.name === col.name;
+                      const bestCutoff = Object.values(col.branches || {})
+                        .map((m) => getCollegeBranchCutoff(m))
+                        .filter(Boolean)
+                        .sort((a, b) => a - b)[0];
+                      return (
+                        <button
+                          key={col.name}
+                          type="button"
+                          className={`ob-college-item ${isSel ? "selected" : ""}`}
+                          onClick={() => pickCollege(col)}
+                        >
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontSize: 12.5, fontWeight: isSel ? 800 : 600, color: isSel ? "#c8f751" : "#f0f0f0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              {col.name}
+                            </div>
+                            <div style={{ fontSize: 11, color: "#7f7f7f", marginTop: 2 }}>
+                              {col.place || "TS"} · {col.type || "College"}
+                            </div>
+                          </div>
+                          {bestCutoff && (
+                            <span className="ob-num" style={{ fontSize: 11, fontWeight: 700, color: isSel ? "#c8f751" : "#9a9a9a", flexShrink: 0 }}>
+                              ~{bestCutoff.toLocaleString("en-IN")}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+                {!collegesLoading && collegesData.length > 40 && !collegeSearch && (
+                  <div style={{ fontSize: 11, color: "#6f6f6f", marginTop: 5 }}>
+                    Showing first 40 of {collegesData.length} colleges — search above to find any college instantly.
+                  </div>
+                )}
+              </div>
+
+              <div>
                 <div className="ob-section-lbl"><Trophy size={14} /> What is your target state rank?</div>
                 <div className="ob-rank-pills">
                   {RANK_PRESETS.map((r) => (
@@ -341,6 +567,11 @@ export default function OnboardingPage({ user }) {
                   value={targetRank}
                   onChange={(e) => { setTargetRank(e.target.value); setError(""); }}
                 />
+                {Number(targetRank) > 0 && (
+                  <div className="ob-num" style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, fontSize: 12, color: "#c8f751", fontWeight: 700 }}>
+                    <Target size={13} /> Aim for ~{estimateScoreForRank(Number(targetRank))}/160 marks in mock tests
+                  </div>
+                )}
               </div>
 
               {error && (

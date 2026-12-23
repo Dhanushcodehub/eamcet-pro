@@ -7,6 +7,7 @@ import { db } from "./lib/firebase.js";
 import { apiPost } from "./lib/api.js";
 import { getTodayStr, calcStreak, calcAccuracy, localSave, localLoad, mergeSessions, sessionKey, getActivePlan, getPlanExpiresAt, goToApp, goToMarketing, isAppHost, IS_LOCAL_DEV } from "./lib/utils.js";
 import { handoffToApp } from "./lib/authBridge.js";
+import { extractGoalFromProfile } from "./lib/goalTarget.js";
 
 // ── Components ───────────────────────────────────────────────────────────────────
 import Shell from "./components/Shell.jsx";
@@ -64,6 +65,7 @@ export default function App() {
   const sessionsRef = useRef([]);
   const [plan, setPlan]               = useState('free'); // 'free' | 'pro' | 'annual'
   const [planExpiresAt, setPlanExpiresAt] = useState(null);
+  const [userGoal, setUserGoal]       = useState(null);
   const [isOnline, setIsOnline]       = useState(() => typeof navigator !== "undefined" ? navigator.onLine : true);
 
   useEffect(() => {
@@ -87,6 +89,7 @@ export default function App() {
     localSave(currentUser.uid, merged);
     setPlan(getActivePlan(profile));
     setPlanExpiresAt(getPlanExpiresAt(profile));
+    setUserGoal(extractGoalFromProfile(profile));
 
     // Preserve profile/subscription fields while syncing offline attempts.
     if (merged.length !== remote.length || merged.some((s, i) => sessionKey(s) !== sessionKey(remote[i]))) {
@@ -212,7 +215,7 @@ export default function App() {
 
   // ── Load sessions + plan (localStorage first, then Firestore) ───────────────
   useEffect(() => {
-    if (!user) { sessionsRef.current = []; setSessions([]); setPlan('free'); setPlanExpiresAt(null); return; }
+    if (!user) { sessionsRef.current = []; setSessions([]); setPlan('free'); setPlanExpiresAt(null); setUserGoal(null); return; }
 
     loadUserData(user)
       .then(d => {
@@ -256,6 +259,11 @@ export default function App() {
     const profile = await db.get(`users/${user.uid}`);
     setPlan(getActivePlan(profile));
     setPlanExpiresAt(getPlanExpiresAt(profile));
+    setUserGoal(extractGoalFromProfile(profile));
+  };
+
+  const handleGoalUpdated = (payload) => {
+    setUserGoal(extractGoalFromProfile(payload));
   };
 
   useEffect(() => {
@@ -361,7 +369,7 @@ export default function App() {
         <Route path="/refund-policy" element={<LegalPage type="refunds" />} />
         <Route path="/shipping-policy" element={<LegalPage type="shipping" />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/onboarding" element={<OnboardingPage user={user} />} />
+        <Route path="/onboarding" element={<OnboardingPage user={user} onGoalUpdated={handleGoalUpdated} />} />
         <Route path="/coming-soon" element={<ComingSoonPage user={user} />} />
         <Route path="/pricing" element={<PricingPage user={user} plan={plan} onPaymentConfirmed={refreshEntitlement} />} />
         <Route path="/refer" element={<ReferPage user={user} plan={plan} />} />
@@ -373,7 +381,7 @@ export default function App() {
             <Routes>
               <Route path="dashboard" element={<>
                 <SEO title="Dashboard" description="Your EAMCET Pro dashboard." path="/dashboard" />
-                <Dashboard user={user} plan={plan} streak={streak} accuracy={accuracy} totalPapers={totalPapers} sessions={sessions} onStartPaper={p => { if(!user) { handleRequireAuth(); return; } setActivePaper(p); navigate("/exam"); }} onRequireAuth={handleRequireAuth} />
+                <Dashboard user={user} plan={plan} goal={userGoal} streak={streak} accuracy={accuracy} totalPapers={totalPapers} sessions={sessions} onStartPaper={p => { if(!user) { handleRequireAuth(); return; } setActivePaper(p); navigate("/exam"); }} onRequireAuth={handleRequireAuth} />
               </>} />
 
               <Route path="planner" element={<>
@@ -398,7 +406,7 @@ export default function App() {
 
               <Route path="progress" element={<>
                 <SEO title="My Progress" description="Detailed analysis of your preparation progress." path="/progress" />
-                <ProgressPage user={user} plan={plan} sessions={sessions} streak={streak} accuracy={accuracy} onRequireAuth={handleRequireAuth} onUpgrade={() => navigate('/pricing')} />
+                <ProgressPage user={user} plan={plan} goal={userGoal} sessions={sessions} streak={streak} accuracy={accuracy} onRequireAuth={handleRequireAuth} onUpgrade={() => navigate('/pricing')} />
               </>} />
 
               <Route path="flashcards" element={<>
