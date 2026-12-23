@@ -5,7 +5,7 @@ import {
   BookOpen, Sparkles, ArrowUpRight, Bell, X, CheckCheck, AlertTriangle
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { PAPER_SETS } from "../data/index.js";
+import { PAPER_SETS } from "../data/paperSets.js";
 import { getTodayStr } from "../lib/utils.js";
 import {
   fetchNotifications, activeNotifications, getReadIds, setReadIds,
@@ -537,8 +537,7 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
 
         @keyframes dashFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .dash-fade { animation: dashFadeUp 0.34s ease both; }
-        .dash-top { animation: dashFadeIn 0.34s ease both; position: relative; z-index: 70; }
-        @keyframes dashFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .dash-top { position: relative; z-index: 70; }
 
         /* Notifications */
         .notif-wrap { position: relative; display: inline-flex; z-index: 71; }
@@ -710,7 +709,7 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
         </div>
 
         {/* Hero row */}
-        <div className="dash-row dash-row-3 dash-fade">
+        <div className="dash-row dash-row-3">
           <div className="dash-card dash-hero-card" style={{
             position: "relative", overflow: "hidden",
             background: "linear-gradient(140deg, #1e1e1e 0%, #151515 62%, #101010 100%)",

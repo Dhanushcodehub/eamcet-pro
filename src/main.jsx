@@ -7,7 +7,6 @@ import App from './App.jsx'
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
-import { getStorage } from "firebase/storage";
 
 import { Analytics } from "@vercel/analytics/react"
 
@@ -37,20 +36,19 @@ const hasFirebaseConfig = requiredFirebaseKeys.every((key) => Boolean(firebaseCo
 if (hasFirebaseConfig) {
   try {
     const app = initializeApp(firebaseConfig);
+    window._firebaseApp = app;
     window._firebaseDb = getFirestore(app);
     window._firebaseAuth = getAuth(app);
-    try {
-      window._firebaseStorage = getStorage(app);
-    } catch (_) {
-      window._firebaseStorage = null;
-    }
+    window._firebaseStorage = null;
   } catch (err) {
     console.warn("[Firebase] Init failed:", err?.message || err);
+    window._firebaseApp = null;
     window._firebaseDb = null;
     window._firebaseAuth = null;
     window._firebaseStorage = null;
   }
 } else {
+  window._firebaseApp = null;
   window._firebaseDb = null;
   window._firebaseAuth = null;
   window._firebaseStorage = null;

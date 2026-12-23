@@ -183,7 +183,7 @@ export default function InstallAppPrompt() {
         type="button"
         onClick={handleDismiss}
         aria-label="Dismiss install banner"
-        style={{ background: "none", border: "none", color: "#7a7a7a", cursor: "pointer", padding: 4, display: "flex", flexShrink: 0 }}
+        style={{ background: "none", border: "none", color: "#9a9a9a", cursor: "pointer", padding: 4, display: "flex", flexShrink: 0 }}
       >
         <X size={15} />
       </button>

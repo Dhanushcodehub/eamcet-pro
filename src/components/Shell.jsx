@@ -194,7 +194,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
           display: flex; align-items: center; justify-content: center;
           width: 28px; height: 28px;
           background: #161616; border: 1px solid #262626;
-          border-radius: 8px; color: #8a8a8a; cursor: pointer;
+          border-radius: 8px; color: #9a9a9a; cursor: pointer;
           transition: all 0.2s ease; flex-shrink: 0;
         }
         .desktop-toggle:hover { background: #222; color: #c8f751; border-color: #333; }
@@ -330,7 +330,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
             bottom: calc(12px + env(safe-area-inset-bottom));
             left: 12px; right: 12px;
             height: 64px;
-            background: rgba(10, 10, 10, 0.72);
+            background: rgba(12, 12, 12, 0.90);
             border: 1px solid rgba(255, 255, 255, 0.06);
             border-radius: 22px;
             z-index: 200;
@@ -345,7 +345,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
           .bottom-nav-item {
             flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
             gap: 3px; border: none; background: transparent; cursor: pointer;
-            color: #9a9a9a; font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #a8a8a8; font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 10px; font-weight: 600; padding: 4px 2px; border-radius: 16px;
             transition: color 0.22s ease, background 0.22s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
             position: relative;
@@ -396,7 +396,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
             width: 36px; height: 4px; border-radius: 2px;
             background: #2a2a2a; margin: 0 auto 12px;
           }
-          .mobile-sheet-title { font-size: 13px; font-weight: 700; color: #8a8a8a; letter-spacing: 0.6px; text-transform: uppercase; margin: 10px 4px 6px; }
+          .mobile-sheet-title { font-size: 13px; font-weight: 700; color: #9a9a9a; letter-spacing: 0.6px; text-transform: uppercase; margin: 10px 4px 6px; }
           .mobile-sheet-grid {
             display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
           }
@@ -449,7 +449,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
       `}</style>
 
       {/* Sidebar */}
-      <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
+      <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`} aria-label="Sidebar navigation">
         <div className="sidebar-header">
           <div className="brand-container">
             <div className="brand-logo"><img src="/logo-white.png" alt="EAMCET Pro Logo" width={24} height={24} decoding="async" /></div>
@@ -466,7 +466,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
         </div>
 
         <div className={`sidebar-content ${mobileMenuOpen ? "open" : ""}`}>
-          <nav>
+          <nav aria-label="Workspace navigation">
             {NAV_GROUPS.map(group => (
               <div className="nav-group" key={group.label}>
                 <div className="nav-group-label">{group.label}</div>
@@ -641,7 +641,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
             <div className="mobile-sheet-handle" />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
               <span style={{ fontSize: 15.5, fontWeight: 800, color: '#f5f5f5' }}>All Menu</span>
-              <button onClick={() => setMoreOpen(false)} style={{ background: 'transparent', border: 'none', color: '#8a8a8a', cursor: 'pointer', padding: 4 }} aria-label="Close"><X size={20} /></button>
+              <button onClick={() => setMoreOpen(false)} style={{ background: 'transparent', border: 'none', color: '#9a9a9a', cursor: 'pointer', padding: 4 }} aria-label="Close"><X size={20} /></button>
             </div>
 
             {NAV_GROUPS.map(group => (

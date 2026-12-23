@@ -44,8 +44,7 @@ export function MascotSticker({
       height={size}
       draggable={false}
       loading={eager ? "eager" : "lazy"}
-      decoding="async"
-      fetchPriority={eager ? "high" : "auto"}
+      decoding={eager ? "sync" : "async"}
       className={`eamy-sticker ${className}`}
       style={{
         height: size,

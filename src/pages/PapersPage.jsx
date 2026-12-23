@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { FileText, Timer, BookOpen, Lock, Zap, ArrowRight } from "lucide-react";
-import { PAPER_SETS } from "../data/index.js";
+import { PAPER_SETS } from "../data/paperSets.js";
 import { isPaperAvailable, cachedPaperOverrides, fetchPaperOverrides } from "../lib/adminStore.js";
 import { cachedCustomPapers, fetchCustomPapers, mergePapers } from "../lib/papersStore.js";
 import { MascotSticker } from "../components/MascotSticker.jsx";

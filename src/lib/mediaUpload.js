@@ -1,9 +1,8 @@
 // ============================================================
 //  mediaUpload — safe image validation, compression, Firebase
-//  Storage upload (with graceful compact inline fallback when
-//  Storage isn't enabled yet), and byte-size utilities.
+//  Storage upload (loaded lazily on demand, with graceful compact
+//  inline fallback when Storage isn't enabled yet), and byte-size utilities.
 // ============================================================
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 export const MAX_RAW_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB input cap
 export const MAX_INLINE_IMAGE_BYTES = 240 * 1024;    // 240 KB safety cap for inline data URLs
@@ -155,22 +154,24 @@ export async function uploadQuestionImage(file, paperId = "draft") {
     : await compressRasterImage(file, 1280, 0.84);
 
   const finalMime = processedBlob.type || mime || "image/webp";
-  const storage = typeof window !== "undefined" ? window._firebaseStorage : null;
+  const firebaseApp = typeof window !== "undefined" ? window._firebaseApp : null;
 
-  if (storage) {
+  if (firebaseApp || (typeof window !== "undefined" && window._firebaseStorage)) {
     try {
+      const storageMod = await import("firebase/storage");
+      const storage = window._firebaseStorage || (window._firebaseStorage = storageMod.getStorage(firebaseApp));
       const ext = extensionForMime(finalMime);
       const path = `paper-images/${slug(paperId)}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
-      const storageRef = ref(storage, path);
+      const storageRef = storageMod.ref(storage, path);
       await withTimeout(
-        uploadBytes(storageRef, processedBlob, {
+        storageMod.uploadBytes(storageRef, processedBlob, {
           contentType: finalMime,
           cacheControl: "public,max-age=31536000,immutable",
         }),
         10_000,
         "Storage upload timed out"
       );
-      const url = await withTimeout(getDownloadURL(storageRef), 6_000, "Could not fetch image URL");
+      const url = await withTimeout(storageMod.getDownloadURL(storageRef), 6_000, "Could not fetch image URL");
       return { url, source: "storage", bytes: processedBlob.size, path, warning: null };
     } catch (err) {
       console.warn("[mediaUpload] Firebase Storage unavailable, falling back to inline image:", err?.message || err);

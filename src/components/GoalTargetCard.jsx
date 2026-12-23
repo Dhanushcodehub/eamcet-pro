@@ -42,7 +42,7 @@ function WaveProgressOrb({ pct, size = 72, palette }) {
         transition: "border-color 0.3s ease, box-shadow 0.3s ease",
       }}
     >
-      <svg viewBox="0 0 220 220" width="100%" height="100%" style={{ display: "block" }}>
+      <svg viewBox="0 0 220 220" width="100%" height="100%" role="img" aria-label={`Goal readiness ${clamped}%`} style={{ display: "block" }}>
         <defs>
           <clipPath id={orbClipId}>
             <circle cx="110" cy="110" r="108" />
@@ -289,19 +289,19 @@ export default function GoalTargetCard({ goal, sessions = [], accuracy = 0, onSt
         {/* 3 crisp metrics */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, position: "relative", zIndex: 1 }}>
           <div style={{ background: "#141414", border: "1px solid #242424", borderRadius: 11, padding: "9px 10px" }}>
-            <div style={{ fontSize: 9.5, color: "#7f7f7f", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>Target</div>
+            <div style={{ fontSize: 9.5, color: "#929292", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>Target</div>
             <div style={{ fontFamily: "'Outfit', sans-serif", fontVariantNumeric: "tabular-nums", fontSize: 16, fontWeight: 800, color: "#c8f751", marginTop: 2 }}>
-              {summary.targetMarks}<span style={{ fontSize: 10.5, color: "#777" }}>/160</span>
+              {summary.targetMarks}<span style={{ fontSize: 10.5, color: "#929292" }}>/160</span>
             </div>
           </div>
           <div style={{ background: "#141414", border: "1px solid #242424", borderRadius: 11, padding: "9px 10px" }}>
-            <div style={{ fontSize: 9.5, color: "#7f7f7f", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>Best</div>
+            <div style={{ fontSize: 9.5, color: "#929292", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>Best</div>
             <div style={{ fontFamily: "'Outfit', sans-serif", fontVariantNumeric: "tabular-nums", fontSize: 16, fontWeight: 800, color: "#f4f4f4", marginTop: 2 }}>
               {summary.totalPapers > 0 ? summary.bestMarks : "—"}
             </div>
           </div>
           <div style={{ background: "#141414", border: "1px solid #242424", borderRadius: 11, padding: "9px 10px" }}>
-            <div style={{ fontSize: 9.5, color: "#7f7f7f", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>Gap</div>
+            <div style={{ fontSize: 9.5, color: "#929292", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>Gap</div>
             <div style={{ fontFamily: "'Outfit', sans-serif", fontVariantNumeric: "tabular-nums", fontSize: 16, fontWeight: 800, color: summary.onTrack ? "#4ade80" : "#fbbf77", marginTop: 2 }}>
               {summary.totalPapers === 0 ? `${summary.targetMarks}m` : summary.onTrack ? "0m" : `-${summary.marksGap}m`}
             </div>
@@ -379,17 +379,17 @@ export default function GoalTargetCard({ goal, sessions = [], accuracy = 0, onSt
       <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
         <div style={{ display: "flex", gap: 14, fontFamily: "'Outfit', sans-serif", fontVariantNumeric: "tabular-nums" }}>
           <div>
-            <div style={{ fontSize: 9.5, color: "#7f7f7f", fontWeight: 700, textTransform: "uppercase" }}>Target</div>
+            <div style={{ fontSize: 9.5, color: "#929292", fontWeight: 700, textTransform: "uppercase" }}>Target</div>
             <div style={{ fontSize: 16, fontWeight: 800, color: "#c8f751" }}>{summary.targetMarks}/160</div>
           </div>
           <div>
-            <div style={{ fontSize: 9.5, color: "#7f7f7f", fontWeight: 700, textTransform: "uppercase" }}>Gap</div>
+            <div style={{ fontSize: 9.5, color: "#929292", fontWeight: 700, textTransform: "uppercase" }}>Gap</div>
             <div style={{ fontSize: 16, fontWeight: 800, color: summary.onTrack ? "#4ade80" : "#fbbf77" }}>
               {summary.totalPapers === 0 ? `${summary.targetMarks}m` : summary.onTrack ? "0m" : `-${summary.marksGap}m`}
             </div>
           </div>
           <div>
-            <div style={{ fontSize: 9.5, color: "#7f7f7f", fontWeight: 700, textTransform: "uppercase" }}>Est. Rank</div>
+            <div style={{ fontSize: 9.5, color: "#929292", fontWeight: 700, textTransform: "uppercase" }}>Est. Rank</div>
             <div style={{ fontSize: 16, fontWeight: 800, color: "#7dd3fc" }}>
               {summary.projectedRank ? `#${summary.projectedRank.toLocaleString("en-IN")}` : "—"}
             </div>
