@@ -6,8 +6,7 @@ const SUPPORT_EMAIL = "dhanushmathe@gmail.com";
 const LAST_UPDATED = "23 December 2026";
 
 const LEGAL_STYLES = `
-  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-
+  
   .lg-page {
     box-sizing: border-box; min-height: 100vh; width: 100%;
     background: #0a0a0a; color: #e8e8e8;

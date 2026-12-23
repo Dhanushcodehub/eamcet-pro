@@ -1,8 +1,7 @@
 const GlobalStyles = () => (
   <style dangerouslySetInnerHTML={{
     __html: `
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-    
+        
     .auth-container { 
       min-height: 100vh; background: #f0f7ff;
       display: flex; align-items: center; justify-content: center;

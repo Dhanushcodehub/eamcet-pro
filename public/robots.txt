@@ -1,11 +1,13 @@
 # EAMCET Pro Robots.txt
 # Optimized for SEO and Search Engine Discoverability
-# Updated: 2026-04-16
+# Updated: 2026-12-23
 
 User-agent: *
 Allow: /
 
-# Allow all main pages
+# Public marketing, tool & study pages
+Allow: /login
+Allow: /signup
 Allow: /dashboard
 Allow: /papers
 Allow: /predictor
@@ -15,11 +17,23 @@ Allow: /pricing
 Allow: /progress
 Allow: /refer
 Allow: /syllabus
+Allow: /planner
+Allow: /videos
+Allow: /resources
+Allow: /contact
+Allow: /privacy
+Allow: /terms
+Allow: /refund-policy
+Allow: /shipping-policy
 
-# Disallow admin/technical pages
-Disallow: /verify
+# Disallow private, session, technical & admin routes
+Disallow: /admin
 Disallow: /exam
 Disallow: /analysis
+Disallow: /verify
+Disallow: /onboarding
+Disallow: /bridge
+Disallow: /logout
+Disallow: /api/
 
-# Sitemaps
 Sitemap: https://eamcetpro.tech/sitemap.xml

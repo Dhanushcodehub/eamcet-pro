@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, TrendingUp, Trophy, BookOpen, Layers, Target, CheckSquare, PlaySquare, FolderOpen, Menu, X, ChevronLeft, ChevronRight, LogOut, LogIn, Zap, Star, Crown, MoreHorizontal } from "lucide-react";
+import { LayoutDashboard, FileText, TrendingUp, Trophy, BookOpen, Layers, Target, CheckSquare, PlaySquare, FolderOpen, Menu, X, ChevronLeft, ChevronRight, LogOut, LogIn, Zap, Star, Crown, MoreHorizontal, Download } from "lucide-react";
 import { MascotStyles, MascotSticker, DoodleRocket } from "./MascotSticker.jsx";
 import { cachedSiteSettings, fetchSiteSettings } from "../lib/siteStore.js";
+import { usePwaInstall } from "./InstallAppPrompt.jsx";
 
 const NAV_GROUPS = [
   {
@@ -35,6 +36,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [siteSettings, setSiteSettings] = useState(cachedSiteSettings);
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const { canInstallNative, promptInstall } = usePwaInstall();
 
   useEffect(() => {
     let alive = true;
@@ -138,7 +140,6 @@ function Shell({ user, plan = 'free', onLogout, children }) {
     <div className="app-layout" style={isDarkPage ? { background: "#0f0f0f" } : undefined}>
       <MascotStyles />
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 8px; }
@@ -529,6 +530,19 @@ function Shell({ user, plan = 'free', onLogout, children }) {
               </div>
             </div>
 
+            {canInstallNative && (
+              <button
+                type="button"
+                className="nav-btn"
+                style={{ background: "rgba(200,247,81,0.08)", border: "1px solid rgba(200,247,81,0.28)", color: "#c8f751", marginBottom: 4 }}
+                onClick={promptInstall}
+                title="Install EAMCET Pro App"
+              >
+                <span className="icon-wrapper"><Download size={17} /></span>
+                <span className="nav-label" style={{ fontWeight: 700 }}>Install App</span>
+              </button>
+            )}
+
             <button
               className={`sidebar-logout ${user ? 'logged-in' : 'logged-out'}`}
               onClick={user ? onLogout : () => navigate("/login")}
@@ -683,6 +697,17 @@ function Shell({ user, plan = 'free', onLogout, children }) {
                   </p>
                 </div>
               </div>
+              {canInstallNative && (
+                <button
+                  type="button"
+                  className="nav-btn"
+                  style={{ background: "rgba(200,247,81,0.1)", border: "1px solid rgba(200,247,81,0.35)", color: "#c8f751", marginBottom: 6 }}
+                  onClick={() => { setMoreOpen(false); promptInstall(); }}
+                >
+                  <span className="icon-wrapper"><Download size={18} /></span>
+                  <span className="nav-label" style={{ fontWeight: 700 }}>Install EAMCET Pro App</span>
+                </button>
+              )}
               <button
                 className={`sidebar-logout ${user ? 'logged-in' : 'logged-out'}`}
                 onClick={user ? onLogout : () => navigate("/login")}

@@ -37,8 +37,7 @@ function scrollAuthTop() {
 }
 
 const AUTH_STYLES = `
-  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-
+  
   .ax-page {
     box-sizing: border-box;
     min-height: 100vh; min-height: 100dvh; width: 100%; background: #0a0a0a; color: #f5f5f5;

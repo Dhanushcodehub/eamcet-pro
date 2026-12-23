@@ -538,7 +538,7 @@ export default function PredictorPage() {
                 <span className="cp-pill"><ShieldCheck size={12} color="#4ade80" /> Exact Closing Ranks</span>
               </div>
             </div>
-            <img className="cp-hero-mascot" src="/mascots/predictor-hero.png" alt="Eamy holding campus map and pointing to college" />
+            <img className="cp-hero-mascot" src="/mascots/predictor-hero.webp" alt="Eamy holding campus map and pointing to college" decoding="async" />
           </section>
 
           {/* Switcher */}
@@ -910,7 +910,7 @@ function RankTab({ score, setScore, rankCat, setRankCat, rankResult, onGoCollege
             </>
           ) : (
             <div style={{ textAlign: "center", padding: "36px 12px", margin: "auto" }}>
-              <img src="/mascots/predictor-hero.png" alt="Enter score to predict rank" style={{ height: 112, margin: "0 auto 12px", display: "block" }} />
+              <img src="/mascots/predictor-hero.webp" alt="Enter score to predict rank" decoding="async" style={{ height: 112, margin: "0 auto 12px", display: "block" }} />
               <div style={{ fontSize: 16, fontWeight: 800, color: "#f5f5f5", marginBottom: 5 }}>Enter a score (0–160)</div>
               <div style={{ fontSize: 13, color: "#8c8c8c" }}>Your estimated category rank updates instantly.</div>
             </div>

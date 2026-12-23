@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Helmet } from "react-helmet-async";
+import SEO from "../components/SEO.jsx";
+import { MascotSticker } from "../components/MascotSticker.jsx";
 import {
   Copy, Gift, Users, CheckCircle2, Share2, MessageCircle,
   Zap, Target, Crown, Star, Loader2, ShieldCheck, AlertCircle,
@@ -116,12 +117,12 @@ export default function ReferPage({ user, plan }) {
 
   return (
     <div className="rf-page">
-      <Helmet>
-        <title>Refer &amp; Earn — EAMCET Pro</title>
-        <meta name="description" content="Invite friends to EAMCET Pro and automatically earn verified free Pro days when they join." />
-      </Helmet>
+      <SEO
+        title="Refer & Earn Free Pro"
+        description="Invite friends to EAMCET Pro and automatically earn verified free Pro days when they join and verify their account."
+        path="/refer"
+      />
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         .rf-page { font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; background: #0b0b0b; color: #f4f4f4; padding: 28px 20px 80px; }
         .rf-page * { box-sizing: border-box; }
         .rf-num { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; }
@@ -159,6 +160,9 @@ export default function ReferPage({ user, plan }) {
 
       <div className="rf-wrap">
         <section className="rf-hero">
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
+            <MascotSticker name="refer" size={116} alt="Eamy holding a gift box with confetti" />
+          </div>
           <div className="rf-badge"><Gift size={14} /> Server-Verified Refer &amp; Earn</div>
           <h1>Invite Friends. <span>Both Get Free Pro.</span></h1>
           <p>

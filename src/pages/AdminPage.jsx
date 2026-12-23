@@ -144,8 +144,7 @@ function AdminGate({ message, checking, currentUser }) {
   return (
     <div className="adm-page adm-gate-wrap">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-        @keyframes spin { to { transform: rotate(360deg); } }
+                @keyframes spin { to { transform: rotate(360deg); } }
         .adm-gate-wrap { min-height: 100vh; width: 100%; background: #0a0a0a; color: #f4f4f4; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; align-items: center; justify-content: center; padding: 20px; position: relative; overflow: hidden; }
         .adm-gate-card { background: #141414; border: 1px solid #262626; border-radius: 22px; padding: 34px 28px; width: 100%; max-width: 410px; box-shadow: 0 30px 70px rgba(0,0,0,0.6); position: relative; z-index: 2; }
         .adm-gate-input { width: 100%; padding: 11px 13px; border-radius: 11px; border: 1px solid #2b2b2b; background: #0c0c0c; color: #f4f4f4; font-size: 13.5px; font-family: inherit; outline: none; box-sizing: border-box; }
@@ -861,8 +860,7 @@ export default function AdminPage() {
   return (
     <div className="adm-page">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
-        @keyframes spin { to { transform: rotate(360deg); } }
+                @keyframes spin { to { transform: rotate(360deg); } }
         .adm-page { min-height: 100vh; background: #0b0b0b; color: #f4f4f4; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; }
         .adm-page * { box-sizing: border-box; }
         .adm-num { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; }

@@ -389,7 +389,7 @@ export default function VideoTimelinePage({ user }) {
       {/* ── Header ──────────────────────────────────────────────────────────── */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap", marginBottom: 18 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
-          <MascotSticker name="books" size={72} alt="Eamy carrying lecture books" />
+          <MascotSticker name="videos" size={80} alt="Eamy watching chapter-wise video lectures with headphones" />
           <div>
             <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.3, textTransform: "uppercase", color: C.lime, marginBottom: 2, display: "flex", alignItems: "center", gap: 6 }}>
               <span>Lecture Roadmap Timeline</span>

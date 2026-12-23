@@ -14,8 +14,7 @@ import {
 } from "../lib/siteStore.js";
 
 const STYLES = `
-  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-  @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
   .ct-page { min-height: 100vh; background: #0a0a0a; color: #f4f4f4; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; position: relative; overflow-x: hidden; }
   .ct-page * { box-sizing: border-box; }
   .ct-glow { position: absolute; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(circle, rgba(200,247,81,0.12), transparent 70%); top: -160px; right: -120px; pointer-events: none; }

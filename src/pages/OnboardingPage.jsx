@@ -23,8 +23,7 @@ const RANK_PRESETS = [
 ];
 
 const STYLES = `
-  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-  @keyframes obReveal { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes obReveal { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
   @keyframes obPop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes obSpin { to { transform: rotate(360deg); } }
 
@@ -504,7 +503,7 @@ export default function OnboardingPage({ user, onGoalUpdated }) {
                   <span className="ob-flag">TS · LIVE</span>
                   <h3>Telangana EAMCET</h3>
                 </div>
-                <img className="ob-art-img" src="/mascots/onboarding-tg.png" alt="Eamy holding Charminar for Telangana EAMCET" />
+                <img className="ob-art-img" src="/mascots/onboarding-tg.webp" alt="Eamy holding Charminar for Telangana EAMCET" decoding="async" />
               </div>
               <p>TS EAMCET / EAPCET — full-length PYQ mocks, 2024 cutoffs, and 177 colleges mapped.</p>
               <ul className="ob-list">
@@ -529,7 +528,7 @@ export default function OnboardingPage({ user, onGoalUpdated }) {
                   <span className="ob-flag">AP · SOON</span>
                   <h3>AP EAMCET</h3>
                 </div>
-                <img className="ob-art-img" src="/mascots/onboarding-ap.png" alt="Eamy representing Andhra Pradesh EAMCET" />
+                <img className="ob-art-img" src="/mascots/onboarding-ap.webp" alt="Eamy representing Andhra Pradesh EAMCET" decoding="async" />
               </div>
               <p>Andhra Pradesh EAMCET / EAPCET — mock shifts and cutoff data launching soon.</p>
               <ul className="ob-list">
@@ -816,8 +815,9 @@ export default function OnboardingPage({ user, onGoalUpdated }) {
 
               <div className="ob-preview-mascot" style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4, paddingTop: 12, borderTop: "1px solid #242424" }}>
                 <img
-                  src={choice === "tg" ? "/mascots/onboarding-tg.png" : "/mascots/onboarding-ap.png"}
+                  src={choice === "tg" ? "/mascots/onboarding-tg.webp" : "/mascots/onboarding-ap.webp"}
                   alt="Eamy cheering for your goal"
+                  decoding="async"
                   style={{ height: 68, width: "auto", objectFit: "contain", flexShrink: 0 }}
                 />
                 <div style={{ fontSize: 12, color: "#a3a3a3", lineHeight: 1.5 }}>

@@ -125,7 +125,7 @@ function SyllabusPage() {
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <MascotSticker name="books" size={72} alt="Eamy carrying stack of books" />
+          <MascotSticker name="syllabus" size={84} alt="Eamy holding exam syllabus roadmap and compass" />
           <div style={{ display: "flex", alignItems: "center", gap: 7, background: tint, border: `1px solid ${color}44`, borderRadius: 99, padding: "6px 12px" }}>
             <Sparkles size={12} color={color} />
             <span style={{ fontSize: 11, color, fontWeight: 700 }}>{topicCount} topics mapped</span>

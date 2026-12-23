@@ -4,21 +4,25 @@ import React from "react";
 // Strictly follows Eamy's palette: acid-lime (#c8f751), sky (#7dd3fc), amber (#fbbf77), ink (#0b0b0b), sticker rim (#f8f8f4).
 
 const MASCOT_SRCS = {
-  hero: "/mascots/mascot-hero.png",
-  dashboard: "/mascots/mascot-dashboard.png",
-  papers: "/mascots/mascot-papers.png",
-  flashcards: "/mascots/mascot-flashcards.png",
-  streak: "/mascots/mascot-streak.png",
-  results: "/mascots/mascot-results.png",
-  podium: "/mascots/mascot-podium.png",
-  books: "/mascots/mascot-books.png",
-  doubts: "/mascots/mascot-doubts.png",
-  offline: "/mascots/mascot-offline.png",
-  loading: "/mascots/mascot-loading.png",
-  notfound: "/mascots/mascot-404.png",
-  notifications: "/mascots/mascot-notifications.png",
-  profile: "/mascots/mascot-profile.png",
-  empty: "/mascots/mascot-empty.png",
+  hero: "/mascots/mascot-hero.webp",
+  dashboard: "/mascots/mascot-dashboard.webp",
+  papers: "/mascots/mascot-papers.webp",
+  flashcards: "/mascots/mascot-flashcards.webp",
+  streak: "/mascots/mascot-streak.webp",
+  results: "/mascots/mascot-results.webp",
+  podium: "/mascots/mascot-podium.webp",
+  books: "/mascots/mascot-books.webp",
+  doubts: "/mascots/mascot-doubts.webp",
+  offline: "/mascots/mascot-offline.webp",
+  loading: "/mascots/mascot-loading.webp",
+  notfound: "/mascots/mascot-404.webp",
+  notifications: "/mascots/mascot-notifications.webp",
+  profile: "/mascots/mascot-profile.webp",
+  empty: "/mascots/mascot-empty.webp",
+  planner: "/mascots/mascot-planner.webp",
+  videos: "/mascots/mascot-videos.webp",
+  syllabus: "/mascots/mascot-syllabus.webp",
+  refer: "/mascots/mascot-refer.webp",
 };
 
 export function MascotSticker({
@@ -27,6 +31,7 @@ export function MascotSticker({
   size = 110,
   opacity = 1,
   tilt = 0,
+  eager = false,
   className = "",
   style = {},
 }) {
@@ -36,7 +41,8 @@ export function MascotSticker({
       src={src}
       alt={alt}
       draggable={false}
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
       className={`eamy-sticker ${className}`}
       style={{
         height: size,

@@ -473,8 +473,9 @@ export default function PricingPage({ user, plan = "free", onPaymentConfirmed })
           }}
         >
           <img
-            src="/mascots/pricing-pro.png"
+            src="/mascots/pricing-pro.webp"
             alt="Eamy celebrating your Pro upgrade"
+            decoding="async"
             style={{ height: 126, width: "auto", margin: "0 auto 14px", display: "block" }}
           />
           <h2 style={{ margin: "0 0 8px", fontSize: 26, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
@@ -573,7 +574,7 @@ export default function PricingPage({ user, plan = "free", onPaymentConfirmed })
           </div>
         </div>
         <div className="pr-hero-art">
-          <img src="/mascots/pricing-pro.png" alt="Eamy holding Pro crown and rocket badge" />
+          <img src="/mascots/pricing-pro.webp" alt="Eamy holding Pro crown and rocket badge" decoding="async" />
         </div>
       </section>
 

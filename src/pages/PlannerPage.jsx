@@ -907,7 +907,7 @@ export default function PlannerPage({ user }) {
       {/* ── Top Workspace Bar ───────────────────────────────────────────────── */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, flex: "1 1 260px", minWidth: 0 }}>
-          <MascotSticker name="papers" size={64} alt="Eamy study planner" />
+          <MascotSticker name="planner" size={74} alt="Eamy with Pomodoro focus timer and checklist" />
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.3, textTransform: "uppercase", color: C.lime, marginBottom: 1, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
               <span>To-Do &amp; Focus Studio</span>

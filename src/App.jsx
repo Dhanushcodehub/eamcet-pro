@@ -14,6 +14,7 @@ import Shell from "./components/Shell.jsx";
 import SEO from "./components/SEO.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { MascotSticker } from "./components/MascotSticker.jsx";
+import InstallAppPrompt from "./components/InstallAppPrompt.jsx";
 
 // ── Pages ────────────────────────────────────────────────────────────────────────
 const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
@@ -351,91 +352,91 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<>
-          <SEO title="Sign In to Your Account - EAMCET Pro" description="Securely log in to your EAMCET Pro account to access mock tests and analytics." path="/login" />
+          <SEO title="Sign In" description="Securely log in to your EAMCET Pro account to access TG EAPCET mock tests, PYQ papers, and college predictor analytics." path="/login" />
           <AuthPage user={user} onLogin={u => { setUser(u); if (u.emailVerified) goToApp("/onboarding"); }} defaultMode="login" />
         </>} />
         <Route path="/signup" element={<>
-          <SEO title="Create Your Account - EAMCET Pro" description="Join thousands of EAMCET aspirants. Create your free account and start practicing with official mock tests." path="/signup" />
+          <SEO title="Create Free Account" description="Join thousands of TG EAPCET & TS EAMCET aspirants. Create your free account for official PYQ mock tests, formula PDFs, and rank prediction." path="/signup" />
           <AuthPage user={user} onLogin={u => { setUser(u); if (u.emailVerified) goToApp("/onboarding"); }} defaultMode="signup" />
         </>} />
         <Route path="/verify" element={<>
-          <SEO title="Verify Email" description="Confirm your email address to activate your EAMCET Pro account." path="/verify" />
+          <SEO title="Verify Email" description="Confirm your email address to activate your EAMCET Pro account." path="/verify" noindex />
           <VerifyPage onVerified={(u) => { setUser(u); goToApp("/dashboard"); }} />
         </>} />
-        <Route path="/bridge" element={<AuthBridgePage />} />
-        <Route path="/logout" element={<LogoutPage />} />
+        <Route path="/bridge" element={<><SEO title="Signing In" description="Redirecting to EAMCET Pro app." path="/bridge" noindex /><AuthBridgePage /></>} />
+        <Route path="/logout" element={<><SEO title="Signed Out" description="You have been signed out of EAMCET Pro." path="/logout" noindex /><LogoutPage /></>} />
         <Route path="/privacy" element={<LegalPage type="privacy" />} />
         <Route path="/terms" element={<LegalPage type="terms" />} />
         <Route path="/refund-policy" element={<LegalPage type="refunds" />} />
         <Route path="/shipping-policy" element={<LegalPage type="shipping" />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/onboarding" element={<OnboardingPage user={user} onGoalUpdated={handleGoalUpdated} />} />
-        <Route path="/coming-soon" element={<ComingSoonPage user={user} />} />
+        <Route path="/onboarding" element={<><SEO title="Set Your Goal" description="Personalize your TG EAPCET preparation target." path="/onboarding" noindex /><OnboardingPage user={user} onGoalUpdated={handleGoalUpdated} /></>} />
+        <Route path="/coming-soon" element={<><SEO title="AP EAPCET Coming Soon" description="AP EAPCET mock tests and cutoffs launching soon on EAMCET Pro." path="/coming-soon" noindex /><ComingSoonPage user={user} /></>} />
         <Route path="/pricing" element={<PricingPage user={user} plan={plan} onPaymentConfirmed={refreshEntitlement} />} />
         <Route path="/refer" element={<ReferPage user={user} plan={plan} />} />
-        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/admin" element={<><SEO title="Admin Portal" description="EAMCET Pro administrator console." path="/admin" noindex /><AdminPage /></>} />
         
         {/* Shell-wrapped routes */}
         <Route path="/*" element={
           <Shell user={user} plan={plan} onLogout={handleLogout}>
             <Routes>
               <Route path="dashboard" element={<>
-                <SEO title="Dashboard" description="Your EAMCET Pro dashboard." path="/dashboard" />
+                <SEO title="Dashboard" description="Track your TG EAPCET mock test streak, accuracy, dream college goal, and daily study progress." path="/dashboard" />
                 <Dashboard user={user} plan={plan} goal={userGoal} streak={streak} accuracy={accuracy} totalPapers={totalPapers} sessions={sessions} onStartPaper={p => { if(!user) { handleRequireAuth(); return; } setActivePaper(p); navigate("/exam"); }} onRequireAuth={handleRequireAuth} />
               </>} />
 
               <Route path="planner" element={<>
-                <SEO title="Study Planner & Pomodoro" description="Notion-style EAMCET to-do workspace and Pomodoro focus timer." path="/planner" />
+                <SEO title="Study Planner & Pomodoro Timer" description="Notion-style TG EAPCET to-do checklist and Pomodoro focus timer synced to the cloud." path="/planner" />
                 <PlannerPage user={user} />
               </>} />
 
               <Route path="videos" element={<>
-                <SEO title="Video Lectures Timeline" description="Chapter-wise YouTube playlists and important topic videos for TS EAMCET." path="/videos" />
+                <SEO title="Chapter-Wise Video Lectures" description="Curated TG EAPCET / TS EAMCET YouTube playlists and topic videos mapped chapter by chapter with progress tracking." path="/videos" />
                 <VideoTimelinePage user={user} />
               </>} />
 
               <Route path="resources" element={<>
-                <SEO title="Resource PDF Library" description="Free formula sheets, short notes, and community-shared TS EAMCET PDFs." path="/resources" />
+                <SEO title="Free Formula Sheets & PDF Notes" description="Download and read free TG EAPCET Physics, Chemistry, and Maths formula sheets, short notes, and exam strategies." path="/resources" />
                 <ResourcesPage user={user} />
               </>} />
 
               <Route path="papers" element={<>
-                <SEO title="Practice Papers" description="Access full-length EAMCET practice papers and mock tests." path="/papers" />
+                <SEO title="TG EAPCET PYQ Papers & Mock Tests" description="Practice 27+ official TS EAMCET & TG EAPCET previous year question papers in a real CBT exam interface with instant analysis." path="/papers" />
                 <PapersPage plan={plan} sessions={sessions} onStart={p => { if(!user) { handleRequireAuth(); return; } setActivePaper(p); navigate("/exam"); }} onUpgrade={() => navigate('/pricing')} />
               </>} />
 
               <Route path="progress" element={<>
-                <SEO title="My Progress" description="Detailed analysis of your preparation progress." path="/progress" />
+                <SEO title="Preparation Progress & Analytics" description="Analyze subject accuracy, score trends, and distance to your dream TG EAPCET college cutoff." path="/progress" />
                 <ProgressPage user={user} plan={plan} goal={userGoal} sessions={sessions} streak={streak} accuracy={accuracy} onRequireAuth={handleRequireAuth} onUpgrade={() => navigate('/pricing')} />
               </>} />
 
               <Route path="flashcards" element={<>
-                <SEO title="Flashcards" description="Study EAMCET concepts with smart flashcards." path="/flashcards" />
+                <SEO title="Revision Flashcards" description="Revise high-weightage TG EAPCET Physics, Chemistry, and Maths formulas rapidly with smart flashcards." path="/flashcards" />
                 <FlashcardsPage plan={plan} onUpgrade={() => navigate('/pricing')} />
               </>} />
 
               <Route path="leaderboard" element={<>
-                <SEO title="Leaderboard" description="See where you stand among thousands of EAMCET aspirants." path="/leaderboard" />
+                <SEO title="Aspirants Leaderboard" description="Compare your TG EAPCET mock test streak and accuracy with thousands of Telangana & AP aspirants." path="/leaderboard" />
                 <LeaderboardPage user={user} plan={plan} streak={streak} accuracy={accuracy} sessions={sessions} onUpgrade={() => navigate('/pricing')} />
               </>} />
 
               <Route path="syllabus" element={<>
-                <SEO title="Syllabus" description="Complete EAMCET syllabus for Physics, Chemistry, Mathematics, and Biology." path="/syllabus" />
+                <SEO title="TG EAPCET 2026 & 2027 Syllabus" description="Complete chapter-by-chapter TS EAMCET / TG EAPCET syllabus for Physics, Chemistry, and Mathematics." path="/syllabus" />
                 <SyllabusPage />
               </>} />
 
               <Route path="predictor" element={<>
-                <SEO title="College Predictor" description="EAMCET rank and college predictor tool based on 2024 data." path="/predictor" />
+                <SEO title="TG EAPCET College & Rank Predictor" description="Free TS EAMCET rank and college predictor covering 177 colleges and exact closing cutoffs with Top 50 PDF export." path="/predictor" />
                 <PredictorPage plan={plan} onUpgrade={() => navigate('/pricing')} />
               </>} />
 
               <Route path="pricing" element={<>
-                <SEO title="Pricing" description="EAMCET Pro plans — Free, Pro at ₹99/month, and Pro Annual at ₹699/year." path="/pricing" />
+                <SEO title="Pro Pricing Plans" description="Upgrade to EAMCET Pro — Free plan, Pro at ₹99/month, or Pro Annual at ₹699/year with verified Razorpay checkout." path="/pricing" />
                 <PricingPage user={user} plan={plan} onPaymentConfirmed={refreshEntitlement} />
               </>} />
 
               <Route path="refer" element={<>
-                <SEO title="Refer & Earn" description="Refer friends to EAMCET Pro and earn free Pro access." path="/refer" />
+                <SEO title="Refer & Earn Free Pro" description="Invite friends to EAMCET Pro and automatically earn verified free Pro days when they verify their account." path="/refer" />
                 <ReferPage user={user} plan={plan} />
               </>} />
 
@@ -448,7 +449,7 @@ export default function App() {
         {/* Full-screen exam route */}
         <Route path="/exam" element={
           activePaper && user ? (<>
-            <SEO title={`Exam: ${activePaper.label}`} description={`Attempt the ${activePaper.label} mock test on EAMCET Pro.`} path="/exam" />
+            <SEO title={`Exam: ${activePaper.label}`} description={`Attempt the ${activePaper.label} mock test on EAMCET Pro.`} path="/exam" noindex />
             <ExamPage
               paper={activePaper}
               onSubmit={(result) => {
@@ -464,7 +465,7 @@ export default function App() {
         {/* Full-screen analysis route */}
         <Route path="/analysis" element={
           analysisData && user ? (<>
-            <SEO title="Performance Analysis" description="Detailed breakdown of your recent EAMCET mock test performance." path="/analysis" />
+            <SEO title="Performance Analysis" description="Detailed breakdown of your recent EAMCET mock test performance." path="/analysis" noindex />
             <AnalysisPage
               data={analysisData}
               plan={plan}
@@ -476,6 +477,7 @@ export default function App() {
       </Routes>
       </Suspense>
       </ErrorBoundary>
+      <InstallAppPrompt />
     </>
   );
 }

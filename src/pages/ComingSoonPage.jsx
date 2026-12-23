@@ -6,8 +6,7 @@ import { MascotSticker, MascotStyles } from "../components/MascotSticker.jsx";
 import { ArrowRight, Rocket, Clock, Sparkles } from "lucide-react";
 
 const STYLES = `
-  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-  .cs-page { min-height: 100vh; min-height: 100dvh; background: #0a0a0a; color: #f5f5f5; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; align-items: center; justify-content: center; padding: 32px 20px; position: relative; overflow: hidden; text-align: center; }
+    .cs-page { min-height: 100vh; min-height: 100dvh; background: #0a0a0a; color: #f5f5f5; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; align-items: center; justify-content: center; padding: 32px 20px; position: relative; overflow: hidden; text-align: center; }
   .cs-page * { box-sizing: border-box; }
   .cs-glow { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
   .cs-glow-1 { width: 560px; height: 560px; background: rgba(125,211,252,.14); top: -200px; left: 50%; transform: translateX(-50%); }
