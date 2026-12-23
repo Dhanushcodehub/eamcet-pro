@@ -709,18 +709,6 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
           </div>
         </div>
 
-        {/* Dream College Goal Tracker */}
-        {user && (
-          <div className="dash-fade">
-            <GoalTargetCard
-              goal={goal}
-              sessions={sessions}
-              accuracy={accuracy}
-              onStartMock={() => onStartPaper(todayPaper)}
-            />
-          </div>
-        )}
-
         {/* Hero row */}
         <div className="dash-row dash-row-3 dash-fade">
           <div className="dash-card dash-hero-card" style={{
@@ -843,7 +831,18 @@ function Dashboard({ user, plan = 'free', goal = null, streak, accuracy, totalPa
             <SubjectProgress sessions={sessions} />
           </div>
 
-          <StreakCalendar sessions={sessions} streak={streak} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
+            {user && (
+              <GoalTargetCard
+                goal={goal}
+                sessions={sessions}
+                accuracy={accuracy}
+                onStartMock={() => onStartPaper(todayPaper)}
+                compact
+              />
+            )}
+            <StreakCalendar sessions={sessions} streak={streak} />
+          </div>
         </div>
 
         {/* Trending / shortcuts */}

@@ -282,7 +282,6 @@ function ProgressPage({ user, goal = null, sessions = [], streak = 0, accuracy =
               sessions={safeSessions}
               accuracy={accuracy}
               onStartMock={() => navigate("/papers")}
-              compact
             />
           </div>
         )}

@@ -69,7 +69,10 @@ const STYLES = `
   .ob-card.ap .ob-cta { color: #7dd3fc; }
 
   /* Step 2 panel */
-  .ob-panel { background: #141414; border: 1px solid #262626; border-radius: 24px; padding: 28px; text-align: left; display: grid; gap: 24px; max-width: 720px; margin: 0 auto; box-shadow: 0 28px 60px rgba(0,0,0,.5); }
+  @keyframes obReveal { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes obPop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .ob-panel { background: #141414; border: 1px solid #262626; border-radius: 24px; padding: 28px; text-align: left; display: grid; gap: 22px; max-width: 720px; margin: 0 auto; box-shadow: 0 28px 60px rgba(0,0,0,.5); animation: obReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .ob-cards { animation: obReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .ob-section-lbl { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; color: #cfcfcf; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
   .ob-section-lbl svg { color: #c8f751; }
   .ob-year-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -95,12 +98,18 @@ const STYLES = `
   .ob-type-pills { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   .ob-type-pill { padding: 5px 11px; border-radius: 99px; border: 1px solid #2a2a2a; background: #0f0f0f; color: #9a9a9a; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
   .ob-type-pill.active { background: #c8f751; color: #0b0b0b; border-color: #c8f751; }
-  .ob-college-list { margin-top: 10px; max-height: 220px; overflow-y: auto; border: 1px solid #262626; border-radius: 14px; background: #0d0d0d; display: flex; flex-direction: column; }
-  .ob-college-item { padding: 10px 12px; text-align: left; background: transparent; border: none; border-bottom: 1px solid #1b1b1b; color: #e5e5e5; cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ob-college-list-wrap { position: relative; margin-top: 10px; border: 1px solid #262626; border-radius: 14px; background: #0d0d0d; overflow: hidden; }
+  .ob-college-list-wrap::after { content: ''; position: absolute; left: 0; right: 10px; bottom: 0; height: 28px; background: linear-gradient(to bottom, transparent, #0d0d0d); pointer-events: none; }
+  .ob-college-list { max-height: 248px; overflow-y: auto; scroll-behavior: smooth; display: flex; flex-direction: column; padding: 4px 0 18px; scrollbar-width: thin; scrollbar-color: #343434 #0d0d0d; }
+  .ob-college-list::-webkit-scrollbar { width: 6px; }
+  .ob-college-list::-webkit-scrollbar-track { background: #0d0d0d; }
+  .ob-college-list::-webkit-scrollbar-thumb { background: #343434; border-radius: 99px; border: 1px solid #0d0d0d; }
+  .ob-college-list::-webkit-scrollbar-thumb:hover { background: #c8f751; }
+  .ob-college-item { padding: 11px 14px; text-align: left; background: transparent; border: none; border-bottom: 1px solid #181818; color: #e5e5e5; cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: background 0.16s ease, padding-left 0.16s ease; }
   .ob-college-item:last-child { border-bottom: none; }
-  .ob-college-item:hover { background: #171717; }
-  .ob-college-item.selected { background: rgba(200,247,81,0.1); }
-  .ob-selected-college { margin-top: 10px; padding: 13px 14px; border-radius: 14px; background: linear-gradient(150deg, #192110, #121212); border: 1px solid rgba(200,247,81,0.38); }
+  .ob-college-item:hover { background: #161616; padding-left: 18px; }
+  .ob-college-item.selected { background: rgba(200,247,81,0.1); border-left: 3px solid #c8f751; padding-left: 13px; }
+  .ob-selected-college { margin-top: 10px; padding: 13px 14px; border-radius: 14px; background: linear-gradient(150deg, #192110, #121212); border: 1px solid rgba(200,247,81,0.38); animation: obPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .ob-branch-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .ob-branch-chip { padding: 5px 10px; border-radius: 99px; border: 1px solid #2e2e2e; background: #141414; color: #d4d4d4; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
   .ob-branch-chip.active { background: #c8f751; color: #0b0b0b; border-color: #c8f751; }
@@ -496,7 +505,8 @@ export default function OnboardingPage({ user, onGoalUpdated }) {
                   </div>
                 )}
 
-                <div className="ob-college-list">
+                <div className="ob-college-list-wrap">
+                  <div className="ob-college-list">
                   {collegesLoading ? (
                     <div style={{ padding: 18, textAlign: "center", fontSize: 12.5, color: "#8c8c8c", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
                       <Loader2 size={14} style={{ animation: "obSpin 1s linear infinite" }} /> Loading 177 colleges…
@@ -536,6 +546,7 @@ export default function OnboardingPage({ user, onGoalUpdated }) {
                       );
                     })
                   )}
+                  </div>
                 </div>
                 {!collegesLoading && collegesData.length > 40 && !collegeSearch && (
                   <div style={{ fontSize: 11, color: "#6f6f6f", marginTop: 5 }}>
