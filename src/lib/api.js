@@ -19,6 +19,9 @@ export async function apiPost(path, payload) {
   const raw = await response.text();
   let data = {};
   try { data = raw ? JSON.parse(raw) : {}; } catch (_) {}
-  if (!response.ok) throw new Error(data.error || raw || "The request could not be completed.");
+  if (!response.ok) {
+    const baseMsg = data.error || raw || "The request could not be completed.";
+    throw new Error(data.code ? `${baseMsg} [${data.code}]` : baseMsg);
+  }
   return data;
 }

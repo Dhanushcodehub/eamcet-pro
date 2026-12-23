@@ -74,7 +74,7 @@ export function sendError(res, error) {
   const status = error.statusCode || (error.code === "auth/id-token-expired" ? 401 : 500);
   if (status >= 500) console.error("API error:", error);
   res.status(status).json({
-    error: status >= 500 ? "Server configuration error" : error.message,
+    error: status >= 500 ? (error.publicMessage || "Server configuration error") : error.message,
     ...(status >= 500 && error.publicCode ? { code: error.publicCode } : {}),
   });
 }

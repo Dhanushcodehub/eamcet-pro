@@ -25,9 +25,18 @@ export default async function handler(req, res) {
       });
     }
 
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (!keyId || !keySecret) throw new Error("Razorpay server credentials are not configured");
+    const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
+    if (!keyId || !keySecret) {
+      const missing = [
+        !keyId ? "RAZORPAY_KEY_ID" : null,
+        !keySecret ? "RAZORPAY_KEY_SECRET" : null,
+      ].filter(Boolean).join(", ");
+      const error = new Error(`Missing env vars: ${missing}`);
+      error.publicCode = "RAZORPAY_ENV_MISSING";
+      error.publicMessage = `Missing Vercel env var(s): ${missing}`;
+      throw error;
+    }
 
     const orderResponse = await fetch("https://api.razorpay.com/v1/orders", {
       method: "POST",
@@ -42,10 +51,13 @@ export default async function handler(req, res) {
         notes: { uid: decoded.uid, plan, coupon: pricing.couponCode || "NONE" },
       }),
     });
-    const order = await orderResponse.json();
+    const order = await orderResponse.json().catch(() => ({}));
     if (!orderResponse.ok) {
-      const error = new Error(order.error?.description || "Unable to create payment order");
+      const reason = order?.error?.description || `HTTP ${orderResponse.status}`;
+      const error = new Error(`Razorpay rejected order creation: ${reason}`);
       error.statusCode = 502;
+      error.publicCode = `RAZORPAY_API_${orderResponse.status}`;
+      error.publicMessage = `Razorpay error (${orderResponse.status}): ${reason}`;
       throw error;
     }
 

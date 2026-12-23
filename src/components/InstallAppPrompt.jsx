@@ -111,22 +111,36 @@ export default function InstallAppPrompt() {
   if (!showBanner) return null;
 
   return (
+    <>
+    <style>{`
+      .ep-pwa-banner {
+        position: fixed;
+        bottom: 18px;
+        right: 18px;
+        width: min(370px, calc(100vw - 28px));
+        z-index: 850;
+      }
+      @media (max-width: 900px) {
+        .ep-pwa-banner {
+          bottom: calc(86px + env(safe-area-inset-bottom));
+          left: 14px;
+          right: 14px;
+          width: auto;
+          max-width: 390px;
+          margin-left: auto;
+        }
+      }
+    `}</style>
     <aside
       role="dialog"
       aria-label="Install EAMCET Pro App"
+      className="ep-pwa-banner"
       style={{
-        position: "fixed",
-        bottom: "calc(86px + env(safe-area-inset-bottom))",
-        left: 14,
-        right: 14,
-        maxWidth: 390,
-        marginLeft: "auto",
-        zIndex: 850,
         background: "rgba(20, 20, 20, 0.96)",
         backdropFilter: "blur(14px)",
         border: "1px solid rgba(200, 247, 81, 0.35)",
         borderRadius: 16,
-        padding: "12px 13px",
+        padding: "11px 12px",
         display: "flex",
         alignItems: "center",
         gap: 11,
@@ -174,5 +188,6 @@ export default function InstallAppPrompt() {
         <X size={15} />
       </button>
     </aside>
+    </>
   );
 }

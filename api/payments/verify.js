@@ -30,7 +30,16 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, entitlement: order.entitlement, paymentId: order.paymentId });
     }
 
-    const expected = crypto.createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+    const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
+    if (!keyId || !keySecret) {
+      const error = new Error("Razorpay server credentials missing");
+      error.publicCode = "RAZORPAY_ENV_MISSING";
+      error.publicMessage = "Missing Razorpay server credentials on Vercel";
+      throw error;
+    }
+
+    const expected = crypto.createHmac("sha256", keySecret)
       .update(`${orderId}|${paymentId}`)
       .digest("hex");
     if (!/^[a-f0-9]{64}$/i.test(signature) || expected.length !== signature.length || !crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature))) {
@@ -41,7 +50,7 @@ export default async function handler(req, res) {
 
     const paymentResponse = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
       headers: {
-        Authorization: `Basic ${Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64")}`,
+        Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`,
       },
     });
     const payment = await paymentResponse.json();
