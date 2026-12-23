@@ -135,8 +135,22 @@ export default function App() {
         }
 
         // Decide where a freshly signed-in user should land.
+        // Onboarding MUST run ONLY once for brand-new signups and NEVER again.
+        const localOnboarded = (() => {
+          try { return localStorage.getItem(`eamcet_onboarded_${firebaseUser.uid}`) === "1"; } catch (_) { return false; }
+        })();
+        const hasCompletedOnboarding = Boolean(
+          localOnboarded ||
+          profile?.onboardingCompleted === true ||
+          profile?.onboardingChoice
+        );
+        const hasExistingActivity = Array.isArray(profile?.sessions) && profile.sessions.length > 0;
+        const joinedAtMs = Number(profile?.joinedAt || 0);
+        const isBrandNewAccount = !profile || (!hasExistingActivity && (!joinedAtMs || Date.now() - joinedAtMs < 24 * 60 * 60 * 1000));
+        const shouldOnboard = !hasCompletedOnboarding && isBrandNewAccount;
+
         const onboardingChoice = profile?.onboardingChoice;
-        const appDestination = !onboardingChoice
+        const appDestination = shouldOnboard
           ? "/onboarding"
           : onboardingChoice === "ap"
             ? "/coming-soon"

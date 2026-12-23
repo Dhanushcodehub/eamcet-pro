@@ -97,7 +97,7 @@ export default function ComingSoonPage({ user }) {
         </button>
 
         <div>
-          <button className="cs-ghost" onClick={() => navigate("/onboarding")}>
+          <button className="cs-ghost" onClick={() => navigate("/onboarding?switch=1")}>
             <Rocket size={14} /> Pick a different exam
           </button>
         </div>

@@ -135,7 +135,7 @@ function Shell({ user, plan = 'free', onLogout, children }) {
   const isDarkPage = ["dashboard", "planner", "videos", "papers", "flashcards", "progress", "predictor", "syllabus", "leaderboard", "resources"].includes(currentId);
 
   return (
-    <div className="app-layout">
+    <div className="app-layout" style={isDarkPage ? { background: "#0f0f0f" } : undefined}>
       <MascotStyles />
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
@@ -470,11 +470,13 @@ function Shell({ user, plan = 'free', onLogout, children }) {
 
           {/* Upgrade banner — only for free users */}
           {user && plan === 'free' && (
-            <div className="upgrade-card eamy-hover-parent" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <DoodleRocket size={38} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="upgrade-card-title">Go Pro</div>
-                <div className="upgrade-card-sub">₹99/mo · all papers</div>
+            <div className="upgrade-card eamy-hover-parent">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                <DoodleRocket size={34} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="upgrade-card-title">Go Pro</div>
+                  <div className="upgrade-card-sub">₹99/mo · all papers</div>
+                </div>
               </div>
               <button className="upgrade-btn" onClick={() => navigate('/pricing')}>
                 <Zap size={13} /> Upgrade
