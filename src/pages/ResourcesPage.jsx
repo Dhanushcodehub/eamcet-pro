@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from "react";
 import {
   FileText, Download, Eye, Heart, Bookmark, Star, Search, Upload,
   X, ExternalLink, Share2, Sparkles, CheckCircle2, Clock, AlertCircle,
@@ -6,6 +6,8 @@ import {
   Cloud, CloudOff, Loader2,
 } from "lucide-react";
 import { MascotSticker } from "../components/MascotSticker.jsx";
+
+const PdfCanvasViewer = lazy(() => import("../components/PdfCanvasViewer.jsx"));
 import {
   subscribeApprovedResources,
   fetchAllResources,
@@ -103,11 +105,16 @@ const STYLES = `
   .res-spot:hover { border-color: #c8f751; transform: translateY(-2px); }
   .res-modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.84); backdrop-filter: blur(6px); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 12px; }
   .res-reader { background: #111; border: 1px solid #2a2a2a; border-radius: 18px; width: 100%; max-width: 1280px; height: 92vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 28px 60px rgba(0,0,0,0.65); }
-  .res-reader-body { flex: 1; display: grid; grid-template-columns: 1fr 320px; min-height: 0; }
+  .res-reader-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #242424; flex-wrap: wrap; background: #141414; flex-shrink: 0; }
+  .res-reader-body { flex: 1; display: grid; grid-template-columns: 1fr 320px; min-height: 0; width: 100%; overflow: hidden; }
   .res-reader-body.no-notes { grid-template-columns: 1fr; }
+  .res-reader-body.no-notes .res-side-notes { display: none; }
+  .res-pdf-pane { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; background: #0c0c0c; display: flex; flex-direction: column; overflow: hidden; }
+  .res-side-notes { background: #141414; border-left: 1px solid #242424; padding: 15px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; min-height: 0; }
+  .res-mobile-tabs { display: none; }
   .res-pdf-loader {
     position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 12px; background: #121212; color: #bdbdbd; z-index: 2; padding: 20px; text-align: center;
+    gap: 12px; background: #0f0f0f; color: #bdbdbd; z-index: 2; padding: 20px; text-align: center;
   }
   .res-upload { background: #141414; border: 1px solid #2a2a2a; border-radius: 20px; width: 100%; max-width: 560px; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
   .res-input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #2b2b2b; background: #0c0c0c; color: #f4f4f4; font-family: inherit; font-size: 13px; outline: none; }
@@ -117,15 +124,32 @@ const STYLES = `
   .res-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #c8f751; color: #0b0b0b; font-size: 12.5px; font-weight: 800; padding: 10px 20px; border-radius: 99px; z-index: 1200; box-shadow: 0 12px 28px rgba(0,0,0,0.5); }
   @media (max-width: 900px) {
     .res-kpis { grid-template-columns: repeat(2, 1fr); }
-    .res-reader-body { grid-template-columns: 1fr; }
-    .res-side-notes { max-height: 260px; border-left: none !important; border-top: 1px solid #242424; }
+    .res-modal-bg { padding: 0; }
+    .res-reader { height: 100vh; height: 100dvh; max-height: 100dvh; border-radius: 0; border: none; }
+    .res-reader-head { padding: 10px 12px; gap: 8px; }
+    .res-desktop-notes-btn { display: none !important; }
+    .res-mobile-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      padding: 8px 12px; background: #121212; border-bottom: 1px solid #232323; flex-shrink: 0;
+    }
+    .res-mobile-tab {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 10px; border-radius: 10px; border: 1px solid #262626;
+      background: #181818; color: #9a9a9a; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .res-mobile-tab.active { background: #c8f751; color: #0b0b0b; border-color: #c8f751; }
+    .res-reader-body { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; }
+    .res-reader-body[data-mobile-tab="pdf"] .res-pdf-pane { display: flex; flex: 1; width: 100%; height: 100%; }
+    .res-reader-body[data-mobile-tab="pdf"] .res-side-notes { display: none; }
+    .res-reader-body[data-mobile-tab="notes"] .res-pdf-pane { display: none; }
+    .res-reader-body[data-mobile-tab="notes"] .res-side-notes { display: flex; flex: 1; width: 100%; max-height: none; border-left: none; border-top: none; }
     .res-search input { width: 140px; }
   }
   @media (max-width: 520px) {
     .res-hero { padding: 18px; }
     .res-grid { grid-template-columns: 1fr; }
-    .res-reader { height: 95vh; border-radius: 14px; }
     .res-card-icons { grid-template-columns: repeat(4, 1fr); }
+    .res-hide-xs { display: none; }
   }
 `;
 
@@ -142,9 +166,8 @@ export default function ResourcesPage({ user }) {
 
   const [activePdfId, setActivePdfId] = useState(null);
   const [showNotes, setShowNotes] = useState(true);
+  const [mobileReaderTab, setMobileReaderTab] = useState("pdf"); // pdf | notes
   const [hoverStar, setHoverStar] = useState(0);
-  const [iframeLoaded, setIframeLoaded] = useState(false);
-  const [iframeSlow, setIframeSlow] = useState(false);
   const [noteSyncState, setNoteSyncState] = useState("idle"); // idle | saving | saved | error | local
   const [uploadOpen, setUploadOpen] = useState(false);
   const [toast, setToast] = useState("");
@@ -220,19 +243,16 @@ export default function ResourcesPage({ user }) {
       .catch(() => {});
   }, [user?.uid, uploadOpen]);
 
-  // Per-PDF active reader heartbeat & iframe loader reset
+  // Per-PDF active reader heartbeat & reset mobile tab
   useEffect(() => {
-    setIframeLoaded(false);
-    setIframeSlow(false);
     setHoverStar(0);
+    setMobileReaderTab("pdf");
     if (!activePdfId) return undefined;
 
     heartbeatReader(activePdfId);
     const hb = setInterval(() => heartbeatReader(activePdfId), 30_000);
-    const slowTimer = setTimeout(() => setIframeSlow(true), 4500);
     return () => {
       clearInterval(hb);
-      clearTimeout(slowTimer);
       clearReaderHeartbeat(activePdfId);
     };
   }, [activePdfId]);
@@ -792,12 +812,12 @@ export default function ResourcesPage({ user }) {
         return (
           <div className="res-modal-bg" onClick={closeReader}>
             <div className="res-reader" onClick={(e) => e.stopPropagation()}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 16px", borderBottom: "1px solid #242424", flexWrap: "wrap", background: "#141414" }}>
-                <div style={{ minWidth: 0, flex: "1 1 220px", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <div className="res-reader-head">
+                <div style={{ minWidth: 0, flex: "1 1 200px", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <FileText size={16} color="#c8f751" style={{ flexShrink: 0 }} />
-                  <strong style={{ fontSize: 14.5, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "min(44vw, 420px)" }}>{activePdf.title}</strong>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: "#86efac", display: "inline-flex", alignItems: "center", gap: 5, background: "rgba(74,222,128,0.1)", padding: "2px 8px", borderRadius: 99 }}>
-                    <span className="res-live-dot" style={{ width: 6, height: 6 }} /> <span className="res-num">{live}</span> reading now
+                  <strong style={{ fontSize: 14, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "min(56vw, 440px)" }}>{activePdf.title}</strong>
+                  <span style={{ fontSize: 10.5, fontWeight: 700, color: "#86efac", display: "inline-flex", alignItems: "center", gap: 5, background: "rgba(74,222,128,0.1)", padding: "2px 8px", borderRadius: 99 }}>
+                    <span className="res-live-dot" style={{ width: 6, height: 6 }} /> <span className="res-num">{live}</span> reading
                   </span>
                 </div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
@@ -827,54 +847,59 @@ export default function ResourcesPage({ user }) {
                       </button>
                     </div>
                   )}
-                  <button type="button" className="res-btn-ghost" onClick={() => setShowNotes((v) => !v)}>
+                  <button type="button" className="res-btn-ghost res-desktop-notes-btn" onClick={() => setShowNotes((v) => !v)}>
                     <StickyNote size={14} /> {showNotes ? "Hide Notes" : "Notes"}
                   </button>
-                  <button type="button" className="res-btn-ghost" onClick={(e) => handleDownload(activePdf, e)}>
-                    <Download size={14} /> Download
+                  <button type="button" className="res-btn-ghost" style={{ padding: "7px 10px" }} onClick={(e) => handleDownload(activePdf, e)}>
+                    <Download size={14} /> <span className="res-hide-xs">Download</span>
                   </button>
-                  <a className="res-btn-ghost" href={downloadUrl} target="_blank" rel="noreferrer">
-                    <ExternalLink size={14} /> Open Tab
+                  <a className="res-btn-ghost" style={{ padding: "7px 10px" }} href={downloadUrl} target="_blank" rel="noreferrer">
+                    <ExternalLink size={14} /> Open
                   </a>
-                  <button type="button" className="res-btn-ghost" onClick={closeReader} aria-label="Close reader">
+                  <button type="button" className="res-btn-ghost" style={{ padding: "7px 9px" }} onClick={closeReader} aria-label="Close reader">
                     <X size={16} />
                   </button>
                 </div>
               </div>
 
-              <div className={`res-reader-body ${showNotes ? "" : "no-notes"}`}>
-                <div style={{ background: "#0b0b0b", position: "relative", minHeight: 340 }}>
-                  {embedUrl ? (
-                    <>
-                      {!iframeLoaded && (
-                        <div className="res-pdf-loader">
-                          <Loader2 size={26} color="#c8f751" className="res-spin" />
-                          <div style={{ fontSize: 13.5, fontWeight: 700, color: "#e5e5e5" }}>Loading PDF preview…</div>
-                          {iframeSlow && (
-                            <div style={{ fontSize: 12, color: "#8c8c8c", maxWidth: 340, lineHeight: 1.5 }}>
-                              Taking longer than usual? {kind === "gdrive" ? "Make sure Google Drive sharing is public, or " : ""}
-                              <a href={downloadUrl} target="_blank" rel="noreferrer" style={{ color: "#c8f751", fontWeight: 700 }}>open in a new tab</a>.
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      <iframe
-                        key={embedUrl}
-                        title={activePdf.title}
-                        src={embedUrl}
-                        onLoad={() => setIframeLoaded(true)}
-                        style={{ width: "100%", height: "100%", border: "none", background: "#161616" }}
-                      />
-                    </>
-                  ) : (
-                    <div style={{ padding: 40, textAlign: "center", color: "#8c8c8c" }}>
-                      Preview unavailable — click <strong>Open Tab</strong> or <strong>Download</strong>.
-                    </div>
-                  )}
+              {/* Mobile view switcher: full-screen PDF or Notes & Rating */}
+              <div className="res-mobile-tabs">
+                <button
+                  type="button"
+                  className={`res-mobile-tab ${mobileReaderTab === "pdf" ? "active" : ""}`}
+                  onClick={() => setMobileReaderTab("pdf")}
+                >
+                  <BookOpen size={14} /> PDF View
+                </button>
+                <button
+                  type="button"
+                  className={`res-mobile-tab ${mobileReaderTab === "notes" ? "active" : ""}`}
+                  onClick={() => setMobileReaderTab("notes")}
+                >
+                  <StickyNote size={14} /> Notes &amp; Rating{noteText.trim() ? " •" : ""}
+                </button>
+              </div>
+
+              <div className={`res-reader-body ${showNotes ? "" : "no-notes"}`} data-mobile-tab={mobileReaderTab}>
+                <div className="res-pdf-pane">
+                  <Suspense
+                    fallback={
+                      <div className="res-pdf-loader">
+                        <Loader2 size={26} color="#c8f751" className="res-spin" />
+                        <div style={{ fontSize: 13.5, fontWeight: 700, color: "#e5e5e5" }}>Loading PDF viewer…</div>
+                      </div>
+                    }
+                  >
+                    <PdfCanvasViewer
+                      url={embedUrl}
+                      downloadUrl={downloadUrl}
+                      title={activePdf.title}
+                      kind={kind}
+                    />
+                  </Suspense>
                 </div>
 
-                {showNotes && (
-                  <aside className="res-side-notes" style={{ background: "#141414", borderLeft: "1px solid #242424", padding: 15, display: "flex", flexDirection: "column", gap: 14, overflowY: "auto" }}>
+                <aside className="res-side-notes">
                     <div>
                       <span className="res-label">Rate this PDF</span>
                       <div style={{ display: "flex", gap: 4, marginTop: 4 }} onMouseLeave={() => setHoverStar(0)}>
@@ -943,7 +968,6 @@ export default function ResourcesPage({ user }) {
                       <div className="res-num"><strong style={{ color: "#d4d4d4" }}>Stats:</strong> {activePdf.views || 0} reads · {activePdf.downloads || 0} downloads</div>
                     </div>
                   </aside>
-                )}
               </div>
             </div>
           </div>
