@@ -108,6 +108,13 @@ export default async function handler(req, res) {
       if (typeof code !== "string" || !/^\d{6}$/.test(code)) {
         throw badRequest("Enter the 6-digit code from your email");
       }
+      // If the account was already verified (e.g. double-click or bridge retry), succeed cleanly
+      // instead of returning a misleading "expired" error after the OTP doc was already consumed.
+      const userRecord = await auth.getUser(decoded.uid);
+      if (userRecord.emailVerified) {
+        await otpRef.delete().catch(() => {});
+        return res.status(200).json({ verified: true, alreadyVerified: true });
+      }
       const snapshot = await otpRef.get();
       const data = snapshot.exists ? snapshot.data() : null;
       if (!data || Number(data.expiresAt || 0) <= now) {

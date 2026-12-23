@@ -6,6 +6,7 @@
 // ============================================================
 
 import { db } from "./firebase.js";
+import { getActivePlan, getPlanExpiresAt } from "./utils.js";
 
 const PAPER_CACHE_KEY = "eamcet_paper_overrides";
 
@@ -47,11 +48,12 @@ export async function fetchUsers({ throwOnError = false } = {}) {
       const name = x.name || x.displayName || (x.email ? String(x.email).split("@")[0] : "Student");
       const joinedRaw = x.joinedAt || x.createdAt || x.updatedAt || 0;
       const rawPlan = x.plan || "free";
-      const planExpiresAt = x.planExpiresAt ? Number(x.planExpiresAt) : null;
-      const isExpired = rawPlan !== "free" && planExpiresAt !== null && planExpiresAt <= Date.now();
-      const effectivePlan = isExpired ? "free" : rawPlan;
+      const planExpiresAt = getPlanExpiresAt(x);
+      const effectivePlan = getActivePlan(x);
+      const isExpired = rawPlan !== "free" && effectivePlan === "free";
       const lastPaymentId = x.lastPaymentId || x.paymentId || "";
-      const hasVerifiedPayment = Boolean(lastPaymentId && !String(lastPaymentId).startsWith("FREE-"));
+      const hasVerifiedPayment = Boolean(lastPaymentId && !String(lastPaymentId).startsWith("FREE-") && x.paymentProvider === "razorpay");
+      const referralCode = x.referralCode || `EAMCET-${String(x.id).slice(0, 8).toUpperCase()}`;
       return {
         id: x.id,
         name,
@@ -61,13 +63,28 @@ export async function fetchUsers({ throwOnError = false } = {}) {
         isExpired,
         planExpiresAt,
         lastPaymentId,
+        orderId: x.orderId || "",
+        paymentProvider: x.paymentProvider || "",
+        paymentAmount: Number(x.paymentAmount) || 0,
+        paymentVerifiedAt: Number(x.paymentVerifiedAt) || 0,
         hasVerifiedPayment,
         role: x.role || "student",
         status: x.status || "active",
         papers: Array.isArray(x.sessions) ? x.sessions.length : Number(x.papers || 0),
         joinedAt: toDateStr(joinedRaw),
         joinedMs: Number(joinedRaw) || 0,
+        referralCode,
         referredBy: x.referredBy || "",
+        referralCredited: Boolean(x.referralCredited),
+        referralCount: Number(x.referralCount) || 0,
+        referralRewardDays: Number(x.referralRewardDays) || 0,
+        // Onboarding profile stored in Firestore users/{id}
+        onboardingChoice: x.onboardingChoice || "",
+        onboardingCompleted: Boolean(x.onboardingCompleted || x.onboardingChoice),
+        examTarget: x.examTarget || "",
+        examYear: x.examYear || "",
+        currentClass: x.currentClass || "",
+        targetRank: Number(x.targetRank) || 0,
         firebase: true,
       };
     })

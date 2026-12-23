@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { getActivePlan, getPlanExpiresAt } from "../src/lib/utils.js";
 import { calculateAmount } from "../api/payments/_pricing.js";
-import { entitlementForPlan } from "../api/_firebaseAdmin.js";
+import { entitlementForPlan, extendEntitlementByDays } from "../api/_firebaseAdmin.js";
+import { referralDaysForCount } from "../api/referrals/claim.js";
 import { PAPER_SETS, QUESTION_BANK } from "../src/data/index.js";
 
 test("an entitlement is active only before its persisted expiry", () => {
@@ -30,6 +31,30 @@ test("renewals extend from the current active expiry", () => {
 test("server pricing applies coupons and rejects unknown coupons", () => {
   assert.deepEqual(calculateAmount("pro", "EAMCET30"), { amount: 69, couponCode: "EAMCET30" });
   assert.throws(() => calculateAmount("annual", "NOT_A_COUPON"), /Invalid coupon code/);
+  assert.throws(() => calculateAmount("pro", "AKSHARA100"), /Invalid coupon code/);
+  assert.throws(() => calculateAmount("pro", "STUDENT99"), /Invalid coupon code/);
+});
+
+test("referral milestone days match reward tiers accurately", () => {
+  assert.equal(referralDaysForCount(0), 0);
+  assert.equal(referralDaysForCount(1), 7);
+  assert.equal(referralDaysForCount(2), 7);
+  assert.equal(referralDaysForCount(3), 30);
+  assert.equal(referralDaysForCount(5), 90);
+  assert.equal(referralDaysForCount(10), 180);
+  assert.equal(referralDaysForCount(25), 180);
+});
+
+test("bonus referral days extend active plans without downgrading annual", () => {
+  const now = Date.now();
+  const future = now + 20 * 86400000;
+  const ann = extendEntitlementByDays({ plan: "annual", planExpiresAt: future }, 7, now);
+  assert.equal(ann.plan, "annual");
+  assert.equal(ann.planExpiresAt, future + 7 * 86400000);
+
+  const expired = extendEntitlementByDays({ plan: "pro", planExpiresAt: now - 5000 }, 7, now);
+  assert.equal(expired.plan, "pro");
+  assert.equal(expired.planExpiresAt, now + 7 * 86400000);
 });
 
 test("the imported 2026 engineering papers are complete and registered", () => {

@@ -107,6 +107,22 @@ export function entitlementForPlan(plan, current = {}) {
   };
 }
 
+/** Extend a user's active Pro/Annual access by `days` without ever downgrading Annual to Pro. */
+export function extendEntitlementByDays(current = {}, days = 7, now = Date.now()) {
+  const safeDays = Math.max(0, Number(days) || 0);
+  if (safeDays === 0) return null;
+  const currentExpiry = Number(current.planExpiresAt);
+  const isActivePaid = current.plan && current.plan !== "free" && currentExpiry > now;
+  const startsAt = isActivePaid ? currentExpiry : now;
+  const nextPlan = current.plan === "annual" && isActivePaid ? "annual" : "pro";
+  return {
+    plan: nextPlan,
+    entitlementStatus: "active",
+    planUpdatedAt: now,
+    planExpiresAt: startsAt + safeDays * 86400000,
+  };
+}
+
 export async function grantEntitlement(db, { uid, plan, payment = {}, couponCode = null, redemptionRef = null }) {
   const userRef = db.collection("users").doc(uid);
   const paymentId = payment.paymentId || null;

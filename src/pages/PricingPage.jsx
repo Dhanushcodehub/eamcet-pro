@@ -11,9 +11,7 @@ import { apiPost } from '../lib/api.js';
 const VALID_COUPONS = {
   'EAMCET30': { discount: 30, label: '30% off', type: 'percent' },
   'FIRST50': { discount: 50, label: '50% off first month', type: 'percent' },
-  'STUDENT99': { discount: 100, label: '₹100 off', type: 'flat' },
   'CRACK2025': { discount: 25, label: '25% off', type: 'percent' },
-  'AKSHARA100': { discount: 100, label: '100% off — Free!', type: 'percent' },
 };
 
 const PLANS = [

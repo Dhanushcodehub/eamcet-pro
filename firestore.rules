@@ -29,7 +29,7 @@ service cloud.firestore {
       allow create: if isAdmin()
         || (owns(userId)
           && request.resource.data.keys().hasOnly([
-            'name', 'email', 'joinedAt', 'sessions', 'referredBy',
+            'name', 'email', 'joinedAt', 'sessions', 'referredBy', 'referralCode',
             'referralCredited', 'readNotifications',
             'plannerTasks', 'pomoStats', 'workspaceTitle', 'videoProgress',
             'onboardingChoice', 'onboardingCompleted', 'examTarget',
@@ -40,7 +40,7 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (owns(userId)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'name', 'email', 'joinedAt', 'sessions', 'referredBy',
+            'name', 'email', 'joinedAt', 'sessions', 'referredBy', 'referralCode',
             'referralCredited', 'readNotifications',
             'plannerTasks', 'pomoStats', 'workspaceTitle', 'videoProgress',
             'onboardingChoice', 'onboardingCompleted', 'examTarget',
@@ -197,6 +197,13 @@ service cloud.firestore {
         && request.resource.data.resourceId.size() <= 80
         && request.resource.data.updatedAt is number;
       allow delete: if true;
+    }
+
+    // Server-verified referral claims — tamper-proof & atomic; users can read their own claims, admins read all.
+    match /referralClaims/{claimId} {
+      allow read: if isAdmin()
+        || (signedIn() && (resource.data.referrerUid == request.auth.uid || resource.data.refereeUid == request.auth.uid));
+      allow write: if false;
     }
 
     // Payment and coupon documents are server-write-only; admins may inspect them.

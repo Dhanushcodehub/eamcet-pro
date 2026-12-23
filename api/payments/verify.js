@@ -65,6 +65,7 @@ export default async function handler(req, res) {
       const userRef = db.collection("users").doc(decoded.uid);
       const userSnap = await transaction.get(userRef);
       const entitlementData = entitlementForPlan(order.plan, userSnap.exists ? userSnap.data() : {});
+      const now = Date.now();
       transaction.set(userRef, {
         ...entitlementData,
         paymentProvider: "razorpay",
@@ -72,10 +73,22 @@ export default async function handler(req, res) {
         orderId,
         paymentAmount: payment.amount,
         paymentCurrency: payment.currency,
-        paymentVerifiedAt: Date.now(),
+        paymentVerifiedAt: now,
         ...(order.couponCode ? { couponCode: order.couponCode } : {}),
       }, { merge: true });
-      transaction.update(orderRef, { status: "verified", paymentId, verifiedAt: Date.now(), entitlement: entitlementData });
+      transaction.set(db.collection("payments").doc(paymentId), {
+        paymentId,
+        orderId,
+        uid: decoded.uid,
+        plan: order.plan,
+        amount: payment.amount,
+        currency: payment.currency,
+        couponCode: order.couponCode || null,
+        status: "captured",
+        source: "verify",
+        createdAt: now,
+      }, { merge: true });
+      transaction.update(orderRef, { status: "verified", paymentId, verifiedAt: now, entitlement: entitlementData });
       return entitlementData;
     });
     return res.status(200).json({ ok: true, paymentId, entitlement });

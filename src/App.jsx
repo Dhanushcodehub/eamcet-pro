@@ -4,6 +4,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 
 // ── Lib ─────────────────────────────────────────────────────────────────────────
 import { db } from "./lib/firebase.js";
+import { apiPost } from "./lib/api.js";
 import { getTodayStr, calcStreak, calcAccuracy, localSave, localLoad, mergeSessions, sessionKey, getActivePlan, getPlanExpiresAt, goToApp, goToMarketing, isAppHost, IS_LOCAL_DEV } from "./lib/utils.js";
 import { handoffToApp } from "./lib/authBridge.js";
 
@@ -213,35 +214,36 @@ export default function App() {
 
     loadUserData(user)
       .then(d => {
-        // Make sure every account has a profile document so the admin console
-        // can list real signups (even before their first paper).
+        const myCode = `EAMCET-${user.uid.slice(0, 8).toUpperCase()}`;
+        // Make sure every account has a profile document & referralCode so both the
+        // admin console and referral claim API can locate accounts reliably.
         if (!d) {
           db.update(`users/${user.uid}`, {
             name: user.name,
             email: user.email,
+            referralCode: myCode,
             joinedAt: Date.now(),
           }).catch(() => {});
+        } else if (!d.referralCode) {
+          db.update(`users/${user.uid}`, { referralCode: myCode }).catch(() => {});
         }
-        // Track unique referral if they just signed up using a URL
-        if (!d?.referredBy) {
-          const refCode = sessionStorage.getItem('eamcet_referral_code');
-          const myCode = `EAMCET-${user.uid.slice(0, 8).toUpperCase()}`;
-          if (refCode) {
-            if (refCode !== myCode) {
-              Promise.all([
-                db.update(`users/${user.uid}`, { 
-                  referredBy: refCode, 
-                  referralCredited: false,
-                  joinedAt: Date.now()
-                }),
-                db.update(`leaderboard/${user.uid}`, {
-                  referredBy: refCode
-                })
-              ]);
-            }
+
+        // Atomically claim referral reward server-side if signed up with a ?ref= link.
+        if (!d?.referralCredited && user.emailVerified) {
+          const refCode = (sessionStorage.getItem('eamcet_referral_code') || '').trim().toUpperCase();
+          if (refCode && refCode !== myCode) {
+            apiPost('/api/referrals/claim', { code: refCode })
+              .then(() => {
+                sessionStorage.removeItem('eamcet_referral_code');
+                refreshEntitlement();
+              })
+              .catch((err) => {
+                console.warn('[Referral] Claim skipped:', err?.message || err);
+                sessionStorage.removeItem('eamcet_referral_code');
+              });
+          } else if (refCode === myCode) {
             sessionStorage.removeItem('eamcet_referral_code');
           }
-        } else {
         }
       })
       .catch(() => {/* localStorage already displayed */});

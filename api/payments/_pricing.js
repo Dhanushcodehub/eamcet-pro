@@ -6,9 +6,7 @@ export const PLANS = {
 export const COUPONS = {
   EAMCET30: { type: "percent", value: 30 },
   FIRST50: { type: "percent", value: 50 },
-  STUDENT99: { type: "flat", value: 100 },
   CRACK2025: { type: "percent", value: 25 },
-  AKSHARA100: { type: "percent", value: 100 },
 };
 
 export function calculateAmount(plan, rawCoupon) {

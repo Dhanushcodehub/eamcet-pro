@@ -177,11 +177,14 @@ export default function OnboardingPage({ user }) {
         targetRank: parsedRank,
         onboardedAt: Date.now(),
       });
+      // Mark locally ONLY after Firestore write succeeds so onboarding data is guaranteed in DB.
+      try { localStorage.setItem(`eamcet_onboarded_${user.uid}`, "1"); } catch (_) {}
     } catch (e) {
-      console.warn("[Onboarding] Save failed:", e?.message || e);
+      console.error("[Onboarding] Save failed:", e);
+      setSaving(false);
+      setError("Could not save your preferences to the database. Please check your connection and try again.");
+      return;
     }
-    // Guarantee onboarding never flashes or repeats for this user again
-    try { localStorage.setItem(`eamcet_onboarded_${user.uid}`, "1"); } catch (_) {}
 
     if (choice === "tg") goToApp("/dashboard");
     else goToApp("/coming-soon");

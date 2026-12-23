@@ -138,15 +138,17 @@ export async function saveSiteSettings(settings) {
 
 // ─── Payments & Orders (admin read-only) ──────────────────────────────────────
 export async function fetchPaymentLogs({ throwOnError = false } = {}) {
-  const [payments, orders, redemptions] = await Promise.all([
+  const [payments, orders, redemptions, referralClaims] = await Promise.all([
     throwOnError ? db.getCollection("payments") : db.getCollection("payments").catch(() => []),
     throwOnError ? db.getCollection("paymentOrders") : db.getCollection("paymentOrders").catch(() => []),
     db.getCollection("couponRedemptions").catch(() => []),
+    db.getCollection("referralClaims").catch(() => []),
   ]);
   return {
     payments: payments.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)),
     orders: orders.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)),
     redemptions,
+    referralClaims: referralClaims.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)),
   };
 }
 

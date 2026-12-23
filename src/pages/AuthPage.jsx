@@ -452,7 +452,11 @@ function AuthPage({ user, onLogin, defaultMode = "login" }) {
     try {
       await postOtp("verify", otpCode);
       const currentUser = window._firebaseAuth?.currentUser;
-      if (currentUser) await currentUser.reload();
+      if (currentUser) {
+        await currentUser.reload();
+        // Force-refresh ID token so email_verified: true is present for /api/auth/bridge handoff.
+        await currentUser.getIdToken(true);
+      }
       const payload = {
         uid: currentUser?.uid,
         name: currentUser?.displayName || name.trim() || email.split("@")[0] || "User",

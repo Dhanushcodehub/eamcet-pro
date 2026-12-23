@@ -270,7 +270,7 @@ export default function AdminPage() {
   const [videoCatalog, setVideoCatalog] = useState(emptyVideoCatalog);
   const [customFlashcards, setCustomFlashcards] = useState({});
   const [siteSettings, setSiteSettings] = useState(DEFAULT_SITE_SETTINGS);
-  const [paymentLogs, setPaymentLogs] = useState({ payments: [], orders: [], redemptions: [] });
+  const [paymentLogs, setPaymentLogs] = useState({ payments: [], orders: [], redemptions: [], referralClaims: [] });
   const [resources, setResources] = useState([]);
   const [readerPresence, setReaderPresence] = useState({ totalOnline: 0, byResource: {} });
   const [collectionHealth, setCollectionHealth] = useState({});
@@ -386,7 +386,16 @@ export default function AdminPage() {
     unpack(6, "videos", (v) => setVideoCatalog(v && typeof v === "object" ? v : emptyVideoCatalog()));
     unpack(7, "flashcards", (fc) => setCustomFlashcards(fc && typeof fc === "object" ? fc : {}));
     unpack(8, "siteSettings", (ss) => { if (ss) setSiteSettings(ss); });
-    unpack(9, "payments", (pl) => { if (pl) setPaymentLogs({ payments: pl.payments || [], orders: pl.orders || [], redemptions: pl.redemptions || [] }); });
+    unpack(9, "payments", (pl) => {
+      if (pl) {
+        setPaymentLogs({
+          payments: pl.payments || [],
+          orders: pl.orders || [],
+          redemptions: pl.redemptions || [],
+          referralClaims: pl.referralClaims || [],
+        });
+      }
+    });
     unpack(10, "resources", (resList) => setResources(Array.isArray(resList) ? resList : []));
 
     setCollectionHealth(health);
@@ -598,11 +607,14 @@ export default function AdminPage() {
   };
 
   const grantPlan = async (u, plan, days) => {
-    const planExpiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    const baseMs = u.plan !== "free" && u.planExpiresAt && u.planExpiresAt > now ? u.planExpiresAt : now;
+    const planExpiresAt = baseMs + days * 24 * 60 * 60 * 1000;
+    const patch = { plan, planExpiresAt, planUpdatedAt: now, entitlementStatus: "active" };
     try {
-      await saveUserRecord(u.id, { plan, planExpiresAt });
-      setUsers((prev) => prev.map((x) => (x.id === u.id ? { ...x, plan, planExpiresAt } : x)));
-      setToast(`Granted ${plan.toUpperCase()} (${days}d) to ${u.name}`);
+      await saveUserRecord(u.id, patch);
+      setUsers((prev) => prev.map((x) => (x.id === u.id ? { ...x, ...patch, isExpired: false, rawPlan: plan } : x)));
+      setToast(`Granted ${plan.toUpperCase()} (+${days}d) to ${u.name}`);
     } catch (e) {
       setToast("Could not grant plan");
     }
@@ -1348,7 +1360,7 @@ export default function AdminPage() {
                       <option value="All">All statuses</option>
                       {USER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
-                    <button className="adm-ghost" onClick={() => exportCsv("eamcet-users.csv", ["Name", "Email", "Plan", "Role", "Status", "Papers", "Referred By", "Joined"], filteredUsers.map((u) => [u.name, u.email, u.plan, u.role, u.status, u.papers, u.referredBy, u.joinedAt]))}>
+                    <button className="adm-ghost" onClick={() => exportCsv("eamcet-users.csv", ["Name", "Email", "Plan", "Expires", "Exam", "Year", "Class", "Target Rank", "Role", "Status", "Papers", "Referral Code", "Referred By", "Joined"], filteredUsers.map((u) => [u.name, u.email, u.plan, u.planExpiresAt ? new Date(u.planExpiresAt).toISOString().slice(0, 10) : "", u.examTarget, u.examYear, u.currentClass, u.targetRank || "", u.role, u.status, u.papers, u.referralCode, u.referredBy, u.joinedAt]))}>
                       <Download size={14} /> CSV
                     </button>
                   </div>
@@ -1359,7 +1371,7 @@ export default function AdminPage() {
                   ) : (
                     <table className="adm-table">
                       <thead>
-                        <tr><th>User</th><th>Plan</th><th>Role</th><th>Status</th><th>Papers</th><th>Joined</th><th style={{ textAlign: "right" }}>Actions</th></tr>
+                        <tr><th>User</th><th>Plan</th><th>Onboarding</th><th>Status</th><th>Papers</th><th>Joined</th><th style={{ textAlign: "right" }}>Actions</th></tr>
                       </thead>
                       <tbody>
                         {filteredUsers.map((u) => (
@@ -1370,8 +1382,24 @@ export default function AdminPage() {
                                 <div><b>{u.name}</b><span>{u.email || u.id}</span></div>
                               </div>
                             </td>
-                            <td><Badge color={planColor[u.plan] || "#8c8c8c"}>{u.plan}</Badge></td>
-                            <td style={{ fontSize: 11.5, textTransform: "capitalize", color: "#9a9a9a" }}>{u.role}</td>
+                            <td>
+                              <Badge color={planColor[u.plan] || "#8c8c8c"}>{u.plan}</Badge>
+                              {u.planExpiresAt && u.plan !== "free" && (
+                                <div className="adm-num" style={{ fontSize: 10, color: "#6f6f6f", marginTop: 3 }}>
+                                  exp {new Date(u.planExpiresAt).toLocaleDateString()}
+                                </div>
+                              )}
+                            </td>
+                            <td style={{ fontSize: 11.5, color: "#9a9a9a" }}>
+                              {u.onboardingCompleted ? (
+                                <div style={{ display: "grid", gap: 2 }}>
+                                  <span style={{ color: u.onboardingChoice === "ap" ? "#7dd3fc" : "#c8f751", fontWeight: 700 }}>
+                                    {u.onboardingChoice === "ap" ? "AP" : "TS"} {u.examYear || ""} {u.currentClass ? `· ${u.currentClass}` : ""}
+                                  </span>
+                                  {u.targetRank > 0 && <span className="adm-num" style={{ fontSize: 10.5, color: "#8c8c8c" }}>Target #{u.targetRank.toLocaleString("en-IN")}</span>}
+                                </div>
+                              ) : <span style={{ color: "#5f5f5f" }}>—</span>}
+                            </td>
                             <td><Badge color={u.status === "active" ? "#4ade80" : "#f87171"}>{u.status}</Badge></td>
                             <td className="adm-num">{u.papers}</td>
                             <td className="adm-num" style={{ fontSize: 11.5, color: "#8c8c8c" }}>{u.joinedAt || "—"}</td>
@@ -1431,26 +1459,48 @@ export default function AdminPage() {
                   </div>
                 )}
 
-                <div className="adm-card adm-card-scroll">
-                  <div className="adm-card-head"><h3>Active Paid Entitlements</h3></div>
+                <div className="adm-card adm-card-scroll" style={{ marginBottom: 16 }}>
+                  <div className="adm-card-head"><h3>Active Paid Entitlements ({paidUsers.length})</h3></div>
                   {paidUsers.length === 0 ? (
-                    <div className="adm-empty">No paid subscribers yet.</div>
+                    <div className="adm-empty">No active paid subscribers yet.</div>
                   ) : (
                     <table className="adm-table">
-                      <thead><tr><th>Student</th><th>Plan</th><th>Status</th><th>Joined</th></tr></thead>
+                      <thead><tr><th>Student</th><th>Plan</th><th>Source</th><th>Expires</th><th>Status</th></tr></thead>
                       <tbody>
                         {paidUsers.map((u) => (
                           <tr key={u.id}>
                             <td><div className="adm-person"><div className="adm-avatar">{u.name?.[0]?.toUpperCase() || "?"}</div><div><b>{u.name}</b><span>{u.email}</span></div></div></td>
                             <td><Badge color={planColor[u.plan] || "#c8f751"}>{u.plan}</Badge></td>
+                            <td><Badge color={u.hasVerifiedPayment ? "#4ade80" : "#fbbf24"}>{u.hasVerifiedPayment ? "Razorpay" : "Manual / Referral"}</Badge></td>
+                            <td className="adm-num" style={{ color: "#9a9a9a" }}>{u.planExpiresAt ? new Date(u.planExpiresAt).toLocaleDateString() : "—"}</td>
                             <td><Badge color={u.status === "active" ? "#4ade80" : "#f87171"}>{u.status}</Badge></td>
-                            <td className="adm-num" style={{ color: "#8c8c8c" }}>{u.joinedAt || "—"}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   )}
                 </div>
+
+                {paymentLogs.orders.length > 0 && (
+                  <div className="adm-card adm-card-scroll">
+                    <div className="adm-card-head"><h3>All Payment Orders ({paymentLogs.orders.length})</h3></div>
+                    <table className="adm-table">
+                      <thead><tr><th>Order ID</th><th>User</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+                      <tbody>
+                        {paymentLogs.orders.map((o) => (
+                          <tr key={o.id}>
+                            <td className="adm-num" style={{ fontSize: 11.5, color: "#7dd3fc" }}>{o.id}</td>
+                            <td style={{ fontSize: 11.5 }}>{o.uid}</td>
+                            <td><Badge color={planColor[o.plan] || "#8c8c8c"}>{o.plan || "—"}</Badge></td>
+                            <td className="adm-num">₹{((Number(o.amount) || 0) / 100).toLocaleString("en-IN")}</td>
+                            <td><Badge color={o.status === "verified" ? "#4ade80" : "#fbbf24"}>{o.status || "created"}</Badge></td>
+                            <td className="adm-num" style={{ color: "#8c8c8c", fontSize: 11.5 }}>{o.createdAt ? new Date(o.createdAt).toLocaleDateString() : "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </>
             )}
 
@@ -1520,25 +1570,54 @@ export default function AdminPage() {
               <>
                 <div className="adm-head">
                   <div>
-                    <h1 className="adm-title">Referrals</h1>
-                    <p className="adm-sub">{referrals.reduce((n, r) => n + r[1], 0)} referred signups across {referrals.length} codes</p>
+                    <h1 className="adm-title">Referrals &amp; Verified Rewards</h1>
+                    <p className="adm-sub">
+                      {paymentLogs.referralClaims.length} server-verified claims · {referrals.reduce((n, r) => n + r[1], 0)} attributed signups across {referrals.length} codes
+                    </p>
                   </div>
-                  <button className="adm-ghost" onClick={() => exportCsv("eamcet-referrals.csv", ["Code", "Signups", "Reward Tier", "Users"], referrals.map(([code, count]) => [code, count, count >= 5 ? "3 months" : count >= 3 ? "1 month" : "1 week", users.filter((u) => (u.referredBy || "").toUpperCase() === code).map((u) => u.name).join("; ")]))}>
+                  <button className="adm-ghost" onClick={() => exportCsv("eamcet-referrals.csv", ["Code", "Signups", "Reward Tier", "Users"], referrals.map(([code, count]) => [code, count, count >= 10 ? "6 months" : count >= 5 ? "3 months" : count >= 3 ? "1 month" : "1 week", users.filter((u) => (u.referredBy || "").toUpperCase() === code).map((u) => u.name).join("; ")]))}>
                     <Download size={14} /> CSV
                   </button>
                 </div>
+
+                <div className="adm-card adm-card-scroll" style={{ marginBottom: 16 }}>
+                  <div className="adm-card-head"><h3>Server-Verified Referral Claims ({paymentLogs.referralClaims.length})</h3></div>
+                  {paymentLogs.referralClaims.length === 0 ? (
+                    <div className="adm-empty">No server-verified referral claims yet. New claims via <code>/api/referrals/claim</code> appear here automatically.</div>
+                  ) : (
+                    <table className="adm-table">
+                      <thead><tr><th>Referrer</th><th>Friend Joined</th><th>Code</th><th>Bonus Awarded</th><th>Date</th></tr></thead>
+                      <tbody>
+                        {paymentLogs.referralClaims.map((c) => (
+                          <tr key={c.id || c.refereeUid}>
+                            <td><b style={{ color: "#fff" }}>{c.referrerName || c.referrerUid}</b></td>
+                            <td>
+                              <b style={{ color: "#f4f4f4", display: "block" }}>{c.refereeName || "Student"}</b>
+                              <span style={{ fontSize: 11, color: "#8c8c8c" }}>{c.refereeEmail || c.refereeUid}</span>
+                            </td>
+                            <td className="adm-num" style={{ color: "#c8f751", fontWeight: 700 }}>{c.referralCode}</td>
+                            <td><Badge color="#4ade80">+{c.referrerDeltaDays || 0}d / friend +{c.refereeBonusDays || 7}d</Badge></td>
+                            <td className="adm-num" style={{ fontSize: 11.5, color: "#8c8c8c" }}>{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+
                 <div className="adm-card adm-card-scroll">
+                  <div className="adm-card-head"><h3>Referral Code Leaderboard</h3></div>
                   {referrals.length === 0 ? (
                     <div className="adm-empty">No referrals recorded yet.</div>
                   ) : (
                     <table className="adm-table">
-                      <thead><tr><th>Referral code</th><th>Signups</th><th>Reward</th><th>Users</th></tr></thead>
+                      <thead><tr><th>Referral code</th><th>Signups</th><th>Reward Tier</th><th>Users</th></tr></thead>
                       <tbody>
                         {referrals.map(([code, count]) => (
                           <tr key={code}>
                             <td className="adm-num" style={{ color: "#c8f751", fontWeight: 700 }}>{code}</td>
                             <td className="adm-num">{count}</td>
-                            <td><Badge color={count >= 5 ? "#4ade80" : count >= 3 ? "#fbbf24" : "#7dd3fc"}>{count >= 5 ? "3 months" : count >= 3 ? "1 month" : "1 week"}</Badge></td>
+                            <td><Badge color={count >= 10 ? "#c8f751" : count >= 5 ? "#4ade80" : count >= 3 ? "#fbbf24" : "#7dd3fc"}>{count >= 10 ? "6 months" : count >= 5 ? "3 months" : count >= 3 ? "1 month" : "1 week"}</Badge></td>
                             <td style={{ fontSize: 11.5, color: "#9a9a9a" }}>{users.filter((u) => (u.referredBy || "").toUpperCase() === code).map((u) => u.name).join(", ")}</td>
                           </tr>
                         ))}
