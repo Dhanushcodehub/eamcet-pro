@@ -3,6 +3,13 @@ import { signInWithCustomToken } from "firebase/auth";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import LogoLoader from "../components/LogoLoader.jsx";
 
+function safeNextPath(raw) {
+  const value = String(raw || "").trim();
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return "";
+  if (value === "/bridge" || value === "/login" || value === "/signup") return "";
+  return value;
+}
+
 export default function AuthBridgePage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -11,6 +18,7 @@ export default function AuthBridgePage() {
   useEffect(() => {
     let active = true;
     const code = params.get("code");
+    const nextPath = safeNextPath(params.get("next"));
     if (!code) {
       setError("This sign-in link is incomplete. Please sign in again.");
       return undefined;
@@ -29,7 +37,11 @@ export default function AuthBridgePage() {
         return data.customToken;
       })
       .then((customToken) => signInWithCustomToken(window._firebaseAuth, customToken))
-      .then(() => { if (active) navigate("/onboarding", { replace: true }); })
+      .then(() => {
+        if (!active) return;
+        // Preserve deep links (e.g. /predictor, /papers, /pricing) instead of always forcing /onboarding -> /dashboard.
+        navigate(nextPath || "/onboarding", { replace: true });
+      })
       .catch((cause) => {
         console.error("[Auth bridge] Could not complete handoff:", cause);
         if (active) setError(cause.message || "Could not complete sign-in. Please sign in again.");

@@ -189,7 +189,10 @@ export default function App() {
           goToApp(appDestination);
         }
         if (emailVerified && !isAppHost() && ["/login", "/signup", "/pricing", "/refer", "/dashboard", "/papers", "/progress", "/flashcards", "/leaderboard", "/syllabus", "/predictor", "/admin"].includes(window.location.pathname)) {
-          handoffToApp().catch((error) => console.error("[Auth bridge] Could not open app:", error));
+          const isAuthRoute = window.location.pathname === "/login" || window.location.pathname === "/signup";
+          const nextParam = new URLSearchParams(window.location.search).get("next") || "";
+          const targetPath = isAuthRoute ? nextParam : `${window.location.pathname}${window.location.search}`;
+          handoffToApp(targetPath).catch((error) => console.error("[Auth bridge] Could not open app:", error));
         }
       } else {
         setUser(null);
@@ -235,7 +238,8 @@ export default function App() {
     const resumeHandoff = () => {
       if (!window._firebaseAuth?.currentUser || isAppHost()) return;
       if (!["/login", "/signup"].includes(window.location.pathname)) return;
-      handoffToApp().catch((error) => console.error("[Auth bridge] Could not open app:", error));
+      const nextParam = new URLSearchParams(window.location.search).get("next") || "";
+      handoffToApp(nextParam).catch((error) => console.error("[Auth bridge] Could not open app:", error));
     };
     window.addEventListener("pageshow", resumeHandoff);
     return () => window.removeEventListener("pageshow", resumeHandoff);

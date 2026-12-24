@@ -1,11 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import SEO from "../components/SEO.jsx";
 import MarketingChrome from "../components/MarketingChrome.jsx";
 import { COLLEGES } from "../data/predictorData.js";
 import { buildIndexedColleges, summarizeCollegeCutoffs } from "../lib/collegeSlug.js";
 import { buildShareUrl, shareNativeOrWhatsApp } from "../lib/share.js";
-import { MapPin, ArrowRight, Share2, ArrowLeft } from "lucide-react";
+import { MapPin, ArrowRight, Share2, ArrowLeft, Check } from "lucide-react";
 
 const ALL_COLLEGES = buildIndexedColleges(COLLEGES).map((c) => {
   const summary = summarizeCollegeCutoffs(c);
@@ -19,6 +19,7 @@ const fmt = (n) => (typeof n === "number" && n > 0 ? n.toLocaleString("en-IN") :
 export default function CollegeDetailPage() {
   const { slug } = useParams();
   const college = BY_SLUG.get(slug);
+  const [shareNote, setShareNote] = useState("");
 
   const nearby = useMemo(() => {
     if (!college) return [];
@@ -66,13 +67,20 @@ export default function CollegeDetailPage() {
     },
   ];
 
-  const handleShare = () => {
+  const handleShare = async () => {
     const url = buildShareUrl(`/colleges/${college.slug}`, null, { utmSource: "whatsapp_college" });
-    shareNativeOrWhatsApp({
+    try {
+      await navigator.clipboard?.writeText(url);
+    } catch (_) {}
+    const mode = await shareNativeOrWhatsApp({
       title: `${college.displayName} Cutoff Ranks`,
       text: `🎓 ${college.displayName} (${college.placeTitle}) — TG EAPCET Branch-Wise Cutoffs${topBranch ? `\nTop ${topBranch.code} Closing: ${fmt(topBranch.ocBoys || topBranch.best)}` : ""}`,
       url,
     });
+    if (mode !== "cancelled") {
+      setShareNote("Cutoff link copied!");
+      window.setTimeout(() => setShareNote(""), 2600);
+    }
   };
 
   return (
@@ -106,7 +114,7 @@ export default function CollegeDetailPage() {
             Check My Seat Chance <ArrowRight size={15} />
           </Link>
           <button type="button" onClick={handleShare} className="mc-btn-ghost" style={{ color: "#4ade80", borderColor: "rgba(74,222,128,0.4)" }}>
-            <Share2 size={15} /> Share Cutoffs
+            {shareNote ? <><Check size={15} /> {shareNote}</> : <><Share2 size={15} /> Share Cutoffs</>}
           </button>
           <Link to="/colleges" className="mc-btn-ghost">
             <ArrowLeft size={15} /> All Colleges

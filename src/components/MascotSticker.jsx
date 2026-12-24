@@ -8,7 +8,7 @@ const MASCOT_SRCS = {
   dashboard: "/mascots/mascot-dashboard.webp",
   papers: "/mascots/mascot-papers.webp",
   flashcards: "/mascots/mascot-flashcards.webp",
-  streak: "/mascots/mascot-streak.webp",
+  streak: "/mascots/mascot-streak.webp?v=2",
   results: "/mascots/mascot-results.webp",
   podium: "/mascots/mascot-podium.webp",
   books: "/mascots/mascot-books.webp",
@@ -20,7 +20,7 @@ const MASCOT_SRCS = {
   profile: "/mascots/mascot-profile.webp",
   empty: "/mascots/mascot-empty.webp",
   planner: "/mascots/mascot-planner.webp",
-  videos: "/mascots/mascot-videos.webp",
+  videos: "/mascots/mascot-videos.webp?v=2",
   syllabus: "/mascots/mascot-syllabus.webp",
   refer: "/mascots/mascot-refer.webp",
 };

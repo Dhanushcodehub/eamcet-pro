@@ -35,6 +35,21 @@ function getTagMeta(tagId) {
   return VIDEO_TAGS.find((t) => t.id === tagId) || VIDEO_TAGS[0];
 }
 
+function normalizePlaylistKey(rawUrl = "") {
+  const trimmed = String(rawUrl || "").trim();
+  if (!trimmed) return "";
+  const info = parseYouTubeUrl(trimmed);
+  if (info.listId) return `list:${info.listId}`;
+  if (info.videoId) return `vid:${info.videoId}`;
+  return trimmed.toLowerCase().replace(/\/+$/, "");
+}
+
+const BROAD_PLAYLIST_RE = /\ball\s*chapters\b|\bcomplete\s+(physics|chemistry|math|mathematics|syllabus|subject)\b|\bfull\s+(physics|chemistry|math|mathematics|syllabus|subject)\b/i;
+
+function isBroadPlaylist(title = "", usageCount = 1) {
+  return usageCount >= 2 || BROAD_PLAYLIST_RE.test(String(title || ""));
+}
+
 function TactileCheck({ checked, onClick, label }) {
   return (
     <button
@@ -180,10 +195,7 @@ export default function VideoTimelinePage({ user }) {
   };
 
   const markChapterAll = (chapter, markDone) => {
-    const ids = [
-      ...(chapter.playlistUrl ? [`${chapter.id}__playlist`] : []),
-      ...(chapter.videos || []).map((v) => v.id),
-    ];
+    const ids = (chapter.chapterItems || chapter.videos || []).map((v) => v.id);
     setProgress((prev) => {
       const set = new Set(prev.doneIds);
       ids.forEach((id) => (markDone ? set.add(id) : set.delete(id)));
@@ -195,27 +207,75 @@ export default function VideoTimelinePage({ user }) {
   const subjectChapters = catalog[subject] || [];
   const subColor = SUBJECT_META[subject]?.color || C.lime;
 
-  // Flat list of all playable items in current subject (for Next/Prev & Resume!)
+  // Detect subject-wide playlists (same URL reused across 2+ chapters or titled "All Chapters")
+  // so they appear ONCE at the subject level instead of polluting the top of every single unit!
+  const { subjectWidePlaylists, chapterItemsMap } = useMemo(() => {
+    const urlCounts = new Map();
+    subjectChapters.forEach((ch) => {
+      const key = normalizePlaylistKey(ch.playlistUrl);
+      if (key) urlCounts.set(key, (urlCounts.get(key) || 0) + 1);
+    });
+
+    const seenWide = new Set();
+    const wideList = [];
+    const itemsMap = new Map();
+
+    subjectChapters.forEach((ch) => {
+      const key = normalizePlaylistKey(ch.playlistUrl);
+      const count = key ? (urlCounts.get(key) || 0) : 0;
+      const isWide = Boolean(key && isBroadPlaylist(ch.playlistTitle, count));
+
+      if (isWide && !seenWide.has(key)) {
+        seenWide.add(key);
+        wideList.push({
+          id: `${subject.toLowerCase()}__wide_${key.replace(/[^a-z0-9]/gi, "_")}`,
+          title: ch.playlistTitle || `${subject} Complete Playlist (All Chapters)`,
+          url: ch.playlistUrl,
+          duration: ch.estimatedTime || "Full Subject",
+          tag: "All Chapters",
+          isPlaylistNode: true,
+          isSubjectWide: true,
+          chapterCount: count,
+        });
+      }
+
+      // Deduplicate chapter videos if a chapter's video repeats the exact same URL as the wide playlist
+      const unitVideos = (ch.videos || []).filter(Boolean);
+
+      // Put the chapter's OWN lecture videos FIRST.
+      // Only attach a chapter-specific playlist at the BOTTOM if it is unique to this unit
+      // and doesn't just duplicate one of its own lecture URLs.
+      const ownPlaylistNode =
+        ch.playlistUrl && !isWide
+          ? (() => {
+              const videoKeys = new Set(unitVideos.map((v) => normalizePlaylistKey(v.url)).filter(Boolean));
+              if (videoKeys.has(key) && unitVideos.length > 0) return null;
+              return {
+                id: `${ch.id}__playlist`,
+                title: ch.playlistTitle || `${ch.title} — Chapter Playlist`,
+                url: ch.playlistUrl,
+                duration: ch.estimatedTime || "Playlist",
+                tag: "Playlist",
+                isPlaylistNode: true,
+              };
+            })()
+          : null;
+
+      itemsMap.set(ch.id, [...unitVideos, ...(ownPlaylistNode ? [ownPlaylistNode] : [])]);
+    });
+
+    return { subjectWidePlaylists: wideList, chapterItemsMap: itemsMap };
+  }, [subjectChapters, subject]);
+
+  // Flat list of unique playable chapter items in current subject (for Next/Prev & accurate progress)
   const flatVideos = useMemo(() => {
     const list = [];
     subjectChapters.forEach((ch) => {
-      if (ch.playlistUrl) {
-        list.push({
-          chapter: ch,
-          video: {
-            id: `${ch.id}__playlist`,
-            title: ch.playlistTitle || `${ch.title} — Complete Playlist`,
-            url: ch.playlistUrl,
-            duration: ch.estimatedTime || "Playlist",
-            tag: "Core",
-            isPlaylistNode: true,
-          },
-        });
-      }
-      (ch.videos || []).forEach((v) => list.push({ chapter: ch, video: v }));
+      const items = chapterItemsMap.get(ch.id) || [];
+      items.forEach((v) => list.push({ chapter: ch, video: v }));
     });
     return list;
-  }, [subjectChapters]);
+  }, [subjectChapters, chapterItemsMap]);
 
   const doneSet = useMemo(() => new Set(progress.doneIds), [progress.doneIds]);
   const bookmarkSet = useMemo(() => new Set(progress.bookmarkedIds), [progress.bookmarkedIds]);
@@ -223,7 +283,10 @@ export default function VideoTimelinePage({ user }) {
   const subjectDoneCount = flatVideos.filter((item) => doneSet.has(item.video.id)).length;
   const subjectPct = flatVideos.length ? Math.round((subjectDoneCount / flatVideos.length) * 100) : 0;
 
+  // Prefer the first unwatched specific chapter video (never a generic "All Chapters" playlist)
   const nextUp = useMemo(() => {
+    const unwatchedLecture = flatVideos.find((item) => !item.video.isPlaylistNode && !doneSet.has(item.video.id));
+    if (unwatchedLecture) return unwatchedLecture;
     return flatVideos.find((item) => !doneSet.has(item.video.id)) || flatVideos[0] || null;
   }, [flatVideos, doneSet]);
 
@@ -247,12 +310,7 @@ export default function VideoTimelinePage({ user }) {
     const q = search.trim().toLowerCase();
     return subjectChapters
       .map((ch) => {
-        const allItems = [
-          ...(ch.playlistUrl
-            ? [{ id: `${ch.id}__playlist`, title: ch.playlistTitle || `${ch.title} — Playlist`, url: ch.playlistUrl, duration: ch.estimatedTime || "Playlist", tag: "Core", isPlaylistNode: true }]
-            : []),
-          ...(ch.videos || []),
-        ];
+        const allItems = chapterItemsMap.get(ch.id) || [];
         const chMatches = !q || ch.title.toLowerCase().includes(q);
         const matchedItems = allItems.filter((v) => {
           const textOk = chMatches || v.title.toLowerCase().includes(q) || (v.tag || "").toLowerCase().includes(q);
@@ -265,10 +323,10 @@ export default function VideoTimelinePage({ user }) {
         if (!matchedItems.length) return null;
         const totalInCh = allItems.length;
         const doneInCh = allItems.filter((v) => doneSet.has(v.id)).length;
-        return { ...ch, visibleItems: matchedItems, totalInCh, doneInCh };
+        return { ...ch, chapterItems: allItems, visibleItems: matchedItems, totalInCh, doneInCh };
       })
       .filter(Boolean);
-  }, [subjectChapters, search, filter, doneSet, bookmarkSet]);
+  }, [subjectChapters, chapterItemsMap, search, filter, doneSet, bookmarkSet]);
 
   const ytInfo = playing ? parseYouTubeUrl(playing.video.url) : null;
 
@@ -435,10 +493,11 @@ export default function VideoTimelinePage({ user }) {
             </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 1.1, color: C.lime }}>
-                {subjectDoneCount === 0 ? "Start Timeline" : subjectDoneCount === flatVideos.length ? "All Done — Revise" : "Up Next in Timeline"}
+                {subjectDoneCount === 0 ? "Start Unit" : subjectDoneCount === flatVideos.length ? "All Done — Revise" : "Up Next in Timeline"}
+                {nextUp.chapter?.order ? ` · Unit ${String(nextUp.chapter.order).padStart(2, "0")}` : ""}
               </div>
               <div style={{ fontSize: 14, fontWeight: 800, color: C.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                {nextUp.chapter.title} · {nextUp.video.title}
+                {nextUp.chapter.title} — {nextUp.video.title}
               </div>
             </div>
           </div>
@@ -489,6 +548,62 @@ export default function VideoTimelinePage({ user }) {
           ))}
         </div>
       </div>
+
+      {/* ── Subject-Wide "All Chapters" Playlist Strip (shown ONCE, never repeated inside each unit) ── */}
+      {subjectWidePlaylists.length > 0 && (
+        <div style={{
+          background: "#13171b",
+          border: "1px solid rgba(125,211,252,0.28)",
+          borderRadius: 16,
+          padding: "12px 15px",
+          marginBottom: 18,
+          display: "flex",
+          flexDirection: "column",
+          gap: 9,
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 10, fontWeight: 800, letterSpacing: 1.1, textTransform: "uppercase", color: C.sky }}>
+            <ListVideo size={13} /> Full {subject} Playlist (All Chapters Together)
+          </div>
+          {subjectWidePlaylists.map((pl) => (
+            <div key={pl.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+              <div style={{ minWidth: 0, flex: "1 1 220px" }}>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: C.text, lineHeight: 1.35 }}>
+                  {pl.title}
+                </div>
+                <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>
+                  Covers multiple chapters · Want a single unit? Scroll to its chapter card below.
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 7, flexShrink: 0 }}>
+                <a
+                  href={pl.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 11px",
+                    borderRadius: 9, border: `1px solid ${C.border}`, background: "#181818",
+                    color: C.text, fontSize: 11.5, fontWeight: 700, textDecoration: "none",
+                  }}
+                >
+                  <ExternalLink size={12} /> YouTube
+                </a>
+                <button
+                  type="button"
+                  onClick={() => openPlayer({ id: `${subject}-all`, title: `All ${subject} Chapters` }, pl)}
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 13px",
+                    borderRadius: 9, border: "1px solid rgba(125,211,252,0.45)",
+                    background: "rgba(125,211,252,0.14)", color: C.sky,
+                    fontSize: 11.5, fontWeight: 800, cursor: "pointer", fontFamily: "inherit",
+                  }}
+                >
+                  <Play size={12} fill={C.sky} /> Open Full Playlist
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* ── Timeline Tree ───────────────────────────────────────────────────── */}
       {filteredChapters.length === 0 ? (

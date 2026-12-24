@@ -35,21 +35,33 @@ async function requestHandoffCode() {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+function sanitizeNextPath(nextPath) {
+  const raw = String(nextPath || "").trim();
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "";
+  if (raw === "/bridge" || raw === "/login" || raw === "/signup") return "";
+  return raw;
+}
+
 /**
  * Send the current user to the app bridge. Concurrent callers (auth listener
  * and the redirect page) share one attempt so a single failure cannot leave the
  * user stuck on the login page. Transient failures are retried.
  */
-export async function handoffToApp() {
+export async function handoffToApp(nextPath = "") {
   if (IS_LOCAL_DEV || isAppHost()) return false;
   if (handoffPromise) return handoffPromise;
+
+  const safeNext = sanitizeNextPath(nextPath);
 
   handoffPromise = (async () => {
     let lastError;
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       try {
         const code = await requestHandoffCode();
-        window.location.assign(`https://${APP_HOST}/bridge?code=${encodeURIComponent(code)}`);
+        const bridgeUrl = new URL(`https://${APP_HOST}/bridge`);
+        bridgeUrl.searchParams.set("code", code);
+        if (safeNext) bridgeUrl.searchParams.set("next", safeNext);
+        window.location.assign(bridgeUrl.toString());
         return true;
       } catch (error) {
         lastError = error;
