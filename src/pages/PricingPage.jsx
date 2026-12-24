@@ -398,9 +398,9 @@ export default function PricingPage({ user, plan = "free", onPaymentConfirmed })
         order_id: order.orderId,
         amount: order.amount,
         currency: order.currency,
-        name: "EAMCET Pro",
+        name: "EAMCET PRO",
         description: `${targetPlan.name}${appliedCoupon ? ` (${appliedCoupon.code})` : ""}`,
-        image: `${window.location.origin}/logo-white.png`,
+        image: `${window.location.origin}/icon-512x512.png`,
         prefill: { name: user?.name || "", email: user?.email || "" },
         theme: { color: "#0b0b0b", hide_topbar: false },
         handler: async (response) => {
