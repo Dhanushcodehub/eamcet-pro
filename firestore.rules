@@ -226,6 +226,20 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Engagement feedback & student reviews (created strictly via /api/feedback
+    // with daily-salted IP hash rate limiting). Approved featured reviews are public;
+    // all problems/pending reviews are admin-only.
+    match /feedback/{feedbackId} {
+      allow read: if isAdmin()
+        || (resource.data.type == 'review' && resource.data.featured == true && resource.data.status == 'Approved');
+      allow create: if false;
+      allow update, delete: if isAdmin();
+    }
+
+    match /feedbackRateLimits/{id} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

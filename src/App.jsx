@@ -9,6 +9,7 @@ import { getTodayStr, calcStreak, calcAccuracy, localSave, localLoad, mergeSessi
 import { handoffToApp } from "./lib/authBridge.js";
 import { extractGoalFromProfile } from "./lib/goalTarget.js";
 import { initNativeApp } from "./lib/nativeApp.js";
+import { recordEngagementAction } from "./lib/engagementTracker.js";
 
 // ── Components ───────────────────────────────────────────────────────────────────
 import Shell from "./components/Shell.jsx";
@@ -17,6 +18,8 @@ import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { MascotSticker } from "./components/MascotSticker.jsx";
 import InstallAppPrompt from "./components/InstallAppPrompt.jsx";
 import LogoLoader from "./components/LogoLoader.jsx";
+
+const FeedbackPrompt = lazy(() => import("./components/FeedbackPrompt.jsx"));
 
 // ── Pages ────────────────────────────────────────────────────────────────────────
 const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
@@ -301,6 +304,7 @@ export default function App() {
     sessionsRef.current = updated;
     setSessions(updated);
     localSave(user.uid, updated);
+    recordEngagementAction("exam_completed");
 
     try {
       await db.update(`users/${user.uid}`, { sessions: updated });
@@ -486,6 +490,9 @@ export default function App() {
       </Suspense>
       </ErrorBoundary>
       <InstallAppPrompt />
+      <Suspense fallback={null}>
+        <FeedbackPrompt user={user} plan={plan} sessionsCount={sessions.length} />
+      </Suspense>
     </>
   );
 }

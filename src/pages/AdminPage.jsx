@@ -11,7 +11,7 @@ import {
   Download, RefreshCw, X, Check, ArrowLeft, Crown, Ban, Phone, Mail,
   Settings, Lock, Database, LogOut, UserPlus, TrendingUp, AlertTriangle,
   Bell, Send, PlaySquare, ExternalLink, MessageSquare, Tag, CreditCard,
-  Layers, Eye, EyeOff, FileJson, Zap, ShieldCheck, Megaphone, BookOpen,
+  Layers, Eye, EyeOff, FileJson, Zap, ShieldCheck, Megaphone, BookOpen, Star,
 } from "lucide-react";
 import { PAPER_SETS, QUESTION_BANK } from "../data/index.js";
 import {
@@ -42,7 +42,9 @@ import {
 import PaperEditorModal from "../components/admin/PaperEditorModal.jsx";
 import FlashcardsManager from "../components/admin/FlashcardsManager.jsx";
 import ResourcesManager from "../components/admin/ResourcesManager.jsx";
+import FeedbackAdminTab from "../components/admin/FeedbackAdminTab.jsx";
 import { fetchAllResources, subscribeActiveReaders } from "../lib/resourcesStore.js";
+import { fetchFeedback } from "../lib/feedbackStore.js";
 
 // ─── Small UI primitives ───────────────────────────────────────────────────────
 const inputStyle = {
@@ -301,6 +303,7 @@ export default function AdminPage() {
   const [paperYearFilter, setPaperYearFilter] = useState("All");
   const [videoSubject, setVideoSubject] = useState("Physics");
   const [videoQuery, setVideoQuery] = useState("");
+  const [feedbackItems, setFeedbackItems] = useState([]);
 
   const connected = isFirebaseConnected();
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -364,6 +367,7 @@ export default function AdminPage() {
       fetchSiteSettings(),
       fetchPaymentLogs({ throwOnError: true }),
       fetchAllResources({ includePending: true, realOnly: true, throwOnError: true }),
+      fetchFeedback(),
     ]);
 
     const unpack = (idx, key, onOk) => {
@@ -396,6 +400,7 @@ export default function AdminPage() {
       }
     });
     unpack(10, "resources", (resList) => setResources(Array.isArray(resList) ? resList : []));
+    unpack(11, "feedback", (fbList) => setFeedbackItems(Array.isArray(fbList) ? fbList : []));
 
     setCollectionHealth(health);
     setLastSyncedAt(new Date());
@@ -845,6 +850,7 @@ export default function AdminPage() {
     { id: "overview", label: "Overview", icon: <LayoutDashboard size={17} /> },
     { id: "leads", label: "Leads", icon: <Target size={17} />, count: leads.length },
     { id: "inbox", label: "Contact Inbox", icon: <MessageSquare size={17} />, count: stats.openContacts || undefined },
+    { id: "feedback", label: "Feedback", icon: <Star size={17} />, count: feedbackItems.filter((f) => f.status === "New").length || undefined },
     { id: "users", label: "Users", icon: <Users size={17} />, count: users.length },
     { id: "payments", label: "Payments", icon: <CreditCard size={17} />, count: paymentLogs.payments.length || paidUsers.length },
     { id: "coupons", label: "Coupons & Pricing", icon: <Tag size={17} />, count: siteSettings.coupons?.length || 0 },
@@ -1853,6 +1859,10 @@ export default function AdminPage() {
               </>
             )}
 
+            {tab === "feedback" && (
+              <FeedbackAdminTab items={feedbackItems} setItems={setFeedbackItems} onToast={setToast} />
+            )}
+
             {/* ── SETTINGS & SITE CONFIG ─────────────────────────────────── */}
             {tab === "settings" && (
               <>
@@ -1887,6 +1897,28 @@ export default function AdminPage() {
                     </div>
                     <div>
                       <button className="adm-primary" onClick={() => persistSiteSettings(siteSettings, "Site settings saved")}>Save site settings</button>
+                    </div>
+                  </div>
+
+                  <div className="adm-card" style={{ padding: 18, display: "grid", gap: 13 }}>
+                    <h3 style={{ margin: 0, fontSize: 14, color: "#fff", display: "flex", alignItems: "center", gap: 7 }}><Star size={15} color="#c8f751" /> Engagement Feedback Popup</h3>
+                    <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "#d4d4d4", cursor: "pointer" }}>
+                      <input type="checkbox" checked={siteSettings.feedbackEnabled !== false} onChange={(e) => setSiteSettings({ ...siteSettings, feedbackEnabled: e.target.checked })} />
+                      Show smart review / problem popup to engaged visitors (never during exams)
+                    </label>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
+                      <Field label="Min Visits">
+                        <input type="number" min={1} max={30} style={inputStyle} value={siteSettings.feedbackMinSessions ?? 3} onChange={(e) => setSiteSettings({ ...siteSettings, feedbackMinSessions: Number(e.target.value) || 3 })} />
+                      </Field>
+                      <Field label="Min Active Secs">
+                        <input type="number" min={30} max={1800} style={inputStyle} value={siteSettings.feedbackMinActiveSeconds ?? 180} onChange={(e) => setSiteSettings({ ...siteSettings, feedbackMinActiveSeconds: Number(e.target.value) || 180 })} />
+                      </Field>
+                      <Field label="Dismiss Cooldown (d)">
+                        <input type="number" min={1} max={90} style={inputStyle} value={siteSettings.feedbackDismissDays ?? 7} onChange={(e) => setSiteSettings({ ...siteSettings, feedbackDismissDays: Number(e.target.value) || 7 })} />
+                      </Field>
+                    </div>
+                    <div>
+                      <button className="adm-primary" onClick={() => persistSiteSettings(siteSettings, "Feedback popup settings saved")}>Save popup settings</button>
                     </div>
                   </div>
 

@@ -92,6 +92,10 @@ export const DEFAULT_SITE_SETTINGS = {
   displayProPrice: 99,
   displayAnnualPrice: 699,
   coupons: [],
+  feedbackEnabled: true,
+  feedbackMinSessions: 3,
+  feedbackMinActiveSeconds: 180,
+  feedbackDismissDays: 7,
 };
 
 // Old addresses are treated as unset so the new support email shows everywhere.
