@@ -1,12 +1,13 @@
 // ============================================================
-//  adsense.js — Safe, env-gated Google AdSense loader.
-//  • Stays 100% dormant (zero network requests / console errors)
-//    until VITE_ADSENSE_CLIENT="ca-pub-XXXXXXXXXXXXXXXX" is set.
-//  • Never loads on exam, auth, checkout, onboarding, or admin
-//    routes to protect UX, conversions & AdSense policy compliance.
+//  adsense.js — Safe Google AdSense helper & loader guard.
+//  • Uses VITE_ADSENSE_CLIENT (defaults to the verified public
+//    publisher ID included in index.html).
+//  • Never double-loads adsbygoogle.js when already in <head>.
+//  • Never renders AdSlot units on exam, auth, checkout,
+//    onboarding, or admin routes to protect UX & policy.
 // ============================================================
 
-export const ADSENSE_CLIENT = (import.meta.env?.VITE_ADSENSE_CLIENT || "").trim();
+export const ADSENSE_CLIENT = (import.meta.env?.VITE_ADSENSE_CLIENT || "ca-pub-2094051051397514").trim();
 
 export const ADSENSE_BLOCKED_PREFIXES = [
   "/exam",
@@ -37,7 +38,13 @@ export function loadAdSenseScript(pathname = "") {
   if (typeof window === "undefined" || typeof document === "undefined") return false;
   if (!isValidAdSenseClient()) return false;
   if (!isAdEligiblePath(pathname || window.location.pathname)) return false;
-  if (scriptRequested || document.querySelector('script[data-eamcet-adsense="1"]')) return true;
+  if (
+    scriptRequested ||
+    document.querySelector('script[data-eamcet-adsense="1"], script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')
+  ) {
+    scriptRequested = true;
+    return true;
+  }
 
   scriptRequested = true;
   const script = document.createElement("script");
