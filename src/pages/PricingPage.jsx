@@ -402,7 +402,37 @@ export default function PricingPage({ user, plan = "free", onPaymentConfirmed })
         description: `${targetPlan.name}${appliedCoupon ? ` (${appliedCoupon.code})` : ""}`,
         image: `${window.location.origin}/icon-512x512.png`,
         prefill: { name: user?.name || "", email: user?.email || "" },
-        theme: { color: "#0b0b0b", hide_topbar: false },
+        theme: {
+          color: "#3f6212",
+          backdrop_color: "#0b0b0b",
+          hide_topbar: false,
+        },
+        config: {
+          display: {
+            blocks: {
+              recommended: {
+                name: "Fastest for Students (UPI)",
+                instruments: [{ method: "upi" }],
+              },
+              other: {
+                name: "Cards, Netbanking & Wallets",
+                instruments: [
+                  { method: "card" },
+                  { method: "netbanking" },
+                  { method: "wallet" },
+                ],
+              },
+            },
+            sequence: ["block.recommended", "block.other"],
+            preferences: { show_default_blocks: false },
+          },
+        },
+        notes: {
+          platform: "EAMCET PRO",
+          plan: planKey,
+          email: user?.email || "",
+        },
+        retry: { enabled: true, max_count: 3 },
         handler: async (response) => {
           try {
             const verified = await apiPost("/api/payments/verify", response);
@@ -420,7 +450,13 @@ export default function PricingPage({ user, plan = "free", onPaymentConfirmed })
             setPayLoading(null);
           }
         },
-        modal: { ondismiss: () => setPayLoading(null), animation: true },
+        modal: {
+          ondismiss: () => setPayLoading(null),
+          animation: true,
+          backdropclose: false,
+          confirm_close: true,
+          escape: true,
+        },
       };
 
       const rzp = new window.Razorpay(options);
