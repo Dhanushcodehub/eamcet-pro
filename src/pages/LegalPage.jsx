@@ -226,17 +226,27 @@ function PrivacyContent() {
         </ul>
       </Section>
 
-      <Section number="5" id="cookies" title="Cookies and Local Storage">
+      <Section number="5" id="cookies" title="Cookies, Advertising, and Local Storage">
         <p>
-          We do not use advertising or tracking cookies. The Service uses browser storage (<code>localStorage</code>,{" "}
-          <code>sessionStorage</code>, and Firebase's IndexedDB storage) and Firebase authentication tokens only to keep you signed in,
+          The Service uses browser storage (<code>localStorage</code>,{" "}
+          <code>sessionStorage</code>, and Firebase's IndexedDB storage) and Firebase authentication tokens to keep you signed in,
           remember your sign-in redirect, cache your practice progress, Study Planner tasks, Pomodoro timer state, video lecture
           progress, and Resource Library bookmarks, likes, ratings, personal PDF study notes, and temporary reader session ID for
           instant loading and offline resilience, and store your referral code during sign-up.
         </p>
         <p>
-          You can clear this storage at any time from your browser settings. If you clear it, you will need to sign in again and any
-          offline changes that have not yet synced may be lost.
+          <strong>Third-party advertising (Google AdSense):</strong> On free, public web pages (never inside timed mock exams,
+          sign-in screens, checkout, or for Pro/Annual subscribers), we may display ads served by Google AdSense. Third-party
+          vendors, including Google, may use cookies to serve ads based on a user's prior visits to this website or other websites.
+          Google's use of advertising cookies enables it and its partners to serve ads based on your visits. We do <strong>not</strong>{" "}
+          share your Google Sign-In profile data or exam answers with advertisers.
+        </p>
+        <p>
+          You may opt out of personalized advertising by visiting{" "}
+          <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">Google My Ad Center</a>{" "}
+          or <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>.
+          You can also clear browser storage and cookies at any time from your browser settings (note: clearing storage may sign
+          you out or discard unsynced offline changes).
         </p>
       </Section>
 
@@ -244,6 +254,7 @@ function PrivacyContent() {
         <p>We share data only with service providers and embedded media services necessary to operate the Service, under their own privacy and security duties:</p>
         <ul>
           <li><strong>Google Firebase</strong> (authentication and Cloud Firestore database) — <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase Privacy</a></li>
+          <li><strong>Google AdSense</strong> (display advertising on eligible free public pages only; never receives Google Sign-In profile data) — <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google Advertising Privacy</a></li>
           <li><strong>YouTube / Google LLC</strong> (privacy-enhanced embedded video lectures via <code>youtube-nocookie.com</code>; loading a video may send standard technical request data such as IP address and browser info to Google) — <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></li>
           <li><strong>Vercel</strong> (website hosting, serverless functions, and privacy-friendly analytics) — <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel Privacy Policy</a></li>
           <li><strong>Razorpay</strong> (payment processing) — <a href="https://razorpay.com/privacy/" target="_blank" rel="noopener noreferrer">Razorpay Privacy Policy</a></li>

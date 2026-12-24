@@ -47,6 +47,11 @@ const LegalPage = lazy(() => import("./pages/LegalPage.jsx"));
 const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
 const OnboardingPage = lazy(() => import("./pages/OnboardingPage.jsx"));
 const ComingSoonPage = lazy(() => import("./pages/ComingSoonPage.jsx"));
+const DownloadPage = lazy(() => import("./pages/DownloadPage.jsx"));
+const MarksVsRankPage = lazy(() => import("./pages/MarksVsRankPage.jsx"));
+const CollegesDirectoryPage = lazy(() => import("./pages/CollegesDirectoryPage.jsx"));
+const CollegeDetailPage = lazy(() => import("./pages/CollegeDetailPage.jsx"));
+const PyqYearPage = lazy(() => import("./pages/PyqYearPage.jsx"));
 
 function PageFallback() {
   return (
@@ -202,13 +207,18 @@ export default function App() {
             path === "/refund-policy" ||
             path === "/shipping-policy" ||
             path === "/contact" ||
+            path === "/download" ||
+            path === "/marks-vs-rank" ||
+            path === "/colleges" ||
+            path.startsWith("/colleges/") ||
+            path.startsWith("/pyq/") ||
             path === "/admin";
           if (isPublicOrSelfGated) {
-            // Public legal/contact pages and self-gated /admin stay open so AdminGate renders its own login screen.
+            // Public legal/contact/SEO pages and self-gated /admin stay open.
           } else if (IS_LOCAL_DEV) {
             // In local dev, allow viewing the public Home page and guest-accessible pages directly.
-            const publicLocalPaths = ["/", "/logout", "/login", "/signup", "/verify", "/contact", "/admin", "/pricing", "/refer", "/predictor", "/planner", "/videos", "/resources", "/syllabus", "/papers", "/flashcards", "/leaderboard"];
-            if (!publicLocalPaths.includes(path)) navigate("/login");
+            const publicLocalPaths = ["/", "/logout", "/login", "/signup", "/verify", "/contact", "/admin", "/pricing", "/refer", "/predictor", "/planner", "/videos", "/resources", "/syllabus", "/papers", "/flashcards", "/leaderboard", "/download", "/marks-vs-rank", "/colleges"];
+            if (!publicLocalPaths.includes(path) && !path.startsWith("/colleges/") && !path.startsWith("/pyq/")) navigate("/login");
           } else {
             goToMarketing("/logout");
           }
@@ -386,6 +396,11 @@ export default function App() {
         <Route path="/coming-soon" element={<><SEO title="AP EAPCET Coming Soon" description="AP EAPCET mock tests and cutoffs launching soon on EAMCET Pro." path="/coming-soon" noindex /><ComingSoonPage user={user} /></>} />
         <Route path="/pricing" element={<PricingPage user={user} plan={plan} onPaymentConfirmed={refreshEntitlement} />} />
         <Route path="/refer" element={<ReferPage user={user} plan={plan} />} />
+        <Route path="/download" element={<DownloadPage />} />
+        <Route path="/marks-vs-rank" element={<MarksVsRankPage />} />
+        <Route path="/colleges" element={<CollegesDirectoryPage />} />
+        <Route path="/colleges/:slug" element={<CollegeDetailPage />} />
+        <Route path="/pyq/:year" element={<PyqYearPage />} />
         <Route path="/admin" element={<><SEO title="Admin Portal" description="EAMCET Pro administrator console." path="/admin" noindex /><AdminPage /></>} />
         
         {/* Shell-wrapped routes */}

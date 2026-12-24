@@ -9,6 +9,7 @@ import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 
 import { Analytics } from "@vercel/analytics/react"
+import { loadAdSenseScript } from "./lib/adsense.js"
 
 // Production must use the custom auth domain so Google shows
 // "to continue to eamcetpro.tech" instead of the firebaseapp.com domain.
@@ -72,4 +73,9 @@ if (typeof window !== "undefined" && "serviceWorker" in navigator && import.meta
       console.warn("[SW] Registration skipped:", err?.message || err);
     });
   });
+}
+
+// Safely load Google AdSense only when VITE_ADSENSE_CLIENT is configured and route is eligible.
+if (typeof window !== "undefined") {
+  loadAdSenseScript(window.location.pathname);
 }

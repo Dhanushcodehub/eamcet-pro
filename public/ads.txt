@@ -1,0 +1,5 @@
+# EAMCET Pro — Authorized Digital Sellers (ads.txt)
+# After Google AdSense approves your account, replace pub-XXXXXXXXXXXXXXXX
+# with your real 16-digit Publisher ID and remove the leading "# ".
+#
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

@@ -3,8 +3,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Check, X, BarChart2, Target, Atom, FlaskConical, Compass, TrendingUp, 
   CheckCircle2, Trophy, Zap, Lock, Building2, Crown, Sparkles, 
-  ArrowLeft, ChevronRight, Layout, Info, ZoomIn, Image as ImageIcon,
+  ArrowLeft, ChevronRight, Layout, Info, ZoomIn, Image as ImageIcon, Share2,
 } from "lucide-react";
+import { buildShareUrl, shareNativeOrWhatsApp } from "../lib/share.js";
 import { predictRank, CATEGORIES, CATEGORY_MULTIPLIERS, COLLEGES, CATEGORY_TO_KEY } from "../data/predictorData.js";
 import { MascotSticker } from "../components/MascotSticker.jsx";
 import MathText from "../components/MathText.jsx";
@@ -147,12 +148,25 @@ function AnalysisPage({ data, plan = 'free', onUpgrade, onBack }) {
             <Layout size={14} /> {paperLabel}
           </div>
         </div>
-        <button onClick={onBack} 
-          style={{ padding: "10px 20px", border: `1.5px solid ${C.border}`, borderRadius: 14, background: C.card, color: C.text, fontSize: 13.5, fontWeight: 700, cursor: "pointer", fontFamily: "'Plus Jakarta Sans',sans-serif", display: "flex", alignItems: "center", gap: 8, transition: "all 0.2s" }}
-          onMouseEnter={e => { e.currentTarget.style.borderColor = C.limeBorder; e.currentTarget.style.transform = "translateX(-2px)"; }}
-          onMouseLeave={e => { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.transform = "translateX(0)"; }}>
-          <ArrowLeft size={16} /> Back to Papers
-        </button>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <button
+            type="button"
+            onClick={() => {
+              const url = buildShareUrl("/papers", null, { utmSource: "whatsapp_score" });
+              const text = `⚡ Just scored ${correct}/${total} (${accuracy}% accuracy) in ${paperLabel} on EAMCET Pro!\nTime: ${mins}m ${secs}s · Think you can beat my score?`;
+              shareNativeOrWhatsApp({ title: "My EAMCET Pro Mock Score", text, url });
+            }}
+            style={{ padding: "10px 16px", border: "1.5px solid rgba(74,222,128,0.45)", borderRadius: 14, background: "rgba(74,222,128,0.1)", color: "#4ade80", fontSize: 13.5, fontWeight: 700, cursor: "pointer", fontFamily: "'Plus Jakarta Sans',sans-serif", display: "flex", alignItems: "center", gap: 8, transition: "all 0.2s" }}
+          >
+            <Share2 size={15} /> Share Score
+          </button>
+          <button onClick={onBack} 
+            style={{ padding: "10px 20px", border: `1.5px solid ${C.border}`, borderRadius: 14, background: C.card, color: C.text, fontSize: 13.5, fontWeight: 700, cursor: "pointer", fontFamily: "'Plus Jakarta Sans',sans-serif", display: "flex", alignItems: "center", gap: 8, transition: "all 0.2s" }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = C.limeBorder; e.currentTarget.style.transform = "translateX(-2px)"; }}
+            onMouseLeave={e => { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.transform = "translateX(0)"; }}>
+            <ArrowLeft size={16} /> Back to Papers
+          </button>
+        </div>
       </motion.div>
 
       {/* Score Overview */}

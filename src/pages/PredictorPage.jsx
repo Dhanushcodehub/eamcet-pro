@@ -7,8 +7,9 @@ import {
   Target, GraduationCap, ChevronRight, ChevronLeft, CheckCircle2,
   AlertCircle, Building2, MapPin, Award, Info,
   ArrowLeft, Search, X, Download, Copy, Sparkles, SlidersHorizontal,
-  ShieldCheck, ArrowRight,
+  ShieldCheck, ArrowRight, Share2,
 } from "lucide-react";
+import { buildShareUrl, shareNativeOrWhatsApp } from "../lib/share.js";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -512,6 +513,18 @@ export default function PredictorPage() {
     setToast("Top 10 eligible colleges copied!");
   };
 
+  const shareOnWhatsApp = async () => {
+    if (!colResults) return;
+    const top = eligible.slice(0, 3);
+    const lines = top.length
+      ? top.map((c, i) => `${i + 1}. ${c.name} — ${BRANCH_LABELS[c.branch] || c.branch} (${c.chance})`).join("\n")
+      : "Check exact closing cutoffs across 177 colleges!";
+    const url = buildShareUrl("/predictor", null, { utmSource: "whatsapp_predictor" });
+    const text = `🎓 My TG EAPCET College Prediction\nRank: ${colResults.rank.toLocaleString("en-IN")} (${colResults.caste.replace("_", "-")} · ${colResults.region})\n\nTop Matches:\n${lines}\n\nCheck your eligible colleges free:`;
+    const mode = await shareNativeOrWhatsApp({ title: "My TG EAPCET College Prediction", text, url });
+    if (mode !== "cancelled") setToast("Ready to share on WhatsApp!");
+  };
+
   return (
     <main ref={topRef} className="cp-page">
       <style>{STYLES}</style>
@@ -610,6 +623,7 @@ export default function PredictorPage() {
           setPage={setPage}
           onBack={() => setView("form")}
           copyResults={copyResults}
+          shareOnWhatsApp={shareOnWhatsApp}
         />
       )}
 
@@ -965,7 +979,7 @@ function ResultsView({
   colResults, allForPage, pageItems, page, totalPages,
   searchTerm, setSearchTerm, typeFilter, setTypeFilter,
   chanceFilter, setChanceFilter, resultBranch, setResultBranch,
-  setPage, onBack, copyResults,
+  setPage, onBack, copyResults, shareOnWhatsApp,
 }) {
   const branchesInResults = useMemo(() => {
     const s = new Set(colResults.results.map((c) => c.branch));
@@ -1104,6 +1118,14 @@ function ResultsView({
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button type="button" className="cp-btn-ghost" onClick={copyResults}>
               <Copy size={14} /> Copy Top 10
+            </button>
+            <button
+              type="button"
+              className="cp-btn-ghost"
+              onClick={shareOnWhatsApp}
+              style={{ borderColor: "rgba(74,222,128,0.45)", color: "#4ade80", background: "rgba(74,222,128,0.08)" }}
+            >
+              <Share2 size={14} /> Share on WhatsApp
             </button>
             <button type="button" className="cp-btn-lime" style={{ padding: "9px 15px", fontSize: 12.5 }} onClick={downloadPDF}>
               <Download size={14} /> Export PDF (Top 50)

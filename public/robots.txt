@@ -11,6 +11,10 @@ Allow: /signup
 Allow: /dashboard
 Allow: /papers
 Allow: /predictor
+Allow: /marks-vs-rank
+Allow: /colleges
+Allow: /pyq/
+Allow: /download
 Allow: /flashcards
 Allow: /leaderboard
 Allow: /pricing

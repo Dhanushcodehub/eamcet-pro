@@ -1,8 +1,9 @@
 import { Helmet } from "react-helmet-async";
+import { getSameAsLinks } from "../lib/brand.js";
 
 const DEFAULT_IMAGE = "https://eamcetpro.tech/og-image.png";
 const DEFAULT_KEYWORDS =
-  "TG EAPCET 2026, TS EAMCET 2026, AP EAPCET, EAMCET mock test, EAMCET PYQs, EAMCET college predictor, EAMCET rank predictor, EAMCET syllabus, EAMCET formula sheet PDF, EAMCET flashcards, EAMCET Pro";
+  "TG EAPCET 2027, TS EAMCET 2027, TG EAPCET 2026, AP EAPCET, EAMCET mock test, EAMCET PYQs, EAMCET college predictor, EAMCET rank predictor, EAMCET marks vs rank, EAMCET syllabus, EAMCET formula sheet PDF, EAMCET flashcards, EAMCET Pro";
 
 const SEO = ({
   title,
@@ -14,6 +15,7 @@ const SEO = ({
   type = "website",
   faq = null,
   breadcrumbs = null,
+  extraGraph = null,
 }) => {
   const cleanTitle = title?.includes("EAMCET Pro") ? title : `${title} | EAMCET Pro`;
   const appHost = typeof window !== "undefined" && /app\.eamcetpro/.test(window.location.hostname);
@@ -34,7 +36,7 @@ const SEO = ({
         width: 512,
         height: 512,
       },
-      sameAs: [],
+      sameAs: getSameAsLinks(),
     },
     {
       "@type": "WebSite",
@@ -97,6 +99,10 @@ const SEO = ({
         },
       })),
     });
+  }
+
+  if (Array.isArray(extraGraph) && extraGraph.length > 0) {
+    graph.push(...extraGraph);
   }
 
   return (
